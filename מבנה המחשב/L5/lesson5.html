@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבנה המחשב - סיכום מקיף (הרצאה 4: ארכיטקטורת MIPS ושפת אסמבלי)</title>
+    <!-- MathJax Support for LaTeX equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 290px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtopics-nav li.section-divider {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>מבנה המחשב - סיכום מקיף</h1>
+        <h2>הרצאה מס' 4: ארכיטקטורת אוסף הוראות (ISA) ושפת אסמבלי של MIPS</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li class="section-divider">חלק א': מבוא ומבנה המחשב</li>
+                <li><a href="#topic-1">1. מהו מחשב ו-5 רכיביו</a></li>
+                <li><a href="#topic-2">2. רמות של ייצוג תוכנה</a></li>
+                <li><a href="#topic-3">3. ארכיטקטורה מול מימוש</a></li>
+
+                <li class="section-divider">חלק ב': תכנון וביצועי מעבדים</li>
+                <li><a href="#topic-4">4. סוגי ארכיטקטורה עיקריים</a></li>
+                <li><a href="#topic-5">5. חשיבות ארכיטקטורה וטרייד-אופים</a></li>
+                <li><a href="#topic-6">6. מדדי ביצועים ומדד MIPS</a></li>
+
+                <li class="section-divider">חלק ג': ארכיטקטורת MIPS ורגיסטרים</li>
+                <li><a href="#topic-7">7. מבוא למעבד MIPS ופילוסופיית RISC</a></li>
+                <li><a href="#topic-8">8. אוגרים (Registers) בשפת MIPS</a></li>
+                <li><a href="#topic-9">9. קידוד פקודות בשפת מכונה (R-type)</a></li>
+
+                <li class="section-divider">חלק ד': מודל הזיכרון ופקודות גישה</li>
+                <li><a href="#topic-10">10. מודל הזיכרון הראשי ו-Byte Addressing</a></li>
+                <li><a href="#topic-11">11. סדר בתי זיכרון (Endianness) ויישור מילים</a></li>
+                <li><a href="#topic-12">12. פקודות Load/Store ודוגמא מעשית</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- ================= חלק א' ================= -->
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. מהו מחשב ו-5 רכיביו</h2>
+                    <span class="objective-tag">שקופיות 3-5</span>
+                </div>
+                <div class="theory-section">
+                    <p>מחשב הוא מערכת לוגיקה מתוכנתת שניתן לבצע בה משימות שונות:</p>
+                    <ul>
+                        <li><strong>שינוי תפקוד:</strong> מתבצע בעיקר על ידי החלפת תוכן הזיכרון (כגון RAM) או שימוש בבקר מבוסס ROM.</li>
+                        <li><strong>מודל 5 הרכיבים (פון ניומן, 1946):</strong>
+                            <ul>
+                                <li><strong>מעבד (Processor):</strong> מתחלק ליחידת בקרה (Control) ולנתיב נתונים (Datapath).</li>
+                                <li><strong>זיכרון (Memory):</strong> אחסון נתונים ותוכניות בזמן ריצה.</li>
+                                <li><strong>קלט (Input):</strong> התקנים להכנסת מידע (מקלדת, עכבר).</li>
+                                <li><strong>פלט (Output):</strong> התקנים להצגת תוצאות (מסך, רמקולים).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex1')">הצג דוגמה: שינוי תפקוד בקר</button>
+                </div>
+                <div id="ex1" class="panel panel-example">
+                    <p>החלפת תוכן ה-RAM (כלומר "תכנות מחדש" של הזיכרון) מאפשרת למערכת לבצע אלגוריתמים שונים לחלוטין מבלי לשנות את חומרת הבקר הבסיסית.</p>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. רמות של ייצוג תוכנה</h2>
+                    <span class="objective-tag">שקופיות 7, 9</span>
+                </div>
+                <div class="theory-section">
+                    <p>התרגום מקוד עילית ועד לחומרה מתבצע במספר שכבות אבסטרקציה:</p>
+                    <ul>
+                        <li><strong>שפה עילית (High Level Language - C):</strong> קלה לכתיבה, בר ניוד (Portable), תלויה בקומפיילר. שורת קוד אחת מתורגמת למספר פקודות אסמבלי.</li>
+                        <li><strong>שפת אסמבלי (Assembly Language):</strong> מעבר חד-חד ערכי (1 ל-1) לשפת מכונה. נותנת הפשטה נוחה יותר מקריאת בינארית קשה.</li>
+                        <li><strong>שפת מכונה (Machine Language Program):</strong> רצף בינארי של 32 סיביות שהמעבד מריץ ישירות.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2')">הצג דוגמה: שרשרת תרגום משורת C</button>
+                </div>
+                <div id="ex2" class="panel panel-example">
+                    <p>השורה ב-C: <code>temp = v[k];</code> מתורגמת דרך הקומפיילר לפקודת אסמבלי כמו <code>lw $15, 0($2)</code>, וזו בתורה מומרת על ידי המאסף לשורת בינארי של 32 סיביות.</p>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. ארכיטקטורה מול מימוש</h2>
+                    <span class="objective-tag">שקופיות 12-15</span>
+                </div>
+                <div class="theory-section">
+                    <p>הפרדה קריטית בין חוזה התוכנה לבין ההנדסה החומרתית:</p>
+                    <ul>
+                        <li><strong>ארכיטקטורה (Architecture):</strong> התכונות כפי שנראות למשתמש/המתכנת (אוסף ההוראות, אוגרים, מרחב כתובות).</li>
+                        <li><strong>מימוש / מיקרו-ארכיטקטורה (Implementation):</strong> תכונות חומרתיות סמויות שאינן משנות את השפה אלא משפיעות על זמן הריצה והביצועים (גודל Cache, חוצצי TLB, מספר יחידות ביצוע, Pipelines).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex3')">הצג דוגמה: חשיבות ה-TLB במימוש</button>
+                </div>
+                <div id="ex3" class="panel panel-example">
+                    <p>מעבדים מודרניים משלבים רכיב Translation Lookaside Buffer (TLB) על השבב כדי לתרגם כתובות במהירות גבוהה מבלי לפנות לזיכרון הראשי בכל פעם.</p>
+                </div>
+            </section>
+
+            <!-- ================= חלק ב' ================= -->
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. סוגי ארכיטקטורה עיקריים</h2>
+                    <span class="objective-tag">שקופיות 17-19</span>
+                </div>
+                <div class="theory-section">
+                    <p>סיווג מעבדים לפי אופן שמירת האופרנדים והפקודות:</p>
+                    <ul>
+                        <li><strong>מחסנית (Stack):</strong> 0 כתובות בהוראות חישוב (שימוש ב-push ו-pop).</li>
+                        <li><strong>צבר (Accumulator):</strong> כתובת 1 להוראת חישוב (מול צבר מרכזי במעבד).</li>
+                        <li><strong>אוגרים כלליים (GPR - General Purpose Registers):</strong>
+                            <ul>
+                                <li>סוג 1: Register-Register (Load-Store) &larr; חישובים מתבצעים רק בין אוגרים.</li>
+                                <li>סוג 2: Register-Memory &larr; שילוב בין זיכרון לאוגר.</li>
+                                <li>סוג 3: Memory-Memory &larr; חישוב ישירות בין תאי זיכרון.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex4')">הצג דוגמה: ארכיטקטורת Load-Store</button>
+                </div>
+                <div id="ex4" class="panel panel-example">
+                    <p>בארכיטקטורת MIPS משתמשים במודל Load-Store: הנתונים מועברים תחילה מן הזיכרון לאוגרים באמצעות פקודות lw/sw, ורק אז מעובדים באריתמטיקה.</p>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. חשיבות ארכיטקטורה וטרייד-אופים</h2>
+                    <span class="objective-tag">שקופיות 21-22, 25</span>
+                </div>
+                <div class="theory-section">
+                    <p>מתכנני מעבדים מתמודדים עם יחסי חליפין (Trade-offs) בין גודל הקוד, מניית ההוראות ופשטות המימוש:</p>
+                    <ul>
+                        <li><strong>זמן ביצוע (Execution Time):</strong> מושפע מהנוסחה הבסיסית:
+                            <div class="math-block">
+                                $$\text{Time} = \text{IC} \times \text{CPI} \times \text{CCT}$$
+                            </div>
+                            כאשר \(\text{IC}\) היא מניית ההוראות, \(\text{CPI}\) מחזורים בממוצע להוראה, ו-\(\text{CCT}\) זמן מחזור שעון.
+                        </li>
+                        <li><strong>יתרון בפשטות:</strong> פחות סוגי הוראות מקלים על קבלת החלטות בדיור ומאפשרים מהדר פשוט ואופטימיזציות קלות.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex5')">הצג דוגמה: השפעת פשטות הצינור (Pipeline)</button>
+                </div>
+                <div id="ex5" class="panel panel-example">
+                    <p>כאשר סט הפקודות מצומצם וכולן באותו אורך, קל בהרבה לבנות צינור עבודה (Pipeline) חומרתי ולהאיץ את ביצועי המעבד.</p>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. מדדי ביצועים ומדד MIPS</h2>
+                    <span class="objective-tag">שקופיות 23-24</span>
+                </div>
+                <div class="theory-section">
+                    <p>מדדים מקובלים להשוואת ביצועי מחשבים:</p>
+                    <ul>
+                        <li><strong>קיצורים מרכזיים:</strong> IC (Instruction Count), ET (Execution Time), CR (Clock Rate), CPI (Cycles Per Instruction), CCT (Clock Cycle Time).</li>
+                        <li><strong>מדד MIPS (Million Instructions Per Second):</strong> מציין את קצב ביצוע ההוראות.
+                            <div class="math-block">
+                                $$\text{MIPS} = \frac{\text{IC}}{\text{ET} \times 10^6} = \frac{\text{CR}}{\text{CPI} \times 10^6}$$
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex6')">הצג דוגמה: חישוב קצב MIPS</button>
+                </div>
+                <div id="ex6" class="panel panel-example">
+                    <p>אם תוכנית כוללת \(2 \times 10^9\) הוראות וזמן הריצה שלה הוא 2 שניות, קצב ה-MIPS יהיה \(\frac{2 \times 10^9}{2 \times 10^6} = 1000 \text{ MIPS}\).</p>
+                </div>
+            </section>
+
+            <!-- ================= חלק ג' ================= -->
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. מבוא למעבד MIPS ופילוסופיית RISC</h2>
+                    <span class="objective-tag">שקופיות 26, 29</span>
+                </div>
+                <div class="theory-section">
+                    <p>ארכיטקטורת MIPS פותחה ב-1981 ע"י הנסי ושות' כסטנדרט RISC (Reduced Instruction Set Computer):</p>
+                    <ul>
+                        <li><strong>משמעות השם:</strong> Microprocessor without Interlocked Pipeline Stages.</li>
+                        <li><strong>מאפיינים עיקריים:</strong> ארכיטקטורת 32 סיביות (או 64), גודל הוראה קבוע של מלה אחת (32 סיביות).</li>
+                        <li><strong>העיקרון "פחות זה יותר":</strong> סט פקודות קטן יותר מוביל לפקודות פשוטות, מהירות שעון גבוהה יותר וצמצום החומרה הנדרשת.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex7')">הצג דוגמה: שימושים נפוצים ב-MIPS</button>
+                </div>
+                <div id="ex7" class="panel panel-example">
+                    <p>מעבדי MIPS משמשים כיום בנתבי סיסקו (Cisco Routers) וכן בקונסולות משחקים כגון Sony PlayStation 2 ו-Nintendo 64.</p>
+                </div>
+            </section>
+
+            <!-- נושא 8 -->
+            <section id="topic-8" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">8. אוגרים (Registers) בשפת MIPS</h2>
+                    <span class="objective-tag">שקופית 33</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד MIPS ישנם בדיוק **32 אוגרים מהירים** (בגודל 32 סיביות כל אחד):</p>
+                    <ul>
+                        <li>אוגר מספר 0 (\(\$zero\)): קבוע תמיד על הערך 0.</li>
+                        <li>אוגרים לתוצאות וערכים מוחזרים: \(\$v0 - \$v1\).</li>
+                        <li>ארגומנטים לפונקציות: \(\$a0 - \$a3\).</li>
+                        <li>אוגרים זמניים: \(\$t0 - \$t7\) ו-\(\$t8 - \$t9\).</li>
+                        <li>אוגרים שמורים: \(\$s0 - \$s7\).</li>
+                        <li>מצביעים מיוחדים: \(\$gp\) (Global Pointer), \(\$sp\) (Stack Pointer), \(\$fp\) (Frame Pointer), \(\$ra\) (Return Address).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex8')">הצג דוגמה: שימוש באוגר zero</button>
+                </div>
+                <div id="ex8" class="panel panel-example">
+                    <p>כדי לבצע פעולת העברה פשוטה כמו העתקת תוכן רגיסטר \(\$t1\) ל-\(\$t2\), ניתן להשתמש בפקודת חיבור עם האפס: <code>add $t2, $t1, $zero</code>.</p>
+                </div>
+            </section>
+
+            <!-- נושא 9 -->
+            <section id="topic-9" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">9. קידוד פקודות בשפת מכונה (R-type)</h2>
+                    <span class="objective-tag">שקופית 34</span>
+                </div>
+                <div class="theory-section">
+                    <p>פקודות אריתמטיות בסיסיות כגון <code>add $t0, $s1, $s2</code> מקודדות בפורמט קבוע בן 32 סיביות מסוג <strong>R-type</strong> המחולק לשדות הבאים:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>op (6 bits)</th>
+                                <th>rs (5 bits)</th>
+                                <th>rt (5 bits)</th>
+                                <th>rd (5 bits)</th>
+                                <th>shamt (5 bits)</th>
+                                <th>funct (6 bits)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>קוד הפעולה (לרוב 0)</td>
+                                <td>רגיסטר מקור ראשון</td>
+                                <td>רגיסטר מקור שני</td>
+                                <td>רגיסטר יעד (מטרה)</td>
+                                <td>כמות הזזה (Shift)</td>
+                                <td>שדה פונקציה משלים</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex9')">הצג דוגמה: קידוד בינארי של add</button>
+                </div>
+                <div id="ex9" class="panel panel-example">
+                    <p>הפקודה <code>add $t0,$s1,$s2</code> מתורגמת לרצף הבינארי: <code>000000 10001 10010 01000 00000 100000</code> בהתאם למספרי האוגרים בשולחן.</p>
+                </div>
+            </section>
+
+            <!-- ================= חלק ד' ================= -->
+
+            <!-- נושא 10 -->
+            <section id="topic-10" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">10. מודל הזיכרון הראשי ו-Byte Addressing</h2>
+                    <span class="objective-tag">שקופיות 37-38</span>
+                </div>
+                <div class="theory-section">
+                    <p>הזיכרון הראשי מנוהל כיחידות בתים (Bytes):</p>
+                    <ul>
+                        <li><strong>Byte Addressing:</strong> לכל תא בזיכרון בגודל 8 סיביות (1 בייט) יש כתובת ייחודית משל עצמו.</li>
+                        <li><strong>גדלי נתונים בזיכרון:</strong>
+                            <ul>
+                                <li>Byte = 8 bits</li>
+                                <li>Half word = 16 bits</li>
+                                <li>Word = 32 bits (4 bytes)</li>
+                                <li>Double word = 64 bits</li>
+                            </ul>
+                        </li>
+                        <li><strong>מרחב כתובות:</strong> בארכיטקטורת 32 סיביות מרחב הכתובות המקסימלי הוא \(2^{32}\) בתים (4 ג'יגה-בייט). כתובת מילה תמיד מוגדרת ככתובת הבית הנמוך ביותר ברצף.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex10')">הצג דוגמה: חישוב כתובות סמוכות</button>
+                </div>
+                <div id="ex10" class="panel panel-example">
+                    <p>שני בתים בזיכרון נקראים "סמוכים" אם כתובותיהם נבדלות בדיוק ב-1 (למשל כתובת 100 וכתובת 101).</p>
+                </div>
+            </section>
+
+            <!-- נושא 11 -->
+            <section id="topic-11" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">11. סדר בתי זיכרון (Endianness) ויישור מילים</h2>
+                    <span class="objective-tag">שקופיות 39-40</span>
+                </div>
+                <div class="theory-section">
+                    <p>אופן שמירת מספרים בני מספר בתים בזיכרון:</p>
+                    <ul>
+                        <li><strong>Little Endian (למשל x86):</strong> הבית הפחות משמעותי (\(\text{LSB}\)) נשמר בכתובת הנמוכה בזיכרון.</li>
+                        <li><strong>Big Endian (למשל MIPS):</strong> הבית המשמעותי ביותר (\(\text{MSB}\)) נשמר בכתובת הנמוכה בזיכרון.</li>
+                        <li><strong>יישור מילים (Word Alignment):</strong> דרישה שכתובת תחילת מילה תתחלק ב-4 ללא שארית (מודולו 4). גישה לא מיושרת גורמת לגלישה על פני שני תאי זיכרון ומאיטה דרסטית את המערכת.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex11')">הצג דוגמה: אחסון Little מול Big Endian</button>
+                </div>
+                <div id="ex11" class="panel panel-example">
+                    <p>עבור הערך ההקסדצימלי <code>0x12345678</code>: ב-Little Endian יאוחסן בזיכרון כ-<code>78 56 34 12</code> מהנמוך לגבוה, וב-Big Endian כ-<code>12 34 56 78</code>.</p>
+                </div>
+            </section>
+
+            <!-- נושא 12 -->
+            <section id="topic-12" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">12. פקודות Load/Store ודוגמא מעשית</h2>
+                    <span class="objective-tag">שקופיות 41, 45</span>
+                </div>
+                <div class="theory-section">
+                    <p>הגישה לזיכרון ב-MIPS נעשית אך ורק דרך פקודות ייעודיות:</p>
+                    <ul>
+                        <li><strong>Load Word (lw):</strong> טעינת נתונים מהזיכרון לרגיסטר: <code>lw rt, offset(rs)</code></li>
+                        <li><strong>Store Word (sw):</strong> שמירת נתונים מרגיסטר לזיכרון: <code>sw rt, offset(rs)</code></li>
+                        <li><strong>קריאת בתים (lb / sb):</strong> לטיפול בתווים מסוג <code>char</code> (טבלת ASCII).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex12')">הצג דוגמה: תרגום שורת C למערך באסמבלי</button>
+                </div>
+                <div id="ex12" class="panel panel-example">
+                    <p>נתון קוד C: <code>A[2] = h + A[2];</code> כאשר כתובת המערך ב-\(\$s3\) ומשתנה \(h\) ב-\(\$s2\):</p>
+                    <div class="math-block" style="font-size: 0.95rem;">
+                        lw $t0, 8($s3) &nbsp;&nbsp;# טעינת A[2] (היסט 8) ל-$t0<br>
+                        add $t0, $s2, $t0 # הוספת h לערך<br>
+                        sw $t0, 8($s3) &nbsp;&nbsp;# שמירת התוצאה חזרה ל-A[2]
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.toggle('open');
+            }
+        }
+    </script>
+</body>
+</html>

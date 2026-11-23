@@ -102,6 +102,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            margin-bottom: 15px;
         }
 
         .subtopics-nav li a {
@@ -118,6 +119,27 @@
         .subtopics-nav li a:hover {
             background-color: var(--accent-color);
             color: white;
+        }
+
+        /* עיצוב כפתור שיעור תרגיל בסרגל הצדדי */
+        .practice-btn-nav {
+            display: block;
+            width: 100%;
+            background-color: #d35400;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s, background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .practice-btn-nav:hover {
+            opacity: 0.9;
+            background-color: #e67e22;
         }
 
         .content-container {
@@ -243,8 +265,10 @@
                 <li><a href="#subtopic-2">2. טענת שוויון הסוגריים בפסוקים</a></li>
                 <li><a href="#subtopic-3">3. רישא ורישא ממש של מחרוזת</a></li>
                 <li><a href="#subtopic-4">4. טענה: רישא ממש של פסוק אינה פסוק</a></li>
-                <li><a href="#subtopic-5">5. טענה: מספר אטומים לעומת קשרים בינאריים</a></li>
+                <li><a href="#subtopic-5">5. טענה: מספר האטומים לעומת קשרים בינאריים</a></li>
             </ul>
+            <!-- כפתור מעודכן שמצביע לקובץ practice2.html -->
+            <a href="practice2.html" class="practice-btn-nav">📝 שיעור תרגיל</a>
         </nav>
 
         <div class="content-container">

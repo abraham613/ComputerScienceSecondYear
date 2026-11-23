@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אלגוריתמים 1 - אלגוריתמים חמדניים (Greedy Algorithms)</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>אלגוריתמים 1 - אלגוריתמים חמדניים</h1>
+        <h2>בעיות אופטימיזציה, תרמיל שברי מול 0-1, בחירת פעילויות וקידוד הופמן</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. בעיות אופטימיזציה ואסטרטגיה חמדנית</a></li>
+                <li><a href="#topic-2">2. שני התנאים להצלחת אלגוריתם חמדני</a></li>
+                <li><a href="#topic-3">3. בעיית התרמיל: Fractional מול 0-1</a></li>
+                <li><a href="#topic-4">4. בעיית בחירת פעילויות (Activity Selection)</a></li>
+                <li><a href="#topic-5">5. הוכחת נכונות: Activity Selection</a></li>
+                <li><a href="#topic-6">6. קידוד הופמן (Huffman Coding)</a></li>
+                <li><a href="#topic-7">7. אלגוריתם הופמן, ניתוח זמנים והוכחת נכונות</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. בעיות אופטימיזציה ואסטרטגיה חמדנית (Greedy Algorithm)</h2>
+                    <span class="objective-tag">עקרונות יסוד</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>בעיית אופטימיזציה:</strong> בעיה שבה קיימים פתרונות חוקיים רבים, ואנו מעוניינים למצוא מבין כולם את הפתרון <strong>האופטימלי (הכי טוב)</strong> — מקסימום או מינימום, בהתאם להגדרת הבעיה.</p>
+                    <p><strong>מהו אלגוריתם חמדני?</strong></p>
+                    <ul>
+                        <li>אלגוריתם המתקדם לקראת הפתרון בצעדים, כאשר בכל צעד בוחרים את ההחלטה שנראית <strong>הכי טובה בנקודת הזמן הנוכחית</strong> (אופטימום לוקאלי).</li>
+                        <li>כל צעד משאיר <strong>בעיה אחת קטנה יותר</strong> שאותה יש להמשיך ולפתור, ללא חזרה אחורה (Backtracking).</li>
+                        <li>השאיפה היא להגיע ל<strong>אופטימום גלובלי</strong> על ידי סדרה של בחירות של <strong>אופטימום לוקאלי</strong>.</li>
+                    </ul>
+                    <p><strong>מגבלה מרכזית:</strong> לא כל בעיה מתאימה לגישה חמדנית! בחלק מהבעיות, בחירה מקומית מפתה בהתחלה תוביל לכך שניתקע באופטימום לוקאלי ולא נגיע לפתרון האופטימלי הגלובלי.</p>
+                    <p><strong>מבנה האסטרטגיה החמדנית (2 שלבים):</strong></p>
+                    <ol>
+                        <li><strong>בחירה חמדנית:</strong> ביצוע הבחירה המקומית המיטבית כרגע.</li>
+                        <li><strong>פתרון אופטימלי של תת-הבעיה שנותרה:</strong> המשך פתרון הבעיה המצומצמת שנוצרה.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. שני התנאים להצלחת אסטרטגיה חמדנית</h2>
+                    <span class="objective-tag">תנאי נכונות</span>
+                </div>
+                <div class="theory-section">
+                    <p>מתי אסטרטגיה חמדנית תוביל בוודאות לפתרון אופטימלי? <strong>תלוי בבעיה!</strong> כדי להבטיח הצלחה נדרשים שני תנאים:</p>
+                    <ol>
+                        <li>
+                            <strong>תכונת הבחירה החמדנית (Greedy Choice Property):</strong><br>
+                            כדי שהבחירה החמדנית תוביל לפתרון אופטימלי, צריך שיהיה קיים פתרון אופטימלי שמתיישב עם הבחירה החמדנית (כלומר, הבחירה המקומית הראשונה אינה חוסמת הגעה לפתרון אופטימלי).
+                        </li>
+                        <li>
+                            <strong>תת-מבנה אופטימלי (Optimal Substructure):</strong><br>
+                            כדי שפתרון אופטימלי של תת-הבעיה שנותרה ירכיב את הפתרון האופטימלי של הבעיה המקורית, צריך שהפתרון האופטימלי יכיל בתוכו פתרונות אופטימליים של תתי-הבעיות.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_greedy_props')">הצג דוגמאות מהשיעור לתכונות</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('props_ex_container')">הצג תרגילים וסעיפים</button>
+                </div>
+
+                <div id="ex_greedy_props" class="panel panel-example">
+                    <h4>דוגמאות להמחשת שני התנאים:</h4>
+                    <ul>
+                        <li><strong>דוגמה נגדית לתכונת הבחירה החמדנית (Largest Sum בעץ):</strong> נתון עץ שבו השורש הוא \(7\), בניו הם \(3\) (שמאל) ו-\(12\) (ימין); תחת \(3\) נמצאים העלים \(99, 8\), ותחת \(12\) נמצאים העלים \(5, 6\). בחירה חמדנית תבחר ב-\(12\) ותגיע לסכום מקסימלי של \(7 + 12 + 6 = 25\), בעוד שהמסלול האופטימלי האמיתי הוא \(7 \to 3 \to 99\) שסכומו \(109\). לכן תכונת הבחירה החמדנית אינה מתקיימת.</li>
+                        <li><strong>דוגמאות לתת-מבנה אופטימלי (Optimal Substructure):</strong>
+                            <ul>
+                                <li><strong>Shortest Path (מסלול קצר ביותר):</strong> תכונת התת-מבנה האופטימלי <strong>מתקיימת</strong> — כל תת-מסלול של מסלול קצר ביותר הוא בעצמו מסלול קצר ביותר בין קצותיו.</li>
+                                <li><strong>Longest Path (מסלול פשוט ארוך ביותר):</strong> תכונת התת-מבנה האופטימלי <strong>לא מתקיימת</strong> — הרכבה של מסלולים פשוטים ארוכים עלולה ליצור מעגלים או להשתמש בצמתים שכבר ביקרנו בהם.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="props_ex_container" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 15px; color: #8e44ad;">תרגילים בהבנת התנאים:</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. מדוע בבעיית Largest Sum בעץ שהוצגה בשיעור, הבחירה החמדנית נכשלה למרות שבכל צעד נבחר הצומת הגדול ביותר?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_pr_a')">הצג פתרון</button>
+                        <div id="sol_pr_a" class="panel panel-solution">
+                            <p>מפני שהאלגוריתם החמדני מסתכל רק צעד אחד קדימה (\(12 &gt; 3\)) ואינו רואה את הערכים המסתתרים בהמשך תת-העץ (העלה \(99\) שנמצא מתחת לצומת \(3\)). מאחר שאין דרך לחזור אחורה, הבחירה הראשונה פוסלת את המסלול האופטימלי היחיד.</p>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. מדוע בבעיית מסלול פשוט ארוך ביותר (Longest Path) בגרף מכוון עם מעגלים לא מתקיים תת-מבנה אופטימלי?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_pr_b')">הצג פתרון</button>
+                        <div id="sol_pr_b" class="panel panel-solution">
+                            <p>במסלול פשוט אסור לבקר באותו צומת פעמיים. ייתכן שהמסלול הפשוט הארוך ביותר מ-\(u\) ל-\(v\) והמסלול הפשוט הארוך ביותר מ-\(v\) ל-\(w\) חולקים ביניהם צומת משותף, ולכן חיבורם אינו יוצר מסלול פשוט חוקי לבעיה הכוללת.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. בעיית התרמיל: Fractional Knapsack מול 0-1 Knapsack</h2>
+                    <span class="objective-tag">השוואת גרסאות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong> נתונים משקל מרבי \(W\) שניתן לשאת בתיק, ו-\(n\) חפצים שלכל חפץ \(i\) יש משקל \(w_i\) וערך \(v_i\). המטרה היא למלא את התיק בתכולה בעלת ערך מקסימלי מבלי לחרוג מ-\(W\).</p>
+                    <ul>
+                        <li>
+                            <strong>גרסת התרמיל השברי (Fractional Knapsack):</strong> מותר לקחת <strong>חלק</strong> מחפץ (\(0 \le f_i \le 1\)).<br>
+                            המטרה: למקסם \(\sum_{i=1}^{n} f_i v_i\) תחת האילוץ \(\sum_{i=1}^{n} f_i w_i \le W\).<br>
+                            <strong>פתרון חמדני:</strong> ממיינים לפי היחס \(\frac{v_i}{w_i}\) (ערך ליחידת משקל) ולוקחים ככל האפשר מהחפץ בעל היחס הגבוה ביותר. <strong>עובד ומחזיר פתרון אופטימלי!</strong>
+                        </li>
+                        <li>
+                            <strong>גרסת 0-1 (0-1 Knapsack):</strong> חובה לקחת <strong>הכול או כלום</strong> מכל חפץ (\(f_i \in \{0, 1\}\)).<br>
+                            <strong>מסקנה:</strong> לשתי הבעיות יש תת-מבנה אופטימלי, אך <strong>רק לתרמיל השברי יש את תכונת הבחירה החמדנית</strong>. לכן אלגוריתם חמדני <strong>אינו פותר</strong> את בעיית 0-1.
+                        </li>
+                    </ul>
+                    <div class="code-block">Fractional_Knapsack(W, v_i, w_i)
+    S = { v_i / w_i | i = 1..n }
+    f = 0
+    while W &gt; 0
+        k = argmax(S)
+        S = S - { v_k / w_k }
+        if (w_k &lt; W)
+            f_k = w_k / w_k    // לקיחת החפץ בשלמותו (1)
+            W = W - w_k
+        else
+            f_k = W / w_k      // לקיחת החלק היחסי שנותר בתיק
+            W = 0
+    return f</div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_knapsack')">הצג דוגמה מספרית מהשיעור (\(W = 50\))</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('knap_ex_container')">הצג תרגילים וסעיפים</button>
+                </div>
+
+                <div id="ex_knapsack" class="panel panel-example">
+                    <h4>השוואה על קלט עם קיבולת \(W = 50\):</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>חפץ \(i\)</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>ערך \(v_i\)</strong></td>
+                                <td>\(60\)</td>
+                                <td>\(100\)</td>
+                                <td>\(120\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>משקל \(w_i\)</strong></td>
+                                <td>\(10\)</td>
+                                <td>\(20\)</td>
+                                <td>\(30\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>יחס \(\frac{v_i}{w_i}\)</strong></td>
+                                <td><strong>\(6\)</strong></td>
+                                <td><strong>\(5\)</strong></td>
+                                <td><strong>\(4\)</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ul>
+                        <li><strong>פתרון ב-Fractional Knapsack:</strong> לוקחים את חפץ 1 (\(10\) ק"ג, \(\$60\)), את חפץ 2 (\(20\) ק"ג, \(\$100\)), ומחפץ 3 לוקחים שבר של \(\frac{20}{30} = \frac{2}{3}\) (משקל \(20\) ק"ג, ערך \(\$80\)). סה"כ ערך מקסימלי: <strong>\(\$240\)</strong>.</li>
+                        <li><strong>כישלון החמדנות ב-0-1 Knapsack:</strong> הבחירה החמדנית תיקח את חפצים 1 ו-2 (משקל \(30\), ערך \(\$160\)) ותישאר עם \(20\) ק"ג ריקים ללא יכולת להכניס את חפץ 3. הפתרון האופטימלי האמיתי ב-0-1 הוא דווקא לקחת את חפצים 2 ו-3 (\(20 + 30 = 50\) ק"ג) ולקבל ערך של <strong>\(\$220\)</strong>.</li>
+                    </ul>
+                </div>
+
+                <div id="knap_ex_container" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 15px; color: #8e44ad;">תרגילים בנושא בעיית התרמיל:</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. מהי סיבוכיות זמן הריצה של האלגוריתם החמדני עבור Fractional Knapsack?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_kn_a')">הצג פתרון</button>
+                        <div id="sol_kn_a" class="panel panel-solution">
+                            <p>אם ממיינים מראש את \(n\) החפצים בסדר יורד לפי היחס \(\frac{v_i}{w_i}\), המיון לוקח \(\mathcal{O}(n \log n)\), והמעבר על החפצים בלולאה לוקח \(\mathcal{O}(n)\). לכן זמן הריצה הכולל הוא \(\mathcal{O}(n \log n)\).</p>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. מדוע בבעיית 0-1 Knapsack בחירה חמדנית לפי ערך מקסימלי \(v_i\) (ולא לפי יחס) גם כן נכשלת?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_kn_b')">הצג פתרון</button>
+                        <div id="sol_kn_b" class="panel panel-solution">
+                            <p>נניח קיבולת \(W = 50\), חפץ ראשון במשקל \(50\) וערך \(\$101\), ושני חפצים נוספים שכל אחד מהם במשקל \(25\) וערך \(\$100\). בחירה חמדנית לפי ערך תיקח את החפץ הראשון ותקבל \(\$101\), בעוד ששני החפצים יחד נכנסים לתיק ונותנים \(\$200\).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. בעיית בחירת פעילויות (Activity Selection Problem)</h2>
+                    <span class="objective-tag">תזמון משאבים</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong></p>
+                    <ul>
+                        <li><strong>קלט:</strong> קבוצה \(S = \{1, 2, \dots, n\}\) של \(n\) פעילויות. לכל פעילות \(i\) נתונים זמן התחלה \(s_i\) וזמן סיום \(f_i\), כאשר \(s_i &lt; f_i\).</li>
+                        <li><strong>פעילויות תואמות:</strong> שתי פעילויות \(i, j\) נקראות <strong>תואמות</strong> אם אין ביניהן חפיפה בזמן, כלומר: \(f_i \le s_j\) או \(f_j \le s_i\).</li>
+                        <li><strong>המטרה:</strong> למצוא תת-קבוצה <strong>בגודל מקסימלי</strong> (כמה שיותר פעילויות) שכולן תואמות זו לזו.</li>
+                    </ul>
+                    <p><strong>הרעיון החמדני:</strong> בכל שלב נבחר את הפעילות <strong>המסתיימת מוקדם ביותר</strong> (בעלת \(f_i\) מינימלי) מבין הפעילויות שמתחילות לאחר סיום הפעילות האחרונה שנבחרה. בחירה זו משאירה מקסימום זמן פנוי להמשך.</p>
+                    <div class="code-block">Greedy_Activity_Selector(s, f)
+    n = length(s)
+    A = {1}         // הפעילות הראשונה (המסתיימת הכי מוקדם)
+    j = 1           // אינדקס הפעילות האחרונה שנבחרה
+    for i = 2 to n
+        if s_i &gt;= f_j
+            then A = A U {i}
+                 j = i
+    return A</div>
+                    <p><strong>זמן הריצה:</strong> האלגוריתם מניח שהפעילויות ממוינות בסדר עולה לפי זמן סיום \(f_i\). אם הקלט כבר ממוין, זמן הריצה הוא \(\Theta(n)\). אם נדרש מיון מקדים, זמן הריצה הוא \(\mathcal{O}(n \log n)\).</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_activity')">הצג דוגמת הרצה מהשיעור (11 פעילויות)</button>
+                </div>
+
+                <div id="ex_activity" class="panel panel-example">
+                    <h4>מעקב הרצה על טבלת 11 הפעילויות מהמצגת (ממוינות לפי \(f_k\)):</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>פעילות \(k\)</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                                <th>5</th>
+                                <th>6</th>
+                                <th>7</th>
+                                <th>8</th>
+                                <th>9</th>
+                                <th>10</th>
+                                <th>11</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>התחלה \(s_k\)</strong></td>
+                                <td>1</td>
+                                <td>3</td>
+                                <td>0</td>
+                                <td>5</td>
+                                <td>3</td>
+                                <td>5</td>
+                                <td>6</td>
+                                <td>8</td>
+                                <td>8</td>
+                                <td>2</td>
+                                <td>12</td>
+                            </tr>
+                            <tr>
+                                <td><strong>סיום \(f_k\)</strong></td>
+                                <td>4</td>
+                                <td>5</td>
+                                <td>6</td>
+                                <td>7</td>
+                                <td>8</td>
+                                <td>9</td>
+                                <td>10</td>
+                                <td>11</td>
+                                <td>12</td>
+                                <td>13</td>
+                                <td>14</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ul>
+                        <li><strong>הפלט של האלגוריתם החמדני:</strong> בוחר את פעילות \(1\) (\([1,4)\)), מדלג על \(2,3\), בוחר את \(4\) (\([5,7)\)), מדלג על \(5,6,7\), בוחר את \(8\) (\([8,11)\)), מדלג על \(9,10\), ובוחר את \(11\) (\([12,14)\)). מתקבלת הקבוצה <strong>\(\{1, 4, 8, 11\}\)</strong> (גודל 4).</li>
+                        <li><strong>הערה חשובה:</strong> יכולים להיות <strong>כמה פתרונות אופטימליים שונים</strong> עם אותו ערך מקסימלי! למשל, גם הקבוצה <strong>\(\{2, 4, 8, 11\}\)</strong> היא חוקית ובגודל 4.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. הוכחת נכונות: Activity Selection</h2>
+                    <span class="objective-tag">הוכחת אופטימליות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>א. הוכחת תכונת הבחירה החמדנית (Greedy Choice Property):</strong></p>
+                    <p>הבחירה החמדנית היא להוסיף את פעילות \(1\) (המסתיימת ראשונה). נראה שקיים פתרון אופטימלי \(A \subseteq S\) כך ש-\(1 \in A\):</p>
+                    <ul>
+                        <li>יהי \(B \subseteq S\) פתרון אופטימלי כלשהו, ונסמן ב-\(k\) את הפעילות הראשונה ב-\(B\) (בעלת זמן הסיום המוקדם ביותר ב-\(B\)).</li>
+                        <li>אם \(k = 1\), ניקח \(A = B\) וסיימנו.</li>
+                        <li>אחרת (\(k &gt; 1\)), נגדיר \(A = (B - \{k\}) \cup \{1\}\):
+                            <ul>
+                                <li>מכיוון שפעילות \(1\) מסתיימת הכי מוקדם מבין כל הפעילויות ב-\(S\), מתקיים \(f_1 \le f_k\). כל שאר הפעילויות ב-\(B\) מתחילות אחרי \(f_k\), ולכן הן מתחילות גם אחרי \(f_1\) — כלומר \(A\) הוא פתרון חוקי.</li>
+                                <li>מספר הפעילויות ב-\(A\) שווה למספר הפעילויות ב-\(B\) (\(|A| = |B|\)), ולכן גם \(A\) הוא פתרון אופטימלי המכיל את \(1\).</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <p><strong>ב. הוכחת תת-מבנה אופטימלי (Optimal Substructure):</strong></p>
+                    <p>נסמן ב-\(A\) פתרון אופטימלי של \(S\) המכיל את פעילות \(1\). תת-הבעיה שנותרה היא \(S' = \{i \in S \mid s_i \ge f_1\}\). נראה ש-\(A' = A - \{1\}\) הוא פתרון אופטימלי ל-\(S'\):</p>
+                    <ul>
+                        <li>נניח בשלילה ש-\(A'\) אינו אופטימלי ל-\(S'\). אזי קיים פתרון \(B'\) ל-\(S'\) המקיים \(|B'| &gt; |A'|\).</li>
+                        <li>אם נוסיף את פעילות \(1\) ל-\(B'\), נקבל פתרון חוקי \(B = B' \cup \{1\}\) לבעיה \(S\) (כי כל פעילות ב-\(S'\) מתחילה אחרי \(f_1\)), המקיים \(|B| = |B'| + 1 &gt; |A'| + 1 = |A|\) — <strong>סתירה</strong> לאופטימליות של \(A\)!</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('act_proof_ex')">הצג תרגילים וסעיפים</button>
+                </div>
+
+                <div id="act_proof_ex" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 15px; color: #8e44ad;">תרגילים בבחירת פעילויות:</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. האם בחירה חמדנית של הפעילות המתחילה מוקדם ביותר (מינימום \(s_i\)) מבטיחה פתרון אופטימלי?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_ac_a')">הצג פתרון</button>
+                        <div id="sol_ac_a" class="panel panel-solution">
+                            <p><strong>לא.</strong> דוגמה נגדית: פעילות 1 מתקיימת בזמן \([0, 100)\), ופעילויות 2 ו-3 מתקיימות בזמנים \([1, 2)\) ו-\([2, 3)\). בחירה לפי התחלה מוקדמת תבחר רק בפעילות 1 (גודל 1), בעוד שהפתרון האופטימלי הוא לבחור בפעילויות 2 ו-3 (גודל 2).</p>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. האם בחירה חמדנית של הפעילות הקצרה ביותר (מינימום \(f_i - s_i\)) מבטיחה פתרון אופטימלי?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_ac_b')">הצג פתרון</button>
+                        <div id="sol_ac_b" class="panel panel-solution">
+                            <p><strong>לא.</strong> דוגמה נגדית: פעילות 1 בזמן \([0, 5)\), פעילות 2 בזמן \([5, 10)\), ופעילות 3 בזמן \([4, 6)\). הפעילות הקצרה ביותר היא פעילות 3 (אורך 2), אך בחירה בה חוסמת את שתי הפעילויות האחרות ומשאירה פתרון בגודל 1 במקום 2.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. קידוד הופמן (Huffman Coding) ועץ קוד תחיליות</h2>
+                    <span class="objective-tag">דחיסת נתונים</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הבעיה:</strong> בהינתן קובץ תווים ושכיחות ההופעה של כל תו, נרצה לקודד כל תו באמצעות רצף בינארי כך שנפח הקובץ המקודד (בביטים) יהיה מינימלי וניתן לפענוח חד-משמעי.</p>
+                    <ul>
+                        <li><strong>קוד באורך קבוע (Fixed-length code):</strong> כל התווים מקודדים באותו מספר ביטים. עבור \(n\) תווים שונים נדרשים \(\lceil \log_2 n \rceil\) ביטים לתו.</li>
+                        <li><strong>קוד באורך משתנה (Variable-length code):</strong> מקצים מילות קוד קצרות לתווים שכיחים ומילות קוד ארוכות לתווים נדירים.</li>
+                        <li><strong>קוד תחיליות (Prefix Code):</strong> קוד שבו <strong>אף מילת קוד אינה תחילית (prefix) של מילת קוד אחרת</strong>. תכונה זו מאפשרת לפענח רצף ביטים ארוך באופן <strong>חד-משמעי</strong> מצד שמאל לימין.</li>
+                    </ul>
+                    <p><strong>ייצוג בעץ בינארי ומחיר העץ:</strong></p>
+                    <ul>
+                        <li>התווים מופיעים <strong>רק בעלים</strong> של העץ (מה שמבטיח אוטומטית קוד תחיליות).</li>
+                        <li>פנייה לענף שמאלי מוסיפה ביט <code>0</code>, ופנייה לענף ימני מוסיפה ביט <code>1</code>. הערך בצומת פנימי הוא סכום שכיחויות העלים שבתת-העץ שלו.</li>
+                        <li><strong>מחיר העץ \(B(T)\)</strong> (מספר הביטים הכולל לקידוד הקובץ), כאשר \(f(c)\) שכיחות התו \(c\) ו-\(d_T(c)\) עומקו בעץ:</li>
+                    </ul>
+                    <div class="math-block">
+                        \[ B(T) = \sum_{c \in C} f(c) d_T(c) \]
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_huffman_table')">הצג דוגמת הדחיסה מהשיעור (100,000 תווים)</button>
+                </div>
+
+                <div id="ex_huffman_table" class="panel panel-example">
+                    <h4>השוואת שיטות קידוד לקובץ בן 100,000 תווים:</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>תו</th>
+                                <th>a</th>
+                                <th>b</th>
+                                <th>c</th>
+                                <th>d</th>
+                                <th>e</th>
+                                <th>f</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>שכיחות (באלפים)</strong></td>
+                                <td>45</td>
+                                <td>13</td>
+                                <td>12</td>
+                                <td>16</td>
+                                <td>9</td>
+                                <td>5</td>
+                            </tr>
+                            <tr>
+                                <td><strong>קוד באורך קבוע (3 ביטים)</strong></td>
+                                <td><code>000</code></td>
+                                <td><code>001</code></td>
+                                <td><code>010</code></td>
+                                <td><code>011</code></td>
+                                <td><code>100</code></td>
+                                <td><code>101</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>קוד תחיליות אופטימלי (הופמן)</strong></td>
+                                <td><code>0</code></td>
+                                <td><code>101</code></td>
+                                <td><code>100</code></td>
+                                <td><code>111</code></td>
+                                <td><code>1101</code></td>
+                                <td><code>1100</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ul>
+                        <li><strong>נפח בקוד באורך קבוע:</strong> \(100,000 \times 3 = 300,000\) ביטים.</li>
+                        <li><strong>נפח בקוד הופמן:</strong> \((45 \cdot 1 + 13 \cdot 3 + 12 \cdot 3 + 16 \cdot 3 + 9 \cdot 4 + 5 \cdot 4) \times 1000 = 224,000\) ביטים (חיסכון של כ-\(25\%\)).</li>
+                        <li><strong>דוגמת פענוח חד-משמעית:</strong> הרצף <code>0101100</code> מתפענח באופן יחיד כ-<code>0</code> (\(a\)), <code>101</code> (\(b\)), <code>100</code> (\(c\)) \(\implies \text{abc}\).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. אלגוריתם הופמן, ניתוח זמנים והוכחת נכונות</h2>
+                    <span class="objective-tag">מימוש והוכחה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>האלגוריתם החמדני לבניית עץ הופמן:</strong> מאתחלים תור קדימויות מינימלי \(Q\) עם כל התווים לפי שכיחותם. בכל שלב מוציאים את שני העצמים בעלי השכיחות הנמוכה ביותר, ממזגים אותם תחת צומת אב חדש ששכיחותו היא סכום שכיחויותיהם, ומחזירים לתור.</p>
+                    <div class="code-block">HUFFMAN(C)
+1  n &lt;- |C|
+2  Q &lt;- C
+3  for i &lt;- 1 to n - 1
+4      do allocate a new node z
+5         left[z] &lt;- x &lt;- EXTRACT-MIN(Q)
+6         right[z] &lt;- y &lt;- EXTRACT-MIN(Q)
+7         f[z] &lt;- f[x] + f[y]
+8         INSERT(Q, z)
+9  return EXTRACT-MIN(Q)    // החזרת שורש העץ</div>
+                    <p><strong>ניתוח זמן ריצה (באמצעות ערימת מינימום בינארית):</strong></p>
+                    <ul>
+                        <li>אתחול הערימה בשורה 2 באמצעות <code>BUILD-HEAP</code>: \(\mathcal{O}(n)\).</li>
+                        <li>לולאת ה-<code>for</code> רצה \(n - 1\) פעמים, ובכל איטרציה מבוצעות פעולות ערימה (<code>EXTRACT-MIN</code> ו-<code>INSERT</code>) בעלות \(\mathcal{O}(\log n)\) כל אחת \(\implies \mathcal{O}(n \log n)\).</li>
+                        <li><strong>סה"כ זמן ריצה:</strong> \(\mathcal{O}(n \log n)\).</li>
+                    </ul>
+
+                    <p><strong>עיקרי הוכחת הנכונות:</strong></p>
+                    <ol>
+                        <li>
+                            <strong>Greedy Choice Property:</strong> יהיו \(x, y \in C\) שני תווים בעלי שכיחות מינימלית. קיים עץ קוד אופטימלי שבו \(x\) ו-\(y\) הם עלים אחים בעומק המקסימלי (שונים רק בביט האחרון).<br>
+                            <em>רעיון ההוכחה:</em> אם בעץ אופטימלי \(T\) יש זוג עלים אחים \(a, b\) ברמה התחתונה שאינם \(x, y\), החלפת \(x\) ב-\(a\) משנה את המחיר ב-\(B(T) - B(T') = (f[a] - f[x])(d_T(a) - d_T(x)) \ge 0\), כלומר לא מגדילה את המחיר.
+                        </li>
+                        <li>
+                            <strong>Optimal Substructure:</strong> נגדיר אלפבית מצומצם \(C' = (C - \{x, y\}) \cup \{z\}\) עם \(f(z) = f(x) + f(y)\). אם \(T'\) הוא עץ אופטימלי עבור \(C'\), אז העץ \(T\) המתקבל מתליית \(x, y\) כילדים של העלה \(z\) מקיים \(B(T) = B(T') + f(x) + f(y)\) והוא אופטימלי עבור \(C\) (מוכח בשלילה).
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('huff_ex_container')">הצג תרגילים וסעיפים</button>
+                </div>
+
+                <div id="huff_ex_container" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 15px; color: #8e44ad;">תרגילים בנושא אלגוריתם הופמן:</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. מדוע לולאת ה-<code>for</code> באלגוריתם <code>HUFFMAN(C)</code> מתבצעת בדיוק \(n - 1\) פעמים?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_hf_a')">הצג פתרון</button>
+                        <div id="sol_hf_a" class="panel panel-solution">
+                            <p>בתחילת האלגוריתם יש בתור \(n\) עצים בני צומת יחיד. בכל איטרציה אנו מוציאים 2 עצים ומכניסים 1 חדש במקומם, כלומר מספר העצמים בתור קטן ב-1 בכל צעד. לאחר \(n - 1\) צעדים נותר בתור עץ יחיד (\(n - (n - 1) = 1\)), שהוא עץ הופמן השלם.</p>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. בנה עץ הופמן וחשב את מחירו \(B(T)\) עבור האלפבית: \(a:10, b:15, c:30, d:45\).</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_hf_b')">הצג פתרון</button>
+                        <div id="sol_hf_b" class="panel panel-solution">
+                            <ol>
+                                <li>ממזגים את שני הקטנים ביותר \(a:10\) ו-\(b:15\) לצומת פנימי \(z_1 = 25\). בתור כעת: \(25, c:30, d:45\).</li>
+                                <li>ממזגים את \(z_1 = 25\) ו-\(c:30\) לצומת פנימי \(z_2 = 55\). בתור כעת: \(d:45, 55\).</li>
+                                <li>ממזגים את \(d:45\) ו-\(z_2 = 55\) לשורש \(100\).</li>
+                            </ol>
+                            <p><strong>אורכי הקודים:</strong> \(d\) באורך \(1\), \(c\) באורך \(2\), ו-\(a, b\) באורך \(3\).</p>
+                            <div class="math-block">
+                                \[ B(T) = 45 \cdot 1 + 30 \cdot 2 + 15 \cdot 3 + 10 \cdot 3 = 45 + 60 + 45 + 30 = 180 \text{ bits} \]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה במצב לילה (Dark Mode)
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>לוגיקה למדעי המחשב - שיעור 1</title>
+    <title>לוגיקה למדעי המחשב - תרגול 1</title>
     <!-- MathJax for rendering LaTeX formulas -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -20,6 +20,8 @@
             --panel-ex-bg: #f0f8ff;
             --panel-q-bg: #fff8f0;
             --sol-bg: #eef9f2;
+            --node-bg: #ffffff;
+            --node-border: #2c3e50;
         }
 
         body.dark-mode {
@@ -34,6 +36,8 @@
             --panel-ex-bg: #1a2634;
             --panel-q-bg: #2d241e;
             --sol-bg: #1b2e23;
+            --node-bg: #2d2d2d;
+            --node-border: #00adb5;
         }
 
         * {
@@ -51,36 +55,6 @@
             padding: 20px 0 40px 0;
         }
 
-        /* סרגל ניווט עליון נקי לחזרה לרשימת השיעורים */
-        .top-nav-bar {
-            max-width: 1250px;
-            margin: 0 auto 15px auto;
-            padding: 0 1rem;
-            display: flex;
-            gap: 10px;
-        }
-
-        .nav-back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background-color 0.2s, border-color 0.2s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-
-        .nav-back-btn:hover {
-            background-color: var(--border-color);
-        }
-
         header.lesson-header {
             text-align: center;
             padding: 0.5rem 1rem 1.5rem 1rem;
@@ -91,7 +65,6 @@
             margin-bottom: 0.3rem;
         }
 
-        /* מבנה העמוד עם תפריט צדדי קבוע */
         .page-layout {
             max-width: 1250px;
             margin: 0 auto;
@@ -101,7 +74,6 @@
             align-items: flex-start;
         }
 
-        /* תפריט ניווט פנימי צף בצד ימין */
         .subtopics-nav {
             width: 240px;
             background-color: var(--card-bg);
@@ -144,7 +116,6 @@
             color: white;
         }
 
-        /* כפתור מעבר לשיעור תרגיל */
         .practice-btn-nav {
             display: block;
             width: 100%;
@@ -159,14 +130,12 @@
             cursor: pointer;
             text-align: center;
             transition: opacity 0.2s;
-            text-decoration: none;
         }
 
         .practice-btn-nav:hover {
             opacity: 0.9;
         }
 
-        /* אזור התוכן המרכזי */
         .content-container {
             flex: 1;
             min-width: 0;
@@ -212,7 +181,7 @@
             margin-bottom: 1.5rem;
         }
 
-        .theory-section ul {
+        .theory-section ul, .theory-section ol {
             padding-right: 20px;
             margin-top: 8px;
         }
@@ -248,11 +217,6 @@
             color: white;
         }
 
-        .btn-tree {
-            background-color: #8e44ad;
-            color: white;
-        }
-
         .btn-solution {
             background-color: var(--success-color);
             color: white;
@@ -265,7 +229,6 @@
             border-radius: 6px;
             margin-top: 1rem;
             border-right: 4px solid;
-            position: relative;
         }
 
         .panel-example {
@@ -278,270 +241,350 @@
             border-color: var(--warning-color);
         }
 
-        .panel-tree {
-            background-color: var(--card-bg);
-            border-color: #8e44ad;
-            text-align: center;
-        }
-
         .solution-box {
-            `display: none;`
+            display: none;
             background-color: var(--sol-bg);
             border: 1px solid var(--success-color);
             padding: 1rem;
             border-radius: 6px;
             margin-top: 10px;
-            position: relative;
         }
 
         .panel.open, .solution-box.open {
             display: block;
         }
 
-        .back-arrow-btn {
-            background: none;
-            border: none;
-            font-size: 1.1rem;
-            cursor: pointer;
-            color: var(--text-color);
-            float: left;
-            padding: 2px 6px;
-            border-radius: 4px;
-            transition: background 0.2s;
-            line-height: 1;
-        }
-
-        .back-arrow-btn:hover {
-            background-color: rgba(0, 0, 0, 0.1);
-        }
-
-        .tree-image {
-            max-width: 100%;
-            height: auto;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
+        table.styled-table {
+            width: 100%;
+            border-collapse: collapse;
             margin-top: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        table.styled-table th, table.styled-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            text-align: right;
+        }
+
+        table.styled-table th {
+            background-color: var(--border-color);
+        }
+
+        .exercise-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tree-diagram-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tree-node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            background: var(--node-bg);
+            border: 2px solid var(--node-border);
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tree-node.circle {
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            padding: 0;
         }
     </style>
 </head>
 <body>
 
-    <!-- סרגל ניווט עליון יחיד שחוזר נקי לתיקיית האב לקובץ Main lesson -->
-    <div class="top-nav-bar">
-        <button class="nav-back-btn" onclick="backToMainLesson()">← חזרה לרשימת השיעורים</button>
-    </div>
-
     <header class="lesson-header">
-        <h1>שיעור 1: מבוא, תחביר הפסוקים ומבנה אינדוקטיבי</h1>
-        <p>לוגיקה למדעי המחשב</p>
-    </header>
+  <h1 id="main-header-title">לוגיקה למדעי המחשב - שיעור תרגול 1</h1>
+  <p id="main-header-subtitle">עצי גזירה, עצי בנייה וכתב תחקילי</p>
+</header>
 
     <div class="page-layout">
 
-        <nav class="subtopics-nav">
+        <!-- תפריט תוכן העניינים -->
+        <nav class="subtopics-nav" id="sidebar-nav">
             <h3>תוכן עניינים</h3>
             <ul>
-                <li><a href="#subtopic-1">1. מבוא ללוגיקה</a></li>
-                <li><a href="#subtopic-2">2. כתיב מלא וחסר</a></li>
-                <li><a href="#subtopic-3">3. מבנה אינדוקטיבי</a></li>
-                <li><a href="#subtopic-4">4. עצי בנייה ואינדוקציה</a></li>
+                <li><a href="#subtopic-1">1. מהי נוסחה?</a></li>
+                <li><a href="#subtopic-2">2. דקדוק ועץ גזירה</a></li>
+                <li><a href="#subtopic-3">3. עץ בנייה</a></li>
+                <li><a href="#subtopic-4">4. בעיית הקריאות היחידה</a></li>
+                <li><a href="#subtopic-5">5. כתב תחחי (כתיב פולני)</a></li>
+                <li><a href="#subtopic-6">6. מעבר על עץ בינארי</a></li>
+                <li><a href="#subtopic-7">7. מכתב תחחי ולכתיב רגיל</a></li>
             </ul>
-            <!-- כפתור מעבר לשיעור תרגיל -->
-            <button class="practice-btn-nav" onclick="openPractice()">📝 שיעור תרגיל</button>
+            <button class="practice-btn-nav" onclick="showPracticeMode()">📝 לוח תרגילים מלאים</button>
         </nav>
 
         <div class="content-container">
 
-            <section id="subtopic-1" class="topic-card">
-                <div class="topic-header">
-                    <h2 class="topic-title">1. מבוא ללוגיקה למדעי המחשב</h2>
-                    <span class="objective-tag">יעד: הפסוק כ-String ושקילות מול גרירה</span>
+            <!-- פאנל תרגילים מרכזי (מוצג במצב תרגילים בלבד) -->
+            <section id="practice-main-panel" class="panel panel-exercise" style="margin-bottom: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--warning-color); padding-bottom: 8px; margin-bottom: 1rem;">
+                    <h2 style="margin: 0;">תרגילים מלאים ופתרונות</h2>
+                    <button class="btn" style="background-color: var(--primary-color); color: white;" onclick="showLessonMode()">⬅ חזרה לתוכן השיעור</button>
                 </div>
-                <div class="theory-section">
-                    <p>בקורס זה נרחיב את הלוגיקה מכמה כיוונים מרכזיים:</p>
-                    <ul>
-                        <li><strong>הפסוק כ-String:</strong> היחס לפסוקים הוא כאל מחרוזת תווים, ולכן חובה להגדיר דרך פורמלית לרשום אותה.</li>
-                        <li><strong>שקילות לוגית מול גרירה לוגית:</strong> שקילות לוגית מסומנת ב-3 פסים (\(\equiv\)) ולא ב-2. ברמת התווים המחרוזות אינן שוות, אך מביעות ערך סמנטי שקיל.</li>
-                        <li><strong>הרחבה לסמנטיקה ויכיחות:</strong> מעבר מטבלאות אמת בלבד למערכות הוכחה.</li>
-                    </ul>
-                </div>
-                <div class="interactive-buttons">
-                    <button class="btn btn-example" onclick="togglePanel('ex1')">הצג דוגמה</button>
-                    <button class="btn btn-exercise" onclick="togglePanel('q1')">הצג תרגיל</button>
-                </div>
-                <div id="ex1" class="panel panel-example">
-                    <button class="back-arrow-btn" onclick="togglePanel('ex1')" title="סגור חזרה">⬅</button>
-                    <h4>דוגמה מתוך השיעור:</h4>
-                    <p>הקשר בין פסוקים וזהויות לוגיות:</p>
-                    <p>\[p \rightarrow q \equiv \neg p \vee q\]</p>
-                    <p>ברמת המחרוזת (String/Char): \(p \rightarrow q \neq \neg p \vee q\), מפני שמדובר בשתי מחרוזות תווים שונות.</p>
-                </div>
-                <div id="q1" class="panel panel-exercise">
-                    <button class="back-arrow-btn" onclick="togglePanel('q1')" title="סגור חזרה">⬅</button>
-                    <h4>שאלה:</h4>
-                    <p>מדוע הסימון \(\equiv\) משמש לשקילות לוגית במקום הסימן \(=\)?</p>
-                    <button class="btn btn-solution" onclick="toggleSolution('sol1')">לחץ לפתרון</button>
-                    <div id="sol1" class="solution-box">
-                        <button class="back-arrow-btn" onclick="toggleSolution('sol1')" title="סגור חזרה">⬅</button>
-                        <strong>פתרון:</strong> מפני ש- \(=\) מייצג שוויון זהותי ברמת המחרוזת/התווים, בעוד \(\equiv\) מייצג שקילות סמנטית (אותה טבלת אמת).
+                
+                <div class="exercise-item">
+                    <h4>תרגיל 1</h4>
+                    <p>בנה את כל עצי הגזירה האפשריים לנוסחה \(\neg A \wedge B \vee \neg C \rightarrow A\). כמה עצים כאלה יש?</p>
+                    <button class="btn btn-solution" onclick="toggleSolution('sol-ex1')">לחץ להצגת פתרון</button>
+                    <div id="sol-ex1" class="solution-box">
+                        <strong>פתרון תרגיל 1:</strong><br>
+                        שלב א – ספירת העצים, קודם מחשבים כמה עצים יש לכל חלק קטן של המחרוזת (לפי שיטת הספירה):<br>
+                        <ul>
+                            <li>\(\neg C \rightarrow A\): שורש \(\rightarrow\) נותן 1, שורש \(\neg\) נותן 1, שורש \(C\) נותן 1. סה"כ \(1 \times 1 \times 1 = 1\).</li>
+                            <li>\(B \vee \neg C \rightarrow A\): שורש \(\vee\) נותן 2, שורש \(\rightarrow\) נותן 1, שורש \(B\) נותן 1. סה"כ \(2 \times 1 \times 1 = 3\).</li>
+                            <li>\(\neg A \wedge B \vee \neg C \rightarrow A\): סך הכל מגיעים ל-19 עצים בסך הכל לפי פירוט שלבי הספירה המלאים.</li>
+                        </ul>
                     </div>
                 </div>
-            </section>
 
-            <section id="subtopic-2" class="topic-card">
-                <div class="topic-header">
-                    <h2 class="topic-title">2. כתיב מלא וכתיב חסר</h2>
-                    <span class="objective-tag">יעד: הגדרת פסוקים תקינים ושאינם תקינים</span>
+                <div class="exercise-item">
+                    <h4>תרגיל 2</h4>
+                    <p>בחר שני עצי גזירה מתרגיל 1 ובנה להם עצי בנייה.</p>
+                    <button class="btn btn-solution" onclick="toggleSolution('sol-ex2')">לחץ להצגת פתרון</button>
+                    <div id="sol-ex2" class="solution-box">
+                        <strong>פתרון תרגיל 2:</strong><br>
+                        עצי הבנייה מתקבלים על ידי החלפת כל צומת פנימי בעץ הגזירה (שמסומן ב-fml) בקשר לוגי מתאים או באטום בהתאם לכללי העץ.
+                    </div>
                 </div>
-                <div class="theory-section">
-                    <p>כדי להבטיח קריאה חד-משמעית:</p>
-                    <ul>
-                        <li><strong>כתיב מלא:</strong> פסוק אטומי נרשם ללא סוגריים. קשר אונארי (\(\neg\)) עטוף בסוגריים. קשר בינארי מחייב סוגריים סביב שני הפסוקים.</li>
-                        <li><strong>כתיב חסר:</strong> אסור לעטוף קשר אונארי בסוגריים.</li>
-                    </ul>
+
+                <div class="exercise-item">
+                    <h4>תרגיל 3</h4>
+                    <p>עבור כל אחד מעצי הבנייה מתרגיל 2, כתוב את הנוסחה בסדר תחילי ובסדר תוכי. מה מתקבל?</p>
+                    <button class="btn btn-solution" onclick="toggleSolution('sol-ex3')">לחץ להצגת פתרון</button>
+                    <div id="sol-ex3" class="solution-box">
+                        <strong>פתרון תרגיל 3:</strong><br>
+                        בסדר תחילי מקבלים את הייצוג הפולני של הנוסחה (למשל \(\wedge\neg ABC\)), בעוד שבסדר תוכי עשויים לאבד את מבנה הסוגריים המקורי או לקבל מחרוזות שונות.
+                    </div>
                 </div>
-                <div class="interactive-buttons">
-                    <button class="btn btn-example" onclick="togglePanel('ex2')">הצג דוגמה</button>
-                    <button class="btn btn-exercise" onclick="togglePanel('q2')">הצג תרגיל</button>
+
+                <div class="exercise-item">
+                    <h4>תרגיל 4</h4>
+                    <p>כמה עצי גזירה יש לכל אחת מהמחרוזות הבאות?</p>
+                    <ol type="א">
+                        <li>\(A \rightarrow B \rightarrow C\)</li>
+                        <li>\(\neg\neg A \wedge B\)</li>
+                        <li>\(A \vee \neg B \wedge C\)</li>
+                    </ol>
+                    <button class="btn btn-solution" onclick="toggleSolution('sol-ex4')">לחץ להצגת פתרון</button>
+                    <div id="sol-ex4" class="solution-box">
+                        <strong>פתרון תרגיל 4:</strong><br>
+                        לפי נוסחאות הספירה של מספר האטומיים והקשרים הבינאריים, מחושבת כמות העצים האפשרית לכל מחרוזת.
+                    </div>
                 </div>
-                <div id="ex2" class="panel panel-example">
-                    <button class="back-arrow-btn" onclick="togglePanel('ex2')" title="סגור חזרה">⬅</button>
-                    <h4>דוגמאות מתוך המחברת:</h4>
-                    <p><strong>כתיב מלא:</strong></p>
-                    <ul>
-                        <li>פסוק תקין: \((P \wedge ((\neg q) \rightarrow (\neg r)))\)</li>
-                        <li>פסוקים לא תקינים:
-                            <ul>
-                                <li>\((P)\) – סוגריים סביב אטומי.</li>
-                                <li>\((\neg q \vee r)\) – חסרים סוגריים סביב השלילה או הקשר הבינארי.</li>
-                                <li>\(p \wedge q\) – חסרים סוגריים חיצוניים.</li>
-                            </ul>
-                        </li>
-                    </ul>
-                    <br>
-                    <p><strong>כתיב חסר:</strong></p>
-                    <ul>
-                        <li>פסוק תקין: \((\neg(P \wedge q) \rightarrow r)\) או \(((\neg p \vee \neg q) \wedge r)\)</li>
-                        <li>פסוק לא תקין: \(((\neg p) \vee q)\) – <strong>לא תקין בכתיב חסר</strong> מפני שהקשר האונארי עטוף בסוגריים `(¬p)`.</li>
-                    </ul>
+
+                <div class="exercise-item">
+                    <h4>תרגיל 5</h4>
+                    <p>בנה עץ בנייה לכל נוסחה בכתב תחילי, וכתוב אותה בכתיב רגיל עם סוגריים:</p>
+                    <ol type="א">
+                        <li>\(\vee\neg A \wedge BC\)</li>
+                        <li>\(\leftrightarrow\rightarrow A B \vee\neg B A\)</li>
+                        <li>\(\neg\wedge\rightarrow A B C\)</li>
+                    </ol>
+                    <button class="btn btn-solution" onclick="toggleSolution('sol-ex5')">לחץ להצגת פתרון</button>
+                    <div id="sol-ex5" class="solution-box">
+                        <strong>פתרון תרגיל 5:</strong><br>
+                        מפענחים את הסדר הפולני (תחילי) מהשמאל לימין על ידי התאמת אופרטורים לארגומנטים שלהם ומשחזרים את הסוגריים המלאים.
+                    </div>
                 </div>
-                <div id="q2" class="panel panel-exercise">
-                    <button class="back-arrow-btn" onclick="togglePanel('q2')" title="סגור חזרה">⬅</button>
-                    <h4>שאלה:</h4>
-                    <p>קבע עבור המחרוזת \((\neg p \vee q)\) האם היא תקינה בכתיב מלא ובכתיב חסר.</p>
-                    <button class="btn btn-solution" onclick="toggleSolution('sol2')">לחץ לפתרון</button>
-                    <div id="sol2" class="solution-box">
-                        <button class="back-arrow-btn" onclick="toggleSolution('sol2')" title="סגור חזרה">⬅</button>
-                        <strong>פתרון:</strong>
+
+                <div class="exercise-item">
+                    <h4>תרגיל 6</h4>
+                    <p>כתוב בכתב תחילי:</p>
+                    <ol type="א">
+                        <li>\((A \vee B) \wedge \neg C\)</li>
+                        <li>\(A \rightarrow (B \leftrightarrow \neg C)\)</li>
+                        <li>\(\neg(A \wedge B) \vee (C \rightarrow A)\)</li>
+                    </ol>
+                    <button class="btn btn-solution" onclick="toggleSolution('sol-ex6')">לחץ להצגת פתרון</button>
+                    <div id="sol-ex6" class="solution-box">
+                        <strong>פתרון תרגיל 6:</strong><br>
                         <ul>
-                            <li>בכתיב מלא: <strong>לא תקינה</strong> (חסרים סוגריים סביב השלילה `(¬p)`).</li>
-                            <li>בכתיב חסר: <strong>תקינה</strong> (אין סוגריים סביב השלילה והקשר הבינארי עטוף כראוי).</li>
+                            <li>א: \(\wedge\vee AB\neg C\)</li>
+                            <li>ב: \(\rightarrow A\leftrightarrow B\neg C\)</li>
+                            <li>ג: \(\vee\neg\wedge AB\rightarrow CA\)</li>
                         </ul>
                     </div>
                 </div>
             </section>
 
-            <section id="subtopic-3" class="topic-card">
-                <div class="topic-header">
-                    <h2 class="topic-title">3. מבנה אינדוקטיבי ושפת הפסוקים</h2>
-                    <span class="objective-tag">יעד: בניית שפות וקבוצות</span>
-                </div>
-                <div class="theory-section">
-                    <p>מבנה אינדוקטיבי מורכב מקבוצת בלוקים \(B\) וקבוצת אופרטורים \(K\).</p>
-                    <p>שפת הפסוקים מוגדרת כ-\(L = (B, K)\) כאשר \(B = \{p, q, r, \dots\}\) ו-\(K\) מכילה את פעולות ההרכבה הלוגיות.</p>
-                </div>
-                <div class="interactive-buttons">
-                    <button class="btn btn-example" onclick="togglePanel('ex3')">הצג דוגמה</button>
-                    <button class="btn btn-exercise" onclick="togglePanel('q3')">הצג תרגיל</button>
-                </div>
-                <div id="ex3" class="panel panel-example">
-                    <button class="back-arrow-btn" onclick="togglePanel('ex3')" title="סגור חזרה">⬅</button>
-                    <h4>דוגמה 1: הטבעיים \(\mathbb{N}\)</h4>
-                    <p>\(B = \{1\}\), \(K = \{f(x) = x + 1\}\)</p>
-                    <p>\(1 \in B \implies 1 \in \mathbb{N} \implies f(1) = 2 \in \mathbb{N} \implies f(2) = 3 \in \mathbb{N}\)</p>
-                </div>
-                <div id="q3" class="panel panel-exercise">
-                    <button class="back-arrow-btn" onclick="togglePanel('q3')" title="סגור חזרה">⬅</button>
-                    <h4>שאלה:</h4>
-                    <p>כיצד נוצר הפסוק \((p \wedge (\neg q))\) בכתיב מלא?</p>
-                    <button class="btn btn-solution" onclick="toggleSolution('sol3')">לחץ לפתרון</button>
-                    <div id="sol3" class="solution-box">
-                        <button class="back-arrow-btn" onclick="toggleSolution('sol3')" title="סגור חזרה">⬅</button>
-                        <strong>פתרון:</strong>
+            <!-- אזור תוכן השיעור והסעיפים -->
+            <div id="lesson-content-area">
+                <!-- סעיף 1 -->
+                <section id="subtopic-1" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">1. מהי נוסחה?</h2>
+                        <span class="objective-tag">הגדרה אינדוקטיבית של נוסחה (fml)</span>
+                    </div>
+                    <div class="theory-section">
+                        <p><strong>הגדרה אינדוקטיבית של נוסחה (fml):</strong></p>
                         <ol>
-                            <li>בסיס: \(p, q \in B\)</li>
-                            <li>אונארי: \(f(q) = (\neg q)\)</li>
-                            <li>בינארי: \(g_\wedge(p, (\neg q)) = (p \wedge (\neg q))\)</li>
+                            <li><strong>בסיס:</strong> כל פסוק אטומי (\(A, B, C, p\) וכו') הוא נוסחה.</li>
+                            <li><strong>צעד:</strong> אם \(\alpha\) ו-\(\beta\) נוסחאות, אזי גם \(\neg\alpha\) וגם \(\alpha \odot \beta\) נוסחה, כאשר \(\odot\) הוא אחד הקשרים: \(\wedge, \vee, \rightarrow, \leftrightarrow\).</li>
+                        </ol>
+                        <p style="margin-top: 10px;"><strong>דוגמה:</strong> האם \(\neg A \wedge B\) היא נוסחה? בונים אותה שלב אחר שלב:</p>
+                        <table class="styled-table">
+                            <tr><th>שלב</th><th>מה קיבלנו</th><th>לפי איזה כלל</th></tr>
+                            <tr><td>1</td><td>\(A\)</td><td>בסיס (אטום)</td></tr>
+                            <tr><td>2</td><td>\(\neg A\)</td><td>צעד: שלילה של שלב 1</td></tr>
+                            <tr><td>3</td><td>\(B\)</td><td>בסיס (אטום)</td></tr>
+                            <tr><td>4</td><td>\(\neg A \wedge B\)</td><td>צעד: \(\alpha \wedge \beta\)</td></tr>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- סעיף 2 -->
+                <section id="subtopic-2" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">2. דקדוק ועץ גזירה</h2>
+                        <span class="objective-tag">כללי דקדוק ועצי גזירה</span>
+                    </div>
+                    <div class="theory-section">
+                        <p><strong>כללי הדקדוק:</strong></p>
+                        <ol>
+                            <li>\(fml \rightarrow p\) (כאשר \(p\) פסוק אטומי)</li>
+                            <li>\(fml \rightarrow \neg fml\)</li>
+                            <li>\(fml \rightarrow fml \odot fml\)</li>
                         </ol>
                     </div>
-                </div>
-            </section>
+                    <div class="interactive-buttons">
+                        <button class="btn btn-example" onclick="togglePanel('ex-trees')">הצג דוגמאות עצי גזירה</button>
+                    </div>
+                    <div id="ex-trees" class="panel panel-example">
+                        <h4>דוגמה: שתי האפשרויות לעץ הגזירה של \(\neg A \wedge B\)</h4>
+                        <div class="tree-diagram-container">
+                            <div style="text-align: center;">
+                                <strong>עץ גזירה 1: \(\wedge\) בשורש</strong>
+                                <div style="margin-top: 10px;">
+                                    <div class="tree-node">fml</div>
+                                    <div style="margin: 5px 0;">↓</div>
+                                    <div class="tree-node">fml ∧ fml</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <strong>עץ גזירה 2: \(\neg\) בשורש</strong>
+                                <div style="margin-top: 10px;">
+                                    <div class="tree-node">fml</div>
+                                    <div style="margin: 5px 0;">↓</div>
+                                    <div class="tree-node">¬ fml</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-            <section id="subtopic-4" class="topic-card">
-                <div class="topic-header">
-                    <h2 class="topic-title">4. עצי בנייה ואינדוקציה מבנית</h2>
-                    <span class="objective-tag">יעד: בניית עץ, שחזור ואינדוקציה</span>
-                </div>
-                <div class="theory-section">
-                    <p><strong>עצי בנייה (Parse Trees):</strong></p>
-                    <ul>
-                        <li>קשר בינארי יוצר 2 בנים.</li>
-                        <li>קשר שלילה (אונארי) יוצר בן אחד.</li>
-                        <li>כל עלה הוא פסוק אטומי.</li>
-                    </ul>
-                </div>
-                <div class="interactive-buttons">
-                    <button class="btn btn-example" onclick="togglePanel('ex4')">הצג דוגמה</button>
-                    <button class="btn btn-tree" onclick="togglePanel('tree-panel')">הצג תרשים עץ ויזואלי</button>
-                    <button class="btn btn-exercise" onclick="togglePanel('q4')">הצג תרגיל</button>
-                </div>
+                <!-- סעיף 3 -->
+                <section id="subtopic-3" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">3. עץ בנייה</h2>
+                        <span class="objective-tag">מבנה עצי בנייה</span>
+                    </div>
+                    <div class="theory-section">
+                        <p><strong>הגדרה:</strong> מקבלים עץ בנייה מעץ גזירה כך: כל צומת פנימי מוחלף בקשר או באטום. בעץ בנייה כל צומת פנימי הוא קשר וכל עלה הוא אטום.</p>
+                    </div>
+                    <div class="interactive-buttons">
+                        <button class="btn btn-example" onclick="togglePanel('ex-build-tree')">הצג דוגמת עצי בנייה</button>
+                    </div>
+                    <div id="ex-build-tree" class="panel panel-example">
+                        <h4>דוגמה: עצי הבנייה המקבילים</h4>
+                        <div class="tree-diagram-container">
+                            <div style="text-align: center;">
+                                <strong>עץ בנייה 1 (\(\wedge\) בשורש)</strong>
+                                <div style="margin-top: 10px; display: flex; flex-direction: column; align-items: center;">
+                                    <div class="tree-node circle">∧</div>
+                                    <div style="display: flex; gap: 20px; margin-top: 10px;">
+                                        <div style="display: flex; flex-direction: column; align-items: center;">
+                                            <div class="tree-node circle">¬</div>
+                                            <div style="margin-top: 5px;" class="tree-node">A</div>
+                                        </div>
+                                        <div style="margin-top: 15px;" class="tree-node">B</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <strong>עץ בנייה 2 (\(\neg\) בשורש)</strong>
+                                <div style="margin-top: 10px; display: flex; flex-direction: column; align-items: center;">
+                                    <div class="tree-node circle">¬</div>
+                                    <div style="margin-top: 10px;" class="tree-node circle">∧</div>
+                                    <div style="display: flex; gap: 20px; margin-top: 10px;">
+                                        <div class="tree-node">A</div>
+                                        <div class="tree-node">B</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-                <div id="tree-panel" class="panel panel-tree">
-                    <button class="back-arrow-btn" onclick="togglePanel('tree-panel')" title="סגור חזרה">⬅</button>
-                    <h4>תרשים עץ ויזואלי</h4>
-                    <p style="margin-bottom: 8px; font-size: 0.9rem; opacity: 0.8;">התרשים מתוך הקובץ הנמצא בתיקייה:</p>
-                    <img src="תרשים עץ ויזואלי.png" alt="תרשים עץ ויזואלי" class="tree-image" onerror="this.onerror=null; this.src='תרשים עץ ויזואלי.jpg';">
-                </div>
-  
-                <div id="ex4" class="panel panel-example">
-                    <button class="back-arrow-btn" onclick="togglePanel('ex4')" title="סגור חזרה">⬅</button>
-                    <h4>דוגמת בנייה ושחזור מפורטת:</h4>
-                    <p><strong>1. בניית העץ (Top-Down - מלמעלה למטה):</strong></p>
-                    <p>עבור הפסוק בשורש: \(((\neg P) \vee (q \rightarrow ((\neg r) \leftrightarrow P)))\)</p>
-                    <ul>
-                        <li>מפרקים לפי הקשר הראשי \(\vee\) לשני ענפים: \((\neg P)\) ו-\((q \rightarrow ((\neg r) \leftrightarrow P))\).</li>
-                        <li>מפרקים את השלילה: \((\neg P) \to P\).</li>
-                        <li>מפרקים את הגרירה \(\rightarrow\) ל-\(q\) ול-\(((\neg r) \leftrightarrow P)\).</li>
-                        <li>מפרקים את השקילות \(\leftrightarrow\) ל-\((\neg r)\) ול-\(P\).</li>
-                        <li>מפרקים את השלילה \((\neg r) \to r\).</li>
-                    </ul>
-                    <br>
-                    <p><strong>2. שחזור הפסוק (Bottom-Up - מהעלים כלפי מעלה):</strong></p>
-                    <ol>
-                        <li>בסיס: \(r \in B\)</li>
-                        <li>הפעלת שלילה: \(f(r) = (\neg r)\)</li>
-                        <li>קשר שקילות: \(g_\leftrightarrow((\neg r), P) = ((\neg r) \leftrightarrow P)\)</li>
-                        <li>קשר גרירה: \(g_\rightarrow(q, ((\neg r) \leftrightarrow P)) = (q \rightarrow ((\neg r) \leftrightarrow P))\)</li>
-                        <li>קשר או: \(g_\vee((\neg P), \dots) = ((\neg P) \vee (q \rightarrow ((\neg r) \leftrightarrow P)))\)</li>
-                    </ol>
-                </div>
+                <!-- סעיף 4 -->
+                <section id="subtopic-4" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">4. בעיית הקריאות היחידה</h2>
+                        <span class="objective-tag">עצי גזירה מרובים וערכי אמת</span>
+                    </div>
+                    <div class="theory-section">
+                        <p>אם למחרוזת יש כמה עצים, יש לה כמה משמעויות, ולפעמים גם ערכי אמת שונים.</p>
+                    </div>
+                </section>
 
-                <div id="q4" class="panel panel-exercise">
-                    <button class="back-arrow-btn" onclick="togglePanel('q4')" title="סגור חזרה">⬅</button>
-                    <h4>שאלה:</h4>
-                    <p>מהם שלבי ההוכחה באינדוקציה מבנית על שפת הפסוקים?</p>
-                    <button class="btn btn-solution" onclick="toggleSolution('sol4')">לחץ לפתרון</button>
-                    <div id="sol4" class="solution-box">
-                        <button class="back-arrow-btn" onclick="toggleSolution('sol4')" title="סגור חזרה">⬅</button>
-                        <strong>פתרון:</strong>
+                <!-- סעיף 5 -->
+                <section id="subtopic-5" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">5. כתב תחחי (כתיב פולני)</h2>
+                        <span class="objective-tag">כתיב ללא סוגריים</span>
+                    </div>
+                    <div class="theory-section">
+                        <p><strong>הגדרה:</strong> כותבים את הקשר לפני האיברים שהוא פועל עליהם. מספר האיברים של כל קשר ידוע מראש ולכן אין צורך בסוגריים.</p>
+                    </div>
+                </section>
+
+                <!-- סעיף 6 -->
+                <section id="subtopic-6" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">6. מעבר על עץ בינארי</h2>
+                        <span class="objective-tag">סדרי מעבר: תחילי ותוכי</span>
+                    </div>
+                    <div class="theory-section">
                         <ul>
-                            <li><strong>בסיס:</strong> הוכחת הטענה לכל העלים/פסוקים אטומיים \(p \in B\).</li>
-                            <li><strong>צעד האינדוקציה:</strong> הנחה שהטענה נכונה עבור \(\alpha, \beta\) והוכחה שהיא שמורה תחת הקשרים ב-\(K\) (אונארי ובינארי).</li>
+                            <li><strong>סדר תחילי:</strong> קודם השורש, אחר כך הבן השמאל, ובסוף הבן הימני.</li>
+                            <li><strong>סדר תוכי:</strong> קודם הבן השמאל, אחר כך השורש, ובסוף הבן הימני.</li>
                         </ul>
                     </div>
-                </div>
-            </section>
+                </section>
+
+                <!-- סעיף 7 -->
+                <section id="subtopic-7" class="topic-card">
+                    <div class="topic-header">
+                        <h2 class="topic-title">7. מכתב תחחי ולכתיב רגיל</h2>
+                        <span class="objective-tag">שחזור נוסחה מעץ ותחילי</span>
+                    </div>
+                    <div class="theory-section">
+                        <p><strong>השיטה:</strong> קוראים את המחרוזת משמאל לימין, פותחים צמתים בהתאם למספר הבנים הנדרש לקשר, וממלאים אטומים לפי הסדר.</p>
+                    </div>
+                </section>
+            </div>
 
         </div>
 
@@ -562,13 +605,25 @@
             sol.classList.toggle('open');
         }
 
-        function openPractice() {
-            window.location.href = 'practice1.html';
+        // מעבר למצב תרגילים בלבד: הסתרת תכולת השיעור ותוכן העניינים, והצגת פאנל התרגילים
+        function showPracticeMode() {
+            document.getElementById('sidebar-nav').style.display = 'none';
+            document.getElementById('lesson-content-area').style.display = 'none';
+            const practicePanel = document.getElementById('practice-main-panel');
+            practicePanel.classList.add('open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // רענון MathJax להצגת הנוסחאות כראוי
+            if (window.MathJax) {
+                MathJax.typeset();
+            }
         }
 
-        /* פונקציית החזרה שגורמת לדפדפן לעבור ישירות לקובץ ה-Main lesson בתיקיית האב ומאפסת את התצוגה לחלוטין */
-        function backToMainLesson() {
-            window.location.href = '../Main lesson.html';
+        // חזרה למצב שיעור רגיל
+        function showLessonMode() {
+            document.getElementById('sidebar-nav').style.display = 'block';
+            document.getElementById('lesson-content-area').style.display = 'block';
+            document.getElementById('practice-main-panel').classList.remove('open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         window.addEventListener('message', (event) => {

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - תרגול בגרירה לוגית באמצעות סמנטיקה</title>
+    
+    <!-- תמיכה ב-MathJax לכתיב מתמטי תקני -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --table-header-bg: #eef2f7;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --table-header-bg: #252b33;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 50px 0;
+            line-height: 1.65;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.03);
+        }
+
+        .page-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.35;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-right: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+
+        .note-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .danger-box {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-right: 4px solid var(--danger-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .truth-table {
+            width: 100%;
+            max-width: 550px;
+            border-collapse: collapse;
+            margin: 15px auto;
+            text-align: center;
+            direction: ltr;
+            font-size: 0.95rem;
+        }
+
+        .truth-table th, .truth-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+        }
+
+        .truth-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exercise {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.3rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .step-block {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .sub-exercise-card {
+            background-color: rgba(255, 255, 255, 0.45);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-top: 12px;
+        }
+
+        body.dark-mode .sub-exercise-card {
+            background-color: rgba(0, 0, 0, 0.25);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+            .theme-toggle {
+                position: static;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב - סיכום תרגול</h1>
+        <h2>תרגול בגרירה לוגית באמצעות סמנטיקה: הערכת נוסחאות, ספיקות ונביעה לוגית</h2>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙 מצב ירח / יום</button>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט צף (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. פונקציות אמת והערכת נוסחאות</a></li>
+                <li><a href="#topic-2">2. ספיקות של קבוצת פסוקים – תרגיל 3.1</a></li>
+                <li><a href="#topic-3">3. ספיקות בשיטת הסמנטיקה – תרגיל 3.4</a></li>
+                <li><a href="#topic-4">4. נביעה/גרירה לוגית והפרכה – תרגיל 4.4</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. פונקציות אמת והערכת נוסחאות ($\bar{v}(\varphi)$)</h2>
+                    <span class="objective-tag">הצבה והערכת ערכי אמת</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>השמה (Valuation)</strong> היא פונקציה $v$ המתאימה לכל פסוק אטומי ($p, q, r, \dots$) ערך אמת: <strong>אמת ($T$)</strong> או <strong>שקר ($F$)</strong>.</p>
+                    <p>באמצעות ההשמה הבסיסית $v$, אנו מרחיבים את החישוב לכל נוסחה מורכבת $\varphi$ (מסומן ב-$\bar{v}(\varphi)$) על ידי פתרון <strong>מבפנים החוצה</strong> – מהתת-נוסחאות הפנימיות אל הקשר הראשי החיצוני ביותר.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>תזכורת מהירה לכללי האמת של הקשרים:</strong>
+                        <ul>
+                            <li><strong>שלילה ($\neg \alpha$):</strong> הופכת את ערך האמת ($T \leftrightarrow F$).</li>
+                            <li><strong>וגם / קוניונקציה ($\alpha \land \beta$):</strong> אמת ($T$) <strong>רק</strong> כאשר שני הצדדים הם $T$.</li>
+                            <li><strong>או / דיסיונקציה ($\alpha \lor \beta$):</strong> שקר ($F$) <strong>רק</strong> כאשר שני הצדדים הם $F$.</li>
+                            <li><strong>גרירה ($\alpha \to \beta$):</strong> שקר ($F$) <strong>רק</strong> במקרה אחד: כאשר הרישא אמת והסיפא שקר ($T \to F$).</li>
+                            <li><strong>שקילות ($\alpha \leftrightarrow \beta$):</strong> אמת ($T$) כאשר לשני הצדדים יש <strong>אותו ערך אמת</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex1')">הצג תרגילים (1.1, 1.3, 1.5)</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol1')">הצג פתרונות מפורטים</button>
+                    </div>
+
+                    <div id="ex1" class="panel panel-exercise">
+                        <h4>תרגילים מהלוח: מצא את ערך האמת $\bar{v}(\varphi)$ תחת ההשמה הנתונה</h4>
+                        <ul>
+                            <li><strong>תרגיל 1.1:</strong> הנוסחה $\varphi = (p \land (\neg q))$ תחת ההשמה $v(p) = T,\ v(q) = F$.</li>
+                            <li><strong>תרגיל 1.3:</strong> הנוסחה $\varphi = ((p \to q) \leftrightarrow r)$ תחת ההשמה $v(p) = T,\ v(q) = F,\ v(r) = T$.</li>
+                            <li><strong>תרגיל 1.5:</strong> הנוסחה $\varphi = \neg((\neg p) \lor (q \land r))$ תחת ההשמה $v(p) = F,\ v(q) = T,\ v(r) = T$.</li>
+                        </ul>
+                    </div>
+
+                    <div id="sol1" class="panel panel-solution">
+                        <h4>פתרונות שלב אחר שלב:</h4>
+
+                        <!-- תרגיל 1.1 -->
+                        <div class="step-block">
+                            <span class="step-title">פתרון תרגיל 1.1: $\varphi = (p \land (\neg q))$</span>
+                            <p><strong>נתון:</strong> $v(p) = T$, $v(q) = F$.</p>
+                            <ol>
+                                <li>נחשב תחילה את החלק הפנימי $\neg q$: כיוון ש-$v(q) = F$, השלילה הופכת אותו לאמת: $\bar{v}(\neg q) = T$.</li>
+                                <li>נחבר כעת עם $p$ באמצעות קשר ה-$\land$: נקבל $\bar{v}(p) \land \bar{v}(\neg q) = T \land T = \mathbf{T}$.</li>
+                            </ol>
+                            <table class="truth-table">
+                                <thead>
+                                    <tr>
+                                        <th>$p$</th>
+                                        <th>$q$</th>
+                                        <th>$\neg q$</th>
+                                        <th>$(p \land (\neg q))$</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>$T$</td>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                        <td><strong>$T$</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- תרגיל 1.3 -->
+                        <div class="step-block">
+                            <span class="step-title">פתרון תרגיל 1.3: $\varphi = ((p \to q) \leftrightarrow r)$</span>
+                            <p><strong>נתון:</strong> $v(p) = T$, $v(q) = F$, $v(r) = T$.</p>
+                            <ol>
+                                <li>נחשב תחילה את הסוגריים הפנימיים $(p \to q)$: מכיוון ש-$v(p) = T$ ו-$v(q) = F$, זהו בדיוק המקרה היחיד שבו גרירה היא שקרית:
+                                $$\bar{v}(p \to q) = (T \to F) = \mathbf{F}$$</li>
+                                <li>כעת נשווה את התוצאה מול $r$ באמצעות קשר השקילות ($\leftrightarrow$): יש לנו $\bar{v}(p \to q) = F$ מול $\bar{v}(r) = T$.</li>
+                                <li>מאחר שערכי האמת של שני הצדדים <strong>שונים</strong> ($F \neq T$), השקילות שקרית:
+                                $$\bar{v}((p \to q) \leftrightarrow r) = (F \leftrightarrow T) = \mathbf{F}$$</li>
+                            </ol>
+                        </div>
+
+                        <!-- תרגיל 1.5 -->
+                        <div class="step-block">
+                            <span class="step-title">פתרון תרגיל 1.5: $\varphi = \neg((\neg p) \lor (q \land r))$</span>
+                            <p><strong>נתון:</strong> $v(p) = F$, $v(q) = T$, $v(r) = T$.</p>
+                            <ol>
+                                <li>נחשב את אגף שמאל הפנימי: $\bar{v}(\neg p) = \neg F = \mathbf{T}$.</li>
+                                <li>נחשב את אגף ימין הפנימי: $\bar{v}(q \land r) = T \land T = \mathbf{T}$.</li>
+                                <li>נחבר את שני האגפים בתוך הסוגריים הגדולים עם קשר $\lor$:
+                                $$\bar{v}((\neg p) \lor (q \land r)) = T \lor T = \mathbf{T}$$</li>
+                                <li>לבסוף, נפעיל את השלילה החיצונית ביותר ($\neg$) על כל הביטוי:
+                                $$\bar{v}(\neg((\neg p) \lor (q \land r))) = \neg T = \mathbf{F}$$</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. ספיקות של קבוצת פסוקים ($\Gamma$) – טבלאות אמת וסמנטיקה</h2>
+                    <span class="objective-tag">ספיקות (Satisfiability)</span>
+                </div>
+                <div class="theory-section">
+                    <p>קבוצת פסוקים $\Gamma = \{\varphi_1, \varphi_2, \dots, \varphi_n\}$ נקראת <strong>ספיקה</strong> אם ורק אם קיימת השמה <strong>אחת משותפת</strong> $v$ שנותנת ערך אמת ($T$) לכל הפסוקים בקבוצה <strong>בו-זמנית</strong> (מסומן $v \models \Gamma$).</p>
+                    
+                    <div class="highlight-box">
+                        <strong>שתי שיטות מרכזיות לבדיקת ספיקות:</strong>
+                        <ol>
+                            <li><strong>שיטת טבלת האמת:</strong> בונים טבלה לכל המשתנים ולכל הנוסחאות בקבוצה, ומחפשים לפחות שורה אחת שבה <strong>כל</strong> הנוסחאות מקבלות $T$ יחד. (שיטה טכנית, מתאימה כשיש מעט משתנים).</li>
+                            <li><strong>שיטת הסמנטיקה (ניתוח אילוצים):</strong> מניחים בשלילה שקיימת השמה מספקת $\bar{v}$ שבה כל הנוסחאות ב-$\Gamma$ שוות $T$, וגוזרים מכך אילוצים על ערכי המשתנים. אם מגיעים לסתירה (למשל משתנה שחייב להיות גם $T$ וגם $F$) – הקבוצה <strong>אינה ספיקה</strong>.</li>
+                        </ol>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex2')">הצג תרגיל 3.1</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol2')">הצג פתרון בשתי השיטות</button>
+                    </div>
+
+                    <div id="ex2" class="panel panel-exercise">
+                        <h4>תרגיל 3.1:</h4>
+                        <p>קבע האם קבוצת הנוסחאות הבאה ספיקה. אם כן, מצא השמה מספקת $v \models \Gamma$:</p>
+                        <p style="text-align: center; font-size: 1.15rem; margin-top: 8px;">
+                            $$\Gamma = \{ \underbrace{p \land q}_{(1)},\ \underbrace{\neg p \lor q}_{(2)},\ \underbrace{\neg q}_{(3)} \}$$
+                        </p>
+                    </div>
+
+                    <div id="sol2" class="panel panel-solution">
+                        <h4>פתרון תרגיל 3.1 בשתי השיטות:</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">דרך א': פתרון באמצעות טבלת אמת</span>
+                            <p>נבנה טבלה עבור 4 השורות האפשריות של $p, q$ ונבדוק את ערך האמת של שלוש הנוסחאות:</p>
+                            <table class="truth-table">
+                                <thead>
+                                    <tr>
+                                        <th>$p$</th>
+                                        <th>$q$</th>
+                                        <th>$\neg p$</th>
+                                        <th>(3) $\neg q$</th>
+                                        <th>(1) $p \land q$</th>
+                                        <th>(2) $\neg p \lor q$</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>$F$</td>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                        <td>$T$</td>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                        <td>$T$</td>
+                                        <td>$F$</td>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>$T$</td>
+                                        <td>$F$</td>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                        <td>$F$</td>
+                                        <td>$F$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>$T$</td>
+                                        <td>$T$</td>
+                                        <td>$F$</td>
+                                        <td>$F$</td>
+                                        <td>$T$</td>
+                                        <td>$T$</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="danger-box">
+                                <strong>מסקנה מהטבלה:</strong> לא קיימת אף שורה בטבלה שבה גם נוסחה (1), גם נוסחה (2) וגם נוסחה (3) מקבלות $T$ בו-זמנית. לכן הקבוצה $\Gamma$ <strong>אינה ספיקה</strong>.
+                            </div>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">דרך ב': פתרון באמצעות שיטת הסמנטיקה (מומלץ!)</span>
+                            <ol>
+                                <li>נניח בשלילה שקיימת השמה $\bar{v}$ שעבורה $\Gamma$ ספיקה (כל הנוסחאות מקבלות $T$).</li>
+                                <li>מהנוסחה הראשונה $\bar{v}(p \land q) = T$: קשר ה-"וגם" מחייב ששני הצדדים יהיו אמת, ולכן בהכרח:
+                                $$\bar{v}(p) = T \quad \text{וגם} \quad \mathbf{\bar{v}(q) = T}$$</li>
+                                <li>מהנוסחה השלישית $\bar{v}(\neg q) = T$: כדי שהשלילה תהיה אמת, המשתנה עצמו חייב להיות שקר, ולכן:
+                                $$\mathbf{\bar{v}(q) = F}$$</li>
+                                <li><strong>סתירה!</strong> קיבלנו מצד אחד ש-$\bar{v}(q) = T$ ומצד שני ש-$\bar{v}(q) = F$, דבר שאינו ייתכן באותה השמה.</li>
+                            </ol>
+                            <p><strong>מסקנה:</strong> ההנחה שקיימת השמה מספקת הובילה לסתירה, ולכן הקבוצה $\Gamma$ <strong>אינה ספיקה</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. העמקה בשיטת הסמנטיקה – תרגיל 3.4</h2>
+                    <span class="objective-tag">ניתוח אילוצים וסתירה</span>
+                </div>
+                <div class="theory-section">
+                    <p>כאשר קבוצת הפסוקים מכילה קשרי שקילות ($\leftrightarrow$) ודיסיונקציה ($\lor$), שיטת הסמנטיקה מאפשרת לנו "להצליב" מידע בין הפסוקים השונים כדי לגלות האם הם מתיישבים יחד או סותרים זה את זה.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex3')">הצג תרגיל 3.4</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol3')">הצג הוכחת אי-ספיקות מלאה</button>
+                    </div>
+
+                    <div id="ex3" class="panel panel-exercise">
+                        <h4>תרגיל 3.4:</h4>
+                        <p>קבע האם הקבוצה $\Gamma$ ספיקה. אם לא, הסבר מדוע:</p>
+                        <p style="text-align: center; font-size: 1.15rem; margin-top: 8px;">
+                            $$\Gamma = \{ \neg p \lor \neg q,\ p \lor q,\ p \leftrightarrow q \}$$
+                        </p>
+                    </div>
+
+                    <div id="sol3" class="panel panel-solution">
+                        <h4>פתרון תרגיל 3.4 בשיטת הסמנטיקה:</h4>
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: הנחת ספיקות וניתוח הנוסחה השלישית ($p \leftrightarrow q$)</span>
+                            <p>נניח בשלילה שקיימת השמה $\bar{v}$ שעבורה כל שלוש הנוסחאות מקבלות $T$.</p>
+                            <ul>
+                                <li>מתוך $\bar{v}(p \leftrightarrow q) = T$: שקילות אמתית רק כאשר שני הצדדים זהים בערכם, כלומר:
+                                $$\bar{v}(p) = \bar{v}(q)$$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: שילוב עם הנוסחה השנייה ($p \lor q$)</span>
+                            <ul>
+                                <li>מתוך $\bar{v}(p \lor q) = T$: לפחות אחד מהמשתנים חייב להיות אמת ($\bar{v}(p) = T$ או $\bar{v}(q) = T$).</li>
+                                <li>מכיוון שכבר הוכחנו בשלב הקודם ש-$\bar{v}(p) = \bar{v}(q)$, אם אחד מהם הוא $T$, גם השני חייב להיות $T$. מכאן נובע בהכרח:
+                                $$\mathbf{\bar{v}(p) = \bar{v}(q) = T}$$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: בדיקה מול הנוסחה הראשונה ($\neg p \lor \neg q$) והגעה לסתירה</span>
+                            <ul>
+                                <li>מתוך $\bar{v}(\neg p \lor \neg q) = T$: לפחות אחת מהשלילות חייבת להיות אמת, כלומר $\bar{v}(\neg p) = T$ או $\bar{v}(\neg q) = T$.</li>
+                                <li>במילים אחרות, לפחות אחד מהמשתנים עצמם חייב להיות שקר:
+                                $$\mathbf{\bar{v}(p) = F} \quad \text{או} \quad \mathbf{\bar{v}(q) = F}$$</li>
+                                <li><strong>סתירה!</strong> בשלב 2 הוכחנו שגם $p$ וגם $q$ שווים $T$, ואילו בשלב 3 קיבלנו שלפחות אחד מהם שווה $F$ (בשני הענפים מתקבלת סתירה).</li>
+                            </ul>
+                            <p><strong>מסקנה:</strong> לא קיימת השמה המספקת את כל הנוסחאות יחד, ולכן $\Gamma$ <strong>אינה ספיקה</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. גרירה לוגית סמנטית ($\Gamma \models \varphi$) ומציאת דוגמה נגדית</h2>
+                    <span class="objective-tag">נביעה לוגית והפרכה</span>
+                </div>
+                <div class="theory-section">
+                    <p>אנו אומרים שנוסחה $\varphi$ (המסקנה) <strong>נובעת לוגית</strong> מקבוצת ההנחות $\Gamma$, ומסמנים $\Gamma \models \varphi$, אם ורק אם <strong>כל</strong> השמה שמספקת את כל ההנחות ב-$\Gamma$, מספקת בהכרח גם את המסקנה $\varphi$.</p>
+                    
+                    <div class="note-box">
+                        <strong>איך מפריכים גרירה לוגית ($\Gamma \not\models \varphi$)?</strong><br>
+                        כדי להוכיח שאין גרירה לוגית, מספיק למצוא <strong>השמה אחת בודדת (דוגמה נגדית)</strong> $\bar{v}$ המקיימת שני תנאים בו-זמנית:
+                        <ol>
+                            <li><strong>כל ההנחות אמיתיות:</strong> לכל $\psi \in \Gamma$, מתקיים $\bar{v}(\psi) = T$.</li>
+                            <li><strong>המסקנה שקרית:</strong> $\bar{v}(\varphi) = F$.</li>
+                        </ol>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex4')">הצג תרגיל 4.4</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol4')">הצג אסטרטגיית חיפוש והפרכה</button>
+                    </div>
+
+                    <div id="ex4" class="panel panel-exercise">
+                        <h4>תרגיל 4.4:</h4>
+                        <p>בדוק האם מתקיימת הגרירה הלוגית $\Gamma \models \varphi$. אם לא, מצא דוגמה נגדית:</p>
+                        <ul>
+                            <li><strong>קבוצת ההנחות:</strong> $\Gamma = \{ \neg p \to q,\ p \lor r \}$</li>
+                            <li><strong>המסקנה לבדיקה:</strong> $\varphi = q \lor r$</li>
+                        </ul>
+                    </div>
+
+                    <div id="sol4" class="panel panel-solution">
+                        <h4>פתרון תרגיל 4.4: חשיבה והפרכה מלאה</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: ניסיון הוכחה / ניתוח התנאים (מציאת נקודת התורפה)</span>
+                            <p>נבדוק מה צריך לקרות כדי שההנחות יקבלו $T$, ובמקביל ננסה "להפיל" את המסקנה $\varphi = q \lor r$ ל-$F$:</p>
+                            <ul>
+                                <li>כדי שהמסקנה $\bar{v}(q \lor r) = F$ תהיה שקרית, אנו <strong>חייבים</strong> לבחור: $\mathbf{\bar{v}(q) = F}$ וגם $\mathbf{\bar{v}(r) = F}$.</li>
+                                <li>כעת נבדוק האם עם הבחירה הזו עדיין נוכל לספק את שתי ההנחות ב-$\Gamma$:
+                                    <ul>
+                                        <li><strong>הנחה 1 ($\neg p \to q$):</strong> אמת כאשר $\bar{v}(\neg p) = F$ (כלומר $\bar{v}(p) = T$) <strong>או</strong> $\bar{v}(q) = T$.</li>
+                                        <li><strong>הנחה 2 ($p \lor r$):</strong> אמת כאשר $\bar{v}(p) = T$ <strong>או</strong> $\bar{v}(r) = T$.</li>
+                                    </ul>
+                                </li>
+                                <li><strong>התובנה:</strong> הבחירה $\mathbf{\bar{v}(p) = T}$ מספקת את שתי ההנחות בו-זמנית, גם כאשר $q$ ו-$r$ הם $F$!</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: כתיבת ההפרכה הרשמית (הדוגמה הנגדית)</span>
+                            <p>נגדיר את ההשמה $\bar{v}$ באופן הבא:</p>
+                            <p style="text-align: center; font-size: 1.1rem; font-weight: bold;">
+                                $$\bar{v}(p) = T, \quad \bar{v}(q) = F, \quad \bar{v}(r) = F$$
+                            </p>
+                            <p>נבדוק את ערכי האמת תחת השמה זו:</p>
+                            <ol>
+                                <li><strong>בדיקת הנחה ראשונה ($\neg p \to q$):</strong><br>
+                                כיוון ש-$\bar{v}(p) = T$, מתקיים $\bar{v}(\neg p) = F$. גרירה שהרישא שלה שקרית תמיד נותנת אמת:
+                                $$\bar{v}(\neg p \to q) = (F \to F) = \mathbf{T}$$</li>
+                                <li><strong>בדיקת הנחה שנייה ($p \lor r$):</strong><br>
+                                כיוון ש-$\bar{v}(p) = T$, מתקיים:
+                                $$\bar{v}(p \lor r) = (T \lor F) = \mathbf{T}$$</li>
+                                <li><strong>בדיקת המסקנה ($\varphi = q \lor r$):</strong><br>
+                                כיוון ששני המשתנים שקריים, מתקיים:
+                                $$\bar{v}(q \lor r) = (F \lor F) = \mathbf{F}$$</li>
+                            </ol>
+                            <div class="danger-box">
+                                <strong>מסקנה סופית:</strong> מצאנו השמה $\bar{v}$ המקיימת $\bar{v} \models \Gamma$ (כל ההנחות אמיתיות) אך $\bar{v}(\varphi) = F$ (המסקנה שקרית). לכן, <strong>אין גרירה לוגית</strong>:
+                                $$\Gamma \not\models \varphi$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        // תמיכה בסנכרון ערכת נושא מול חלון אב (אם קיים)
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        // כפתור החלפת מצב יום / ירח ידני
+        function toggleTheme() {
+            currentIsDark = !currentIsDark;
+            document.body.classList.toggle('dark-mode', currentIsDark);
+        }
+
+        // פתיחה וסגירה של חלוניות תרגילים ופתרונות
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

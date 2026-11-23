@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - סיכום שיעור: כתיב פולני, עצי בנייה ואינדוקציה על רישאות</title>
+    
+    <!-- תמיכה ב-MathJax לכתיב מתמטי תקני -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --tree-bg: #f8f9fa;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --tree-bg: #252526;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 50px 0;
+            line-height: 1.65;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.03);
+        }
+
+        .page-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.35;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-right: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+
+        .note-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .tree-box {
+            background-color: var(--tree-bg);
+            border: 1px dashed var(--border-color);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            direction: ltr;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            white-space: pre;
+            overflow-x: auto;
+            line-height: 1.3;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exercise {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.3rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .step-block {
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+            .theme-toggle {
+                position: static;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב - סיכום הרצאה</h1>
+        <h2>כתיב פולני, עצי בנייה והוכחות באינדוקציה מבנית על נוסחאות ורישאות</h2>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙 מצב ירח / יום</button>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט צף (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. תזכורת: כתיב פולני לעץ בנייה וכתיב מלא</a></li>
+                <li><a href="#topic-2">2. טענה 1: יחס אטומים לקשרים בינאריים</a></li>
+                <li><a href="#topic-3">3. מושג יסוד: רישא ורישא ממש</a></li>
+                <li><a href="#topic-4">4. טענה 2: תכונת הרישא הממש (קשר אונארי)</a></li>
+                <li><a href="#topic-5">5. המשך טענה 2: תכונת הרישא הממש (קשר בינארי)</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. תזכורת: מעבר מכתיב פולני לעץ בנייה וכתיב מלא</h2>
+                    <span class="objective-tag">תחביר ועצי בנייה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>כתיב פולני (כתב תחילי / Prefix Notation)</strong> הוא דרך לכתוב נוסחאות לוגיות ללא צורך בסוגריים כלל, שבה כל קשר (אופרטור) מופיע <em>לפני</em> האופרנדים שעליהם הוא פועל.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>כלל הזהב לבניית עץ תחביר מכתיב פולני:</strong><br>
+                        סורקים את המחרוזת <strong>מימין לשמאל</strong> (מהסוף להתחלה):
+                        <ul>
+                            <li>כאשר פוגשים <strong>פסוק אטומי</strong> ($p, q, r$) – יוצרים עלה בעץ.</li>
+                            <li>כאשר פוגשים <strong>קשר אונארי</strong> ($\neg$) – מחברים אותו כצומת אב מעל תת-העץ האחרון שנבנה.</li>
+                            <li>כאשר פוגשים <strong>קשר בינארי</strong> ($\lor, \land, \to, \leftrightarrow$) – מחברים אותו כצומת אב מעל שני תתי-העצים האחרונים שנבנו (הראשון משמאל והשני מימין).</li>
+                        </ul>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex1')">הצג תרגיל מהלוח</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol1')">הצג פתרון ועץ בנייה</button>
+                    </div>
+
+                    <div id="ex1" class="panel panel-exercise">
+                        <h4>תרגיל חזרה מהלוח:</h4>
+                        <p>נתון הפסוק הבא בכתיב פולני (תחילי):</p>
+                        <p style="text-align: center; font-size: 1.2rem; margin: 10px 0;" dir="ltr">
+                            $$\lor \to \neg \leftrightarrow p\ q\ r\ \land q\ \neg p$$
+                        </p>
+                        <p><strong>המשימה:</strong> בנה את עץ הבנייה של הפסוק והמר אותו לכתיב מלא (תקני עם סוגריים).</p>
+                    </div>
+
+                    <div id="sol1" class="panel panel-solution">
+                        <h4>פתרון מפורט שלב אחר שלב:</h4>
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: קריאה מימין לשמאל וחלוקה לבלוקים</span>
+                            <p>נתחיל מימין לשמאל ונזהה את תתי-הנוסחאות:</p>
+                            <ul>
+                                <li>מימין: $\neg p$ (שלילה על $p$), ולפניה $q$ יחד עם $\land$ יוצרים את התת-עץ: $(q \land \neg p)$.</li>
+                                <li>באמצע: $r$ עומד בפני עצמו.</li>
+                                <li>משמאל: $\leftrightarrow p\ q$ יוצר $(p \leftrightarrow q)$, השלילה $\neg$ שלפניו יוצרת $\neg(p \leftrightarrow q)$.</li>
+                                <li>הגרירה $\to$ מחברת בין $\neg(p \leftrightarrow q)$ לבין $r$.</li>
+                                <li>הקשר הראשי השמאלי ביותר $\lor$ מחבר בין שני החלקים הגדולים.</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: עץ הבנייה (Parse Tree)</span>
+                            <div class="tree-box">        ∨
+       / \
+      →   ∧
+     / \ / \
+    ¬  r q  ¬
+    |       |
+    ↔       p
+   / \
+  p   q</div>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: כתיב מלא (עם כל הסוגריים)</span>
+                            <p style="text-align: center; font-size: 1.15rem;" dir="ltr">
+                                $$(((\neg (p \leftrightarrow q)) \to r) \lor (q \land \neg p))$$
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. טענה 1: יחס האטומים לקשרים הבינאריים בכתב תחילי</h2>
+                    <span class="objective-tag">הוכחה באינדוקציה מבנית</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי להבין מדוע כתיב פולני הוא חד-משמעי ואינו זקוק לסוגריים, אנו חוקרים את היחס הכמותי בין המשתנים (הבלוקים האטומיים) לבין הקשרים הבינאריים.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>סימונים להוכחה:</strong>
+                        <ul>
+                            <li>$\#_A(\varphi)$ – מספר הבלוקים / הפסוקים האטומיים בנוסחה $\varphi$ (למשל $p, q$).</li>
+                            <li>$\#_B(\varphi)$ – מספר הקשרים הבינאריים בנוסחה $\varphi$ (כגון $\land, \lor, \to, \leftrightarrow$).</li>
+                        </ul>
+                        <p class="note-box"><strong>שימו לב:</strong> הקשר האונארי $\neg$ אינו נספר לא באטומים ($\#_A$) ולא בקשרים הבינאריים ($\#_B$).</p>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex2')">הצג טענה ותרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol2')">הצג הוכחה מלאה</button>
+                    </div>
+
+                    <div id="ex2" class="panel panel-exercise">
+                        <h4>תרגיל: הוכח את הטענה הבאה:</h4>
+                        <p><strong>טענה:</strong> בכתב תחילי (פולני), בכל נוסחה תקינה $\varphi$, מספר הבלוקים (האטומים) שווה למספר הקשרים הבינאריים ועוד 1:</p>
+                        <p style="text-align: center; font-size: 1.15rem;">
+                            $$\#_A(\varphi) = \#_B(\varphi) + 1$$
+                        </p>
+                    </div>
+
+                    <div id="sol2" class="panel panel-solution">
+                        <h4>הוכחה באינדוקציה מבנית על מבנה הנוסחה:</h4>
+                        
+                        <div class="step-block">
+                            <span class="step-title">1. בסיס האינדוקציה:</span>
+                            <p>עבור פסוק אטומי $p$:</p>
+                            <ul>
+                                <li>מספר האטומים: $\#_A(p) = 1$</li>
+                                <li>מספר הקשרים הבינאריים: $\#_B(p) = 0$</li>
+                            </ul>
+                            <p>נבדוק את השוויון: $1 = 0 + 1 \implies \#_A(p) = \#_B(p) + 1$. הבסיס מתקיים.</p>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">2. הנחת האינדוקציה:</span>
+                            <p>יהיו $\alpha, \beta$ פסוקים כלשהם. נניח כי הטענה מתקיימת עבורם:</p>
+                            $$\#_A(\alpha) = \#_B(\alpha) + 1 \quad \text{וגם} \quad \#_A(\beta) = \#_B(\beta) + 1$$
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">3. צעד האינדוקציה:</span>
+                            <p><strong>מקרה א' – עבור קשר אונארי ($\neg \alpha$):</strong></p>
+                            <ul>
+                                <li>הוספת שלילה אינה מוסיפה אטומים: $\#_A(\neg \alpha) = \#_A(\alpha)$</li>
+                                <li>הוספת שלילה אינה מוסיפה קשרים בינאריים: $\#_B(\neg \alpha) = \#_B(\alpha)$</li>
+                                <li>לפי הנחת האינדוקציה נקבל מיד: $\#_A(\neg \alpha) = \#_A(\alpha) = \#_B(\alpha) + 1 = \#_B(\neg \alpha) + 1$.</li>
+                            </ul>
+
+                            <p style="margin-top: 10px;"><strong>מקרה ב' – עבור קשר בינארי ($@\alpha\beta$, כאשר $@$ הוא קשר בינארי כלשהו):</strong></p>
+                            <ul>
+                                <li>סך האטומים הוא סכום האטומים בשתי התת-נוסחאות: $\#_A(@\alpha\beta) = \#_A(\alpha) + \#_A(\beta)$</li>
+                                <li>סך הקשרים הבינאריים גדל ב-1 בזכות הקשר החדש $@$: $\#_B(@\alpha\beta) = 1 + \#_B(\alpha) + \#_B(\beta)$</li>
+                            </ul>
+                            <p>נציב את הנחת האינדוקציה בחישוב האטומים:</p>
+                            $$\#_A(@\alpha\beta) = \#_A(\alpha) + \#_A(\beta) = \big(1 + \#_B(\alpha)\big) + \big(1 + \#_B(\beta)\big) = 1 + \big(1 + \#_B(\alpha) + \#_B(\beta)\big) = 1 + \#_B(@\alpha\beta)$$
+                            <p><strong>מ.ש.ל.</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. מושג יסוד: רישא (Prefix) ורישא ממש (Proper Prefix)</h2>
+                    <span class="objective-tag">הגדרות מחרוזות</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי להוכיח שפסוק בכתב פולני לא יכול להכיל בתוך עצמו פסוק אחר בתחילתו (תכונת אי-התחיליות / Prefix-Free), נגדיר במדויק מהי <strong>רישא ממש</strong>:</p>
+                    
+                    <div class="highlight-box">
+                        <strong>הגדרה:</strong> <strong>רישא ממש</strong> של מחרוזת היא מחרוזת המתקבלת מלקיחת התווים הראשונים של המחרוזת המקורית לפי הסדר, <strong>מבלי לקחת את כל המחרוזת</strong> (חייבים להשמיט לפחות תו אחד אחרון). כולל גם את המחרוזת הריקה $\emptyset$ (או $\varepsilon$).
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex3')">הצג דוגמה מהלוח</button>
+                    </div>
+
+                    <div id="ex3" class="panel panel-exercise">
+                        <h4>דוגמה מהלוח – הרישאות הממשיות של המילה <span dir="ltr">Dani</span>:</h4>
+                        <p>עבור המחרוזת <span dir="ltr"><strong>Dani</strong></span> (שאורכה 4 תווים), כל הרישאות הממשיות האפשריות הן:</p>
+                        <ul>
+                            <li><span dir="ltr"><strong>Dan</strong></span> (השמטנו תו אחד)</li>
+                            <li><span dir="ltr"><strong>Da</strong></span> (השמטנו שני תווים)</li>
+                            <li><span dir="ltr"><strong>D</strong></span> (השמטנו שלושה תווים)</li>
+                            <li><span dir="ltr"><strong>$\emptyset$</strong></span> (המחרוזת הריקה – השמטנו את כל ארבעת התווים)</li>
+                        </ul>
+                        <p><em>הערה:</em> המילה המלאה <span dir="ltr">Dani</span> עצמה היא רישא, אך <strong>אינה רישא ממש</strong>.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. טענה 2: תכונת הרישא הממש (בסיס, הנחה וקשר אונארי)</h2>
+                    <span class="objective-tag">הוכחה באינדוקציה – חלק א'</span>
+                </div>
+                <div class="theory-section">
+                    <p>בעוד שבנוסחה מלאה מתקיים שוויון ($\#_A = \#_B + 1$), הרי שבכל "חיתוך" מוקדם של הנוסחה (רישא ממש), תמיד "חסרים" לנו משתנים אטומיים כדי להשלים את הקשרים הבינאריים שנפתחו.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex4')">הצג טענה ותרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol4')">הצג בסיס, הנחה וצעד אונארי</button>
+                    </div>
+
+                    <div id="ex4" class="panel panel-exercise">
+                        <h4>תרגיל: הוכח את הטענה הבאה:</h4>
+                        <p><strong>טענה:</strong> לכל רישא ממש $\varphi'$ של נוסחה $\varphi$ בכתב תחילי (פולני), מספר הבלוקים (האטומים) <strong>קטן ממש</strong> ממספר הקשרים הבינאריים ועוד 1:</p>
+                        <p style="text-align: center; font-size: 1.15rem;">
+                            $$\#_A(\varphi') < \#_B(\varphi') + 1$$
+                        </p>
+                    </div>
+
+                    <div id="sol4" class="panel panel-solution">
+                        <h4>הוכחה באינדוקציה מבנית – חלק א':</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">1. בסיס האינדוקציה:</span>
+                            <p>עבור פסוק אטומי $p$:</p>
+                            <p>הרישא הממש היחידה של מחרוזת באורך 1 היא המחרוזת הריקה $\emptyset$.</p>
+                            <ul>
+                                <li>במחרוזת הריקה יש 0 אטומים ($\#_A(\emptyset) = 0$) ו-0 קשרים בינאריים ($\#_B(\emptyset) = 0$).</li>
+                                <li>מתקיים: $0 < 0 + 1 \implies 0 < 1$. הבסיס מתקיים.</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">2. הנחת האינדוקציה:</span>
+                            <p>עבור פסוק $\alpha$, נניח שלכל רישא ממש $\alpha'$ שלו מתקיים:</p>
+                            $$\#_A(\alpha') < \#_B(\alpha') + 1$$
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">3. צעד האינדוקציה – חלק 1: עבור קשר אונארי ($\neg \alpha$)</span>
+                            <p>נבחן מהן כל הרישאות הממשיות האפשריות של הנוסחה $\neg \alpha$ (מעבר למחרוזת הריקה שכבר נבדקה):</p>
+                            
+                            <p><strong>אפשרות 1: הרישא היא הסימן $\neg$ בלבד</strong></p>
+                            <ul>
+                                <li>$\#_A(\neg) = 0$ וגם $\#_B(\neg) = 0$.</li>
+                                <li>מתקיים: $\#_A(\neg) = 0 < 0 + 1 = \#_B(\neg) + 1$.</li>
+                            </ul>
+
+                            <p style="margin-top: 8px;"><strong>אפשרות 2: הרישא היא מהצורה $\neg \alpha'$ (כאשר $\alpha'$ היא רישא ממש של $\alpha$)</strong></p>
+                            <ul>
+                                <li>$\#_A(\neg \alpha') = \#_A(\alpha')$</li>
+                                <li>$\#_B(\neg \alpha') = \#_B(\alpha')$</li>
+                                <li>לפי הנחת האינדוקציה על $\alpha'$, מתקיים $\#_A(\alpha') < \#_B(\alpha') + 1$, ולכן:
+                                $$\#_A(\neg \alpha') < \#_B(\neg \alpha') + 1$$</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. המשך טענה 2: צעד האינדוקציה עבור קשר בינארי ($@\alpha\beta$)</h2>
+                    <span class="objective-tag">הוכחה באינדוקציה – חלק ב'</span>
+                </div>
+                <div class="theory-section">
+                    <p>כעת נסיים את ההוכחה על ידי בדיקת כל הדרכים שבהן ניתן "לחתוך" רישא ממש מתוך נוסחה המורכבת מקשר בינארי $@\alpha\beta$.</p>
+
+                    <div class="note-box">
+                        <strong>אילו רישאות ממשיות קיימות לנוסחה $@\alpha\beta$?</strong><br>
+                        מכיוון שהנוסחה בנויה משלושה חלקים ברצף ($@$ ואחריו $\alpha$ ואחריו $\beta$), כל חיתוך לפני הסוף חייב ליפול באחד מ-4 מקומות (מעבר למחרוזת הריקה $\emptyset$):
+                        <ol>
+                            <li>עוצרים מיד אחרי הקשר הראשי: <strong>$@$</strong></li>
+                            <li>עוצרים באמצע התת-נוסחה הראשונה: <strong>$@\alpha'$</strong> (כאשר $\alpha'$ רישא ממש של $\alpha$)</li>
+                            <li>עוצרים בדיוק בסוף התת-נוסחה הראשונה: <strong>$@\alpha$</strong> (כאן $\alpha$ היא נוסחה שלמה!)</li>
+                            <li>עוצרים באמצע התת-נוסחה השנייה: <strong>$@\alpha\beta'$</strong> (כאשר $\alpha$ שלמה ו-$\beta'$ רישא ממש של $\beta$)</li>
+                        </ol>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-solution" onclick="togglePanel('sol5')">הצג הוכחה מלאה לכל 4 המקרים</button>
+                    </div>
+
+                    <div id="sol5" class="panel panel-solution">
+                        <h4>פירוט ההוכחה עבור כל 4 המקרים של קשר בינארי:</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">מקרה 1: הרישא היא הקשר הבינארי בלבד ($@$)</span>
+                            <ul>
+                                <li>מספר האטומים: $\#_A(@) = 0$</li>
+                                <li>מספר הקשרים הבינאריים: $\#_B(@) = 1$</li>
+                                <li>נבדוק את אי-השוויון: $0 < 1 + 1 \iff 0 < 2$, ולכן $\#_A(@) < \#_B(@) + 1$ מתקיים.</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">מקרה 2: הרישא היא $@\alpha'$ (כאשר $\alpha'$ רישא ממש של $\alpha$)</span>
+                            <ul>
+                                <li>$\#_A(@\alpha') = \#_A(\alpha')$</li>
+                                <li>$\#_B(@\alpha') = 1 + \#_B(\alpha')$</li>
+                                <li>על פי הנחת האינדוקציה, $\#_A(\alpha') < \#_B(\alpha') + 1$.</li>
+                                <li>נציב זאת ונקבל: $\#_A(@\alpha') = \#_A(\alpha') < \#_B(\alpha') + 1 = \#_B(@\alpha') < \#_B(@\alpha') + 1$.</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">מקרה 3: הרישא היא $@\alpha$ (הקשר הראשי + הנוסחה הראשונה במלואה)</span>
+                            <ul>
+                                <li>$\#_A(@\alpha) = \#_A(\alpha)$</li>
+                                <li>$\#_B(@\alpha) = 1 + \#_B(\alpha)$</li>
+                                <li>כאן $\alpha$ היא <strong>נוסחה שלמה</strong>, ולכן לפי <strong>טענה 1</strong> מתקיים השוויון: $\#_A(\alpha) = \#_B(\alpha) + 1$.</li>
+                                <li>נציב זאת ונקבל:
+                                $$\#_A(@\alpha) = \#_A(\alpha) = \#_B(\alpha) + 1 = \#_B(@\alpha) < \#_B(@\alpha) + 1$$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">מקרה 4: הרישא היא $@\alpha\beta'$ ($\alpha$ שלמה + רישא ממש $\beta'$ של $\beta$)</span>
+                            <ul>
+                                <li>ספירת אטומים: $\#_A(@\alpha\beta') = \#_A(\alpha) + \#_A(\beta')$</li>
+                                <li>ספירת קשרים בינאריים: $\#_B(@\alpha\beta') = 1 + \#_B(\alpha) + \#_B(\beta')$</li>
+                                <li>לפי <strong>טענה 1</strong> (על הנוסחה השלמה $\alpha$): $\#_A(\alpha) = \#_B(\alpha) + 1$.</li>
+                                <li>לפי <strong>הנחת האינדוקציה</strong> (על הרישא הממש $\beta'$): $\#_A(\beta') < \#_B(\beta') + 1$.</li>
+                            </ul>
+                            <p>נחבר את שני הביטויים ונציב:</p>
+                            $$\#_A(@\alpha\beta') = \#_A(\alpha) + \#_A(\beta') < \big(\#_B(\alpha) + 1\big) + \big(\#_B(\beta') + 1\big) = \big(1 + \#_B(\alpha) + \#_B(\beta')\big) + 1 = \#_B(@\alpha\beta') + 1$$
+                            <p>הוכחנו עבור כל 4 המקרים האפשריים, ובכך הושלמה ההוכחה כולה. <strong>מ.ש.ל.</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        // תמיכה בסנכרון ערכת נושא מול חלון אב (אם קיים)
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        // כפתור החלפת מצב יום / ירח ידני
+        function toggleTheme() {
+            currentIsDark = !currentIsDark;
+            document.body.classList.toggle('dark-mode', currentIsDark);
+        }
+
+        // פתיחה וסגירה של חלוניות תרגילים ופתרונות
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

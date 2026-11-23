@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שיטות נומריות - שיעור 4: השוואת שיטות, שורשים מרובים ופולינום האינטרפולציה</title>
+    
+    <!-- MathJax support -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1rem 1rem 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercise {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+            line-height: 1.6;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-q-bg);
+            border-color: var(--warning-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 8px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        .highlight-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 3px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .formula-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border: 1px dashed var(--accent-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .step-block {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>שיטות נומריות - סיכום שיעור</h1>
+        <h2>השוואת שיטות, שורשים מרובים, ופולינום האינטרפולציה (שיטה ישירה ולגרנג')</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#subtopic-1">1. השוואה מקיפה בין 4 השיטות</a></li>
+                <li><a href="#subtopic-2">2. חסרונות שיטת ניוטון-רפסון</a></li>
+                <li><a href="#subtopic-3">3. שורשים מרובים בניוטון-רפסון</a></li>
+                <li><a href="#subtopic-4">4. מבוא לפולינום האינטרפולציה</a></li>
+                <li><a href="#subtopic-5">5. מציאת פולינום בדרך הישירה</a></li>
+                <li><a href="#subtopic-6">6. שיטת לגרנג' (פולינומי בסיס)</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="subtopic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. השוואה מקיפה בין ארבע השיטות הנומריות</h2>
+                    <span class="objective-tag">יעד: בחירת שיטה מיטבית</span>
+                </div>
+                <div class="theory-section">
+                    <p>סיכום הקריטריונים המרכזיים להשוואה בין שיטת החצייה, המקום השגוי, שיטת המיתר וניוטון-רפסון:</p>
+                    
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>קריטריון</th>
+                                <th>שיטת החצייה (Bisection)</th>
+                                <th>המקום השגוי (Regula Falsi)</th>
+                                <th>שיטת המיתר (Secant)</th>
+                                <th>ניוטון-רפסון (Newton-Raphson)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>רעיון מרכזי</strong></td>
+                                <td>חלוקת קטע חסום לשניים באמצעו</td>
+                                <td>שיתוף מיתר בין נקודות החוסמות שורש</td>
+                                <td>מיתר בין שתי הנקודות האחרונות</td>
+                                <td>משיק לגרף הפונקציה בנקודה בודדת</td>
+                            </tr>
+                            <tr>
+                                <td><strong>סדר התכנסות ($p$)</strong></td>
+                                <td>ליניארי ($p = 1, r = 0.5$)</td>
+                                <td>ליניארי ($p = 1$)</td>
+                                <td>סופר-ליניארי ($p \approx 1.618$)</td>
+                                <td><strong>ריבועי ($p = 2$)</strong> – מהיר ביותר</td>
+                            </tr>
+                            <tr>
+                                <td><strong>הבטחת התכנסות</strong></td>
+                                <td>מובטחת תמיד ($f(a)f(b) < 0$)</td>
+                                <td>מובטחת תמיד ($f(a)f(b) < 0$)</td>
+                                <td>אינה מובטחת (עלולה להתפזר)</td>
+                                <td>אינה מובטחת (תלויה בניחוש ראשוני)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>דרישת נגזרת אנליטית</strong></td>
+                                <td>לא נדרש</td>
+                                <td>לא נדרש</td>
+                                <td>לא נדרש</td>
+                                <td><strong>חובה</strong> חישוב $f'(x)$ בכל שלב</td>
+                            </tr>
+                            <tr>
+                                <td><strong>חישובי פונקציה באיטרציה</strong></td>
+                                <td>1 חישוב ($f(c)$)</td>
+                                <td>1 חישוב</td>
+                                <td>1 חישוב (משתמשת בערך קודם)</td>
+                                <td>2 חישובים ($f(x)$ ו-$f'(x)$)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex1_insights')">הצג תובנות לבחירה וסיכום ביצועים</button>
+                </div>
+
+                <div id="ex1_insights" class="panel panel-example">
+                    <h4>תובנות מרכזיות לבחירת השיטה:</h4>
+                    <ul>
+                        <li><strong>ניוטון-רפסון מול שיטת המיתר:</strong> ניוטון-רפסון מתכנסת בקצב ריבועי (מכפילה את מספר הספרות המדויקות בכל איטרציה), אך דורשת נגזרת אנליטית ושני חישובים לצעד. שיטת המיתר מקרבת את הנגזרת בעזרת נקודות קודמות וחוסכת גזירה במחיר ירידה קלה בקצב ההתכנסות ($p \approx 1.618$).</li>
+                        <li><strong>בטיחות מול מהירות:</strong> החצייה והמקום השגוי בטוחות אך איטיות. ניוטון-רפסון והמיתר מהירות משמעותית, אך עלולות להיכשל או להיקלע ללולאה אם $f'(x) \approx 0$.</li>
+                        <li><strong>גישה משולבת מומלצת:</strong> בפרקטיקה ההנדסית מתחילים עם <strong>שיטת החצייה</strong> במספר איטרציות ראשונות כדי להתקרב בבטחה לאזור השורש, ואז עוברים ל<strong>ניוטון-רפסון או שיטת המיתר</strong> להשגת התכנסות מהירה.</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <strong>סיכום ביצועים בדוגמה $f(x) = e^x - 3x$ (לדיוק $|f(x)| < 0.01$):</strong>
+                        <ul>
+                            <li><strong>שיטת החצייה:</strong> כ-8 עד 10 איטרציות.</li>
+                            <li><strong>שיטת המיתר:</strong> 6 איטרציות.</li>
+                            <li><strong>ניוטון-רפסון:</strong> <strong>3 איטרציות בלבד</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="subtopic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. חסרונות שיטת ניוטון-רפסון</h2>
+                    <span class="objective-tag">יעד: זיהוי מקרי קיצון והתבדרות</span>
+                </div>
+                <div class="theory-section">
+                    <p>למרות המהירות הגבוהה של ניוטון-רפסון, ישנם שני מקרים בעייתיים מרכזיים שבהם השיטה עלולה להיכשל:</p>
+                    <ol>
+                        <li><strong>חילוק באפס או נגזרת קרובה לאפס ($f'(x_k) \approx 0$):</strong> כאשר השיפוע שטוח מאוד, המשיק "נורה" רחוק מאוד על ציר ה-$x$ ומרחיק אותנו מהשורש (ואף גורם לקריסה אם $f'(x_k) = 0$).</li>
+                        <li><strong>נקודות פיתול:</strong> בסביבת נקודת פיתול (שינוי עקמומיות), איטרציות ניוטון-רפסון עלולות לגרום להתבדרות או לקפיצות אינסופיות הלוך ושוב סביב הנקודה.</li>
+                    </ol>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex2_zero_deriv')">הצג תרגילים ודוגמאות</button>
+                </div>
+
+                <div id="ex2_zero_deriv" class="panel panel-exercise">
+                    <p><strong>דוגמה מהשיעור (כשל עקב התאפסות נגזרת):</strong></p>
+                    <p>נתונה הפונקציה: $f(x) = x^3 - 0.03x^2 + 2.4 \cdot 10^{-6}$. בדוק מה קורה אם נבחר ניחוש התחלתי $x_0 = 0.02$.</p>
+                    
+                    <button class="btn btn-solution" onclick="togglePanel('sol2_zero_deriv')">הצג פתרון</button>
+                    <div id="sol2_zero_deriv" class="panel panel-solution">
+                        <p>נגזור את הפונקציה:</p>
+                        $$f'(x) = 3x^2 - 0.06x$$
+                        <p>נציב את נקודת ההתחלה $x_0 = 0.02$ בנגזרת:</p>
+                        $$f'(0.02) = 3(0.02)^2 - 0.06(0.02) = 3(0.0004) - 0.0012 = 0.0012 - 0.0012 = 0$$
+                        <div class="highlight-box">
+                            <strong>מסקנה:</strong> כיוון שמתקיים $f'(0.02) = 0$, הצבה בנוסחת ניוטון-רפסון $x_1 = x_0 - \frac{f(x_0)}{f'(x_0)}$ תוביל לחלוקה באפס והשיטה נכשלת מיידית.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="subtopic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. שורשים מרובים בשיטת ניוטון-רפסון</h2>
+                    <span class="objective-tag">יעד: שחזור התכנסות ריבועית</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה:</strong> הנקודה $r$ נקראת <strong>שורש מרובה מסדר $m > 1$</strong> של הפונקציה $f(x)$ אם מתקיים:</p>
+                    <div class="formula-box">
+                        $$f(r) = f'(r) = \dots = f^{(m-1)}(r) = 0 \quad \text{וגם} \quad f^{(m)}(r) \neq 0$$
+                    </div>
+                    <ul>
+                        <li><strong>הבעיה (הסבר אינטואיטיבי):</strong> בסביבת שורש מרובה הפונקציה שטוחה מאוד, ולכן הנגזרת קטנה מאוד ליד השורש. כתוצאה מכך, <strong>קצב ההתכנסות יורד מריבועי ($p=2$) לליניארי ($p=1$)</strong>.</li>
+                        <li><strong>התיקון לנוסחת ניוטון-רפסון:</strong> כדי להחזיר את קצב ההתכנסות הריבועי, מכפילים את אבר התיקון בריבוי השורש $m$:</li>
+                    </ul>
+                    <div class="formula-box">
+                        $$\boxed{x_{k+1} = x_k - m \cdot \frac{f(x_k)}{f'(x_k)}}$$
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex3_mult')">הצג תרגילים</button>
+                </div>
+
+                <div id="ex3_mult" class="panel panel-exercise">
+                    <p><strong>תרגיל מהשיעור:</strong> נתונה הפונקציה $f(x) = (x - 2)^2$ בעלת שורש כפול ($m=2$) ב-$r = 2$, עם ניחוש התחלתי $x_0 = 3$.</p>
+                    <ol>
+                        <li>חשב את יחס השגיאות $\frac{e_{k+1}}{e_k}$ בשיטת ניוטון-רפסון הרגילה והוכח שקצב ההתכנסות הוא ליניארי.</li>
+                        <li>הפעל את הנוסחה המתוקנת עבור $m = 2$ ובדוק תוך כמה צעדים מתקבל השורש המדויק.</li>
+                    </ol>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol3_mult')">הצג פתרון מלא</button>
+                    <div id="sol3_mult" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4>סעיף א' – ניוטון-רפסון ללא תיקון:</h4>
+                            <p>הנגזרת היא $f'(x) = 2(x - 2)$. נציב בנוסחה הרגילה:</p>
+                            $$x_{k+1} = x_k - \frac{(x_k - 2)^2}{2(x_k - 2)} = x_k - \frac{x_k - 2}{2}$$
+                            <p>נחסר את השורש $r = 2$ משני האגפים (נזכור כי השגיאה היא $e_k = x_k - 2$):</p>
+                            $$x_{k+1} - 2 = (x_k - 2) - \frac{x_k - 2}{2} \implies e_{k+1} = 0.5 \cdot e_k$$
+                            <p>לכן יחס השגיאות הוא $\frac{e_{k+1}}{e_k} = 0.5$ קבוע, כלומר <strong>קצב ההתכנסות ירד מריבועי לליניארי</strong> (עבור $x_0 = 3$ נקבל $x_1 = 2.5, x_2 = 2.25$ וכו').</p>
+                        </div>
+                        <div class="step-block">
+                            <h4>סעיף ב' – הפעלת הנוסחה המתוקנת ($m = 2$):</h4>
+                            $$x_1 = x_0 - 2 \cdot \frac{f(x_0)}{f'(x_0)} = 3 - 2 \cdot \frac{(3 - 2)^2}{2(3 - 2)} = 3 - 2 \cdot \frac{1}{2} = 3 - 1 = 2$$
+                            <p>התקבל השורש המדויק $r = 2$ בצעד אחד, וקצב ההתכנסות חזר להיות <strong>ריבועי</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="subtopic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. מבוא לפולינום האינטרפולציה</h2>
+                    <span class="objective-tag">יעד: קירוב פונקציה מתוך נקודות דגימה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הבעיה:</strong> הפונקציה $f(x)$ אינה ידועה באופן אנליטי, וידועים רק ערכיה באוסף בדיד של נקודות.</p>
+                    <ul>
+                        <li><strong>השוואה לשיטת טיילור:</strong> טור טיילור $f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(x_0)}{n!}(x - x_0)^n$ מוצא קירוב בעזרת ידע של נגזרות <strong>בנקודה אחת בלבד</strong> ($x_0$). באינטרפולציה אנו מקרבים את הפונקציה על סמך מספר נקודות שונות ללא ידיעת נגזרות.</li>
+                        <li><strong>הנחת עבודה:</strong> נתונות $n + 1$ נקודות שבהן ערך הפונקציה ידוע: $\{(x_i, f(x_i))\}_{i=0}^n$. נקודות אלה נקראות <strong>נקודות הדגימה</strong> או <strong>נקודות האינטרפולציה</strong>.</li>
+                        <li><strong>המטרה:</strong> למצוא פולינום $P(x)$ בדרגה הנמוכה ביותר שעובר בכל הנקודות הללו ($P(x_i) = f(x_i)$ לכל $0 \le i \le n$) ומהווה קירוב ל-$f(x)$.</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <strong>משפט (קיום ויחידות):</strong> בהינתן $n + 1$ נקודות אינטרפולציה שונות, פולינום האינטרפולציה $P_n(x)$ <strong>קיים והוא יחיד</strong>, ודרגתו היא לכל היותר $n$.
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="subtopic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. מציאת פולינום האינטרפולציה – הדרך הישירה</h2>
+                    <span class="objective-tag">יעד: פתרון מערכת משוואות ליניארית</span>
+                </div>
+                <div class="theory-section">
+                    <p>קיימות שתי דרכים מרכזיות למציאת פולינום האינטרפולציה: <strong>הדרך הישירה</strong> ו<strong>שיטת לגרנג'</strong>.</p>
+                    <p><strong>עקרון הדרך הישירה:</strong> כותבים פולינום כללי ממעלה $n$ עם $n + 1$ מקדמים נעלמים ($a_0, a_1, \dots, a_n$):</p>
+                    $$P_n(x) = a_n x^n + \dots + a_1 x + a_0$$
+                    <p>מציבים את כל $n + 1$ הנקודות לתנאי $P_n(x_i) = f(x_i)$ לכל $0 \le i \le n$, ומקבלים מערכת של $n + 1$ משוואות ליניאריות ב-$n + 1$ נעלמים, אותה פותרים באמצעות דירוג מטריצות (מטריצת ונדרמונד).</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex5_direct')">הצג תרגילים</button>
+                </div>
+
+                <div id="ex5_direct" class="panel panel-exercise">
+                    <p><strong>תרגיל מהשיעור:</strong> תהי $f(x)$ פונקציה העוברת ב-3 הנקודות: $\left(\frac{1}{2}, 2\right)$, $(1, 1)$, $\left(2, \frac{1}{2}\right)$. מצא את פולינום האינטרפולציה $P_2(x)$ באמצעות הדרך הישירה (דירוג מטריצה).</p>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol5_direct')">הצג פתרון מלא (כולל שלבי דירוג המטריצה)</button>
+                    <div id="sol5_direct" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4>שלב א' – בניית מערכת המשוואות:</h4>
+                            <p>נתונות 3 נקודות ($n + 1 = 3 \implies n = 2$), לכן דרגת הפולינום היא לכל היותר 2: $P_2(x) = Ax^2 + Bx + C$.</p>
+                            <ul>
+                                <li>$P_2\left(\frac{1}{2}\right) = A\left(\frac{1}{2}\right)^2 + B\left(\frac{1}{2}\right) + C = 2 \implies \frac{1}{4}A + \frac{1}{2}B + C = 2$</li>
+                                <li>$P_2(1) = A(1)^2 + B(1) + C = 1 \implies A + B + C = 1$</li>
+                                <li>$P_2(2) = A(2)^2 + B(2) + C = \frac{1}{2} \implies 4A + 2B + C = \frac{1}{2}$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <h4>שלב ב' – הצגה במטריצה מורחבת ודירוג (אלימינציית גאוס):</h4>
+                            $$\left(\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ \frac{1}{4} & \frac{1}{2} & 1 & 2 \\ 4 & 2 & 1 & \frac{1}{2} \end{array}\right)$$
+                            <p><strong>פעולות שורה לאיפוס מתחת לעמודה הראשונה:</strong> $R_2 \leftarrow R_2 - \frac{1}{4}R_1$, $R_3 \leftarrow R_3 - 4R_1$:</p>
+                            $$\left(\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ 0 & \frac{1}{4} & \frac{3}{4} & \frac{7}{4} \\ 0 & -2 & -3 & -\frac{7}{2} \end{array}\right)$$
+                            <p><strong>נכפיל את $R_2$ ב-4 ($R_2 \leftarrow 4R_2$):</strong></p>
+                            $$\left(\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ 0 & 1 & 3 & 7 \\ 0 & -2 & -3 & -\frac{7}{2} \end{array}\right)$$
+                            <p><strong>איפוס מתחת לעמודה השנייה ($R_3 \leftarrow R_3 + 2R_2$):</strong></p>
+                            $$\left(\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ 0 & 1 & 3 & 7 \\ 0 & 0 & 3 & \frac{21}{2} \end{array}\right)$$
+                        </div>
+
+                        <div class="step-block">
+                            <h4>שלב ג' – הצבה לאחור ומציאת המקדמים:</h4>
+                            <ul>
+                                <li>משורה 3: $3C = \frac{21}{2} \implies C = \frac{7}{2}$</li>
+                                <li>משורה 2: $B + 3\left(\frac{7}{2}\right) = 7 \implies B = 7 - \frac{21}{2} = -\frac{7}{2}$</li>
+                                <li>משורה 1: $A - \frac{7}{2} + \frac{7}{2} = 1 \implies A = 1$</li>
+                            </ul>
+                            <div class="highlight-box">
+                                <strong>פולינום האינטרפולציה הסופי:</strong>
+                                $$P_2(x) = x^2 - \frac{7}{2}x + \frac{7}{2}$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="subtopic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. שיטת לגרנג' – פולינומי הבסיס $l_i(x)$</h2>
+                    <span class="objective-tag">יעד: בנייה ישירה ללא פתרון מטריצות</span>
+                </div>
+                <div class="theory-section">
+                    <p>בהינתן $n + 1$ נקודות אינטרפולציה $\{x_0, x_1, \dots, x_n\}$, מגדירים עבור כל אינדקס $0 \le i \le n$ את <strong>פולינום הבסיס של לגרנג'</strong> $l_i(x)$ ממעלה $n$:</p>
+
+                    <div class="formula-box">
+                        $$l_i(x) = \frac{(x - x_0)\cdots(x - x_{i-1})(x - x_{i+1})\cdots(x - x_n)}{(x_i - x_0)\cdots(x_i - x_{i-1})(x_i - x_{i+1})\cdots(x_i - x_n)} = \frac{\prod_{j=0, \, j \neq i}^{n}(x - x_j)}{\prod_{j=0, \, j \neq i}^{n}(x_i - x_j)}$$
+                    </div>
+
+                    <ul>
+                        <li><strong>כלל אצבע לבנייה ("קפיצה על $x_i$"):</strong> במונה מכפילים את כל הגורמים $(x - x_j)$ <strong>פרט</strong> לגורם שבו $j = i$. במכנה מציבים $x = x_i$ באותו ביטוי בדיוק.</li>
+                        <li><strong>התכונה המרכזית (דלתא של קרונקר):</strong> כאשר מציבים את נקודות האינטרפולציה בפולינום $l_i(x)$ מתקיים:
+                            $$l_i(x) = \begin{cases} 1 & x = x_i \\ 0 & x = x_j, \quad j \neq i \end{cases}$$
+                            (כאשר $x = x_i$ המונה והמכנה זהים ולכן המנה היא $1$; כאשר $x = x_j$ עבור $j \neq i$, הגורם $(x_j - x_j) = 0$ מופיע במונה ולכן הפולינום מתאפס).
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex6_basis')">הצג דוגמה לפולינום הראשון $l_0(x)$</button>
+                </div>
+
+                <div id="ex6_basis" class="panel panel-example">
+                    <h4>בניית הפולינום $l_0(x)$:</h4>
+                    <p>עבור $i = 0$ אנו מדלגים על הגורם $(x - x_0)$ ומכפילים מ-$j = 1$ עד $n$:</p>
+                    $$l_0(x) = \frac{(x - x_1)(x - x_2)\cdots(x - x_n)}{(x_0 - x_1)(x_0 - x_2)\cdots(x_0 - x_n)}$$
+                    <p><strong>בדיקת התכונה:</strong></p>
+                    <ul>
+                        <li>בהצבת $x = x_0$: $l_0(x_0) = \frac{(x_0 - x_1)\cdots(x_0 - x_n)}{(x_0 - x_1)\cdots(x_0 - x_n)} = 1$.</li>
+                        <li>בהצבת $x = x_1$: המונה מכיל $(x_1 - x_1) = 0$, ולכן $l_0(x_1) = 0$.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

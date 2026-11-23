@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - סמנטיקה, גרירה לוגית ושלמות פונקציונלית</title>
+    
+    <!-- תמיכה ב-MathJax לכתיב מתמטי תקני -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --table-header-bg: #eef2f7;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --table-header-bg: #252b33;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 50px 0;
+            line-height: 1.65;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.03);
+        }
+
+        .page-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.35;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-right: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+
+        .note-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .danger-box {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-right: 4px solid var(--danger-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .success-box {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-right: 4px solid var(--success-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .truth-table {
+            width: 100%;
+            max-width: 650px;
+            border-collapse: collapse;
+            margin: 15px auto;
+            text-align: center;
+            direction: ltr;
+            font-size: 0.95rem;
+        }
+
+        .truth-table th, .truth-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+        }
+
+        .truth-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .row-highlight-red {
+            background-color: rgba(231, 76, 60, 0.18);
+            font-weight: bold;
+        }
+
+        .row-highlight-blue {
+            background-color: rgba(52, 152, 219, 0.18);
+            font-weight: bold;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exercise {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.3rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .step-block {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 6px;
+            display: block;
+            font-size: 1.03rem;
+        }
+
+        .formula-display {
+            text-align: center;
+            margin: 12px 0;
+            padding: 10px;
+            background-color: rgba(128, 128, 128, 0.06);
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+
+        .strike-red {
+            text-decoration: line-through;
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+            .theme-toggle {
+                position: static;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב – סיכום שיעור</h1>
+        <h2>הוכחה והפרכה בסמנטיקה (גרירה לוגית) ושלמות פונקציונלית</h2>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙 מצב ירח / יום</button>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט צף (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. תזכורת: הוכחה והפרכה בסמנטיקה</a></li>
+                <li><a href="#topic-2">2. הפרכת פילוג הגרירה – שאלה 2</a></li>
+                <li><a href="#topic-3">3. הוכחת סילוגיזם סמנטי – שאלה 6</a></li>
+                <li><a href="#topic-4">4. שלמות פונקציונלית ($S=\{\to,\perp\}$) – שאלה 3</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: תזכורת תיאורטית -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. תזכורת יסוד: הוכחה והפרכה בסמנטיקה ($U \models \varphi$)</h2>
+                    <span class="objective-tag">עקרונות יסוד</span>
+                </div>
+                <div class="theory-section">
+                    <p>כאשר אנו מתבקשים לבחון טענה לוגית מסוג <strong>"הוכחו או הפריכו"</strong> העוסקת בגרירה סמנטית (הסימון $\models$), עלינו לפעול על פי ההגדרות המדויקות של השמות ומודלים:</p>
+                    
+                    <div class="highlight-box">
+                        <strong>הגדרת הגרירה הסמנטית ($U \models \varphi$):</strong><br>
+                        קבוצת הנוסחאות $U$ (הגורר) גוררת סמנטית את הנוסחה $\varphi$ (הנגרר) אם ורק אם <strong>לכל מודל (השמה $\bar{v}$)</strong> שמספק את כל הנוסחאות ב-$U$, מתקיים ש-$\bar{v}$ מספקת גם את $\varphi$.
+                    </div>
+
+                    <ul>
+                        <li><strong>איך מוכיחים טענה בסמנטיקה?</strong><br>
+                        כדי להוכיח שטענה נכונה, יש לתת טיעון כללי המראה שעבור <strong>כל מודל (השמה שרירותית $\bar{v}$)</strong> שמספק את הגורר (צד שמאל), הוא בהכרח מספק גם את הנגרר (צד ימין).</li>
+                        <li><strong>איך מפריכים טענה בסמנטיקה?</strong><br>
+                        כדי להפריך טענה, מספיק לתאר <strong>דוגמה נגדית אחת בלבד</strong>: בחירה ספציפית של קבוצת נוסחאות $U$, נוסחאות $A, B$, והשמה (מודל) שבהם <strong>הגורר מסופק ($T$) אך הנגרר לא מסופק ($F$)</strong>.</li>
+                    </ul>
+
+                    <div class="danger-box">
+                        <strong>דגש חשוב למבחן (הערת המרצה):</strong><br>
+                        בשאלות הוכחה/הפרכה כלליות על קבוצות נוסחאות ונוסחאות סכמטיות ($U, A, B$), <strong>אסור להשתמש בטבלת אמת כהוכחה/הפרכה רשמית במבחן!</strong> טבלת אמת משמשת אותנו רק ככלי עזר להמחשה ובדיקה עצמית על דוגמה קונקרטית; הפתרון הרשמי חייב להיכתב באמצעות הגדרת ההשמות ($\bar{v}$).
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2: שאלה 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. האם גרירה מתפלגת מעל "או"? – שאלה 2</h2>
+                    <span class="objective-tag">הפרכה באמצעות דוגמה נגדית</span>
+                </div>
+                <div class="theory-section">
+                    <p>שאלה זו בודקת האם העובדה שקבוצת הנחות $U$ מחייבת שאחת מבין שתי אפשרויות תתקיים ($A \lor B$), גוררת בהכרח ש-$U$ מחייבת את הראשונה לבדה או את השנייה לבדה.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex2')">הצג את שאלה 2</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol2')">הצג פתרון והפרכה מלאה</button>
+                    </div>
+
+                    <div id="ex2" class="panel panel-exercise">
+                        <h4>שאלה 2:</h4>
+                        <p>תהי $U$ קבוצת נוסחאות, ויהיו $A$ ו-$B$ נוסחאות. <strong>הוכחו או הפריכו</strong> את הטענה הבאה:</p>
+                        <div class="formula-display">
+                            $$U \models (A \lor B) \quad \Longrightarrow \quad (U \models A) \lor (U \models B)$$
+                        </div>
+                    </div>
+
+                    <div id="sol2" class="panel panel-solution">
+                        <h4>פתרון שאלה 2: הטענה שגויה – הפרכה מלאה</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: האינטואיציה ובניית הדוגמה הנגדית</span>
+                            <p>הטענה <strong>אינה נכונה</strong>. נחשוב על הטלת מטבע: אנחנו יודעים בוודאות שיצא "עץ או פלי" ($p \lor \neg p$), אבל זה ממש לא אומר שאנחנו יודעים בוודאות שיצא "עץ" וגם לא שיצא "פלי".</p>
+                            <p>נגדיר באופן פורמלי דוגמה נגדית עבור פסוקים אטומיים $p, q, r$:</p>
+                            <ul>
+                                <li><strong>קבוצת הנוסחאות:</strong> $U = \{ \neg r,\ q \}$ (קבוצה בת שני פסוקים בלתי תלויים ב-$p$).</li>
+                                <li><strong>הנוסחאות:</strong> נבחר $A = p$ וגם $B = \neg p$.</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: הוכחה שהגורר (צד שמאל) מתקיים ($T$)</span>
+                            <p>נבחן את הביטוי $A \lor B$: על פי בחירתנו, $A \lor B = p \lor \neg p$.</p>
+                            <p>נוסחה זו היא <strong>טאוטולוגיה</strong> (מקבלת ערך $T$ תחת כל השמה אפשרית). לכן, <strong>כל השמה $\bar{v}$ המספקת את $U$</strong>, מספקת אוטומטית גם את $A \lor B$.</p>
+                            <p>מכאן נובע שצד שמאל של הטענה מתקיים: $\mathbf{U \models (A \lor B)}$ (ערך אמת: $T$).</p>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: הוכחה שהנגרר (צד ימין) שקרי ($F$) באמצעות שתי השמות</span>
+                            <p>כדי להראות ש-$(U \models A) \lor (U \models B)$ שקרי, עלינו להראות ש<strong>שני האגפים שקריים</strong>, כלומר: $(U \not\models A) \land (U \not\models B)$. לשם כך נציג שתי השמות שונות, $\bar{v}_1$ ו-$\bar{v}_2$:</p>
+                            
+                            <ul>
+                                <li><strong>השמה ראשונה $\bar{v}_1$ (המפילה את $U \models A$):</strong><br>
+                                נגדיר: $\bar{v}_1(p) = F, \quad \bar{v}_1(r) = F, \quad \bar{v}_1(q) = T$.<br>
+                                <em>בדיקה:</em> תחת $\bar{v}_1$, מתקיים $\bar{v}_1(\neg r) = T$ ו-$\bar{v}_1(q) = T$, ולכן $\bar{v}_1$ <strong>מספקת את $U$</strong>.<br>
+                                לעומת זאת, $\bar{v}_1(A) = \bar{v}_1(p) = \mathbf{F}$, ולכן $\bar{v}_1$ <strong>אינה מספקת את $A$</strong>.<br>
+                                <strong>מסקנה:</strong> $\mathbf{U \not\models A}$.</li>
+
+                                <li><strong>השמה שנייה $\bar{v}_2$ (המפילה את $U \models B$):</strong><br>
+                                נגדיר: $\bar{v}_2(p) = T, \quad \bar{v}_2(r) = F, \quad \bar{v}_2(q) = T$.<br>
+                                <em>בדיקה:</em> תחת $\bar{v}_2$, מתקיים $\bar{v}_2(\neg r) = T$ ו-$\bar{v}_2(q) = T$, ולכן $\bar{v}_2$ <strong>מספקת את $U$</strong>.<br>
+                                לעומת זאת, $\bar{v}_2(B) = \bar{v}_2(\neg p) = \neg T = \mathbf{F}$, ולכן $\bar{v}_2$ <strong>אינה מספקת את $B$</strong>.<br>
+                                <strong>מסקנה:</strong> $\mathbf{U \not\models B}$.</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 4: המחשה ויזואלית בטבלת אמת (להבנה בלבד – לא לשימוש במבחן!)</span>
+                            <p>בטבלה הבאה ניתן לראות את כל 8 ההשמות עבור $p, q, r$. השורות המסומנות הן אלו שבהן קבוצת ההנחות $U = \{\neg r, q\}$ מסופקת ($T$):</p>
+                            <table class="truth-table">
+                                <thead>
+                                    <tr>
+                                        <th>$p$</th>
+                                        <th>$q$</th>
+                                        <th>$r$</th>
+                                        <th>$\neg r$</th>
+                                        <th>$U = \{\neg r, q\}$</th>
+                                        <th>$A = p$</th>
+                                        <th>$B = \neg p$</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>$T$</td><td>$T$</td><td>$T$</td><td>$F$</td><td>$F$</td><td>$T$</td><td>$F$</td></tr>
+                                    <tr class="row-highlight-red"><td>$T$</td><td>$T$</td><td>$F$</td><td>$T$</td><td><strong>$T$</strong></td><td>$T$</td><td><strong>$F$</strong> ($\leftarrow$ מפיל את $B$)</td></tr>
+                                    <tr><td>$T$</td><td>$F$</td><td>$T$</td><td>$F$</td><td>$F$</td><td>$T$</td><td>$F$</td></tr>
+                                    <tr><td>$T$</td><td>$F$</td><td>$F$</td><td>$T$</td><td>$F$</td><td>$T$</td><td>$F$</td></tr>
+                                    <tr><td>$F$</td><td>$T$</td><td>$T$</td><td>$F$</td><td>$F$</td><td>$F$</td><td>$T$</td></tr>
+                                    <tr class="row-highlight-blue"><td>$F$</td><td>$T$</td><td>$F$</td><td>$T$</td><td><strong>$T$</strong></td><td><strong>$F$</strong> ($\leftarrow$ מפיל את $A$)</td><td>$T$</td></tr>
+                                    <tr><td>$F$</td><td>$F$</td><td>$T$</td><td>$F$</td><td>$F$</td><td>$F$</td><td>$T$</td></tr>
+                                    <tr><td>$F$</td><td>$F$</td><td>$F$</td><td>$T$</td><td>$F$</td><td>$F$</td><td>$T$</td></tr>
+                                </tbody>
+                            </table>
+                            <div class="danger-box">
+                                <strong>סיכום ההפרכה:</strong> קיבלנו כי $(U \not\models A) \land (U \not\models B)$, כלומר צד ימין של הגרירה הוא $F$ בעוד צד שמאל הוא $T$. מצאנו דוגמה נגדית שבה הגורר מסופק ($T$) והנגרר לא מסופק ($F$), ולכן <strong>הטענה הופרכה! מ.ש.ל.</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3: שאלה 6 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. סילוגיזם דיסיונקטיבי ברמת הגרירה הסמנטית – שאלה 6</h2>
+                    <span class="objective-tag">הוכחה סמנטית</span>
+                </div>
+                <div class="theory-section">
+                    <p>בשאלה זו אנו נתקלים בכלל היסק קלאסי: אם ידוע שלפחות אחת משתי אפשרויות נכונה, וידוע שהראשונה שקרית – אזי השנייה חייבת להיות נכונה. כאן נוכיח זאת ברמת הגרירה הסמנטית.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex3')">הצג את שאלה 6</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol3')">הצג הוכחה פורמלית מלאה</button>
+                    </div>
+
+                    <div id="ex3" class="panel panel-exercise">
+                        <h4>שאלה 6:</h4>
+                        <p>תהי $U$ קבוצת נוסחאות, ויהיו $A$ ו-$B$ נוסחאות. <strong>הוכחו או הפריכו</strong> את הטענה הבאה:</p>
+                        <div class="formula-display">
+                            $$U \models (A \lor B) \quad \land \quad U \models \neg A \quad \Longrightarrow \quad U \models B$$
+                        </div>
+                    </div>
+
+                    <div id="sol3" class="panel panel-solution">
+                        <h4>פתרון שאלה 6: הטענה נכונה – הוכחה שלב אחר שלב</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: הנחת צד שמאל ותרגום להגדרת ההשמות</span>
+                            <p>נניח כי צד שמאל של הטענה מתקיים, כלומר: $U \models (A \lor B) \ \land \ U \models \neg A$.</p>
+                            <ul>
+                                <li>מהנתון $U \models (A \lor B)$ נובע שעבור <strong>כל</strong> השמה $\bar{v}$ המספקת את $U$, מתקיים ש-$\bar{v}$ מספקת את $A \lor B$.</li>
+                                <li>מהנתון $U \models \neg A$ נובע שעבור <strong>כל</strong> השמה $\bar{v}$ המספקת את $U$, מתקיים ש-$\bar{v}$ מספקת את $\neg A$.</li>
+                            </ul>
+                            <p>מכיוון ששני התנאים תקפים עבור <strong>כל</strong> השמה המספקת את $U$, נאחד אותם עבור השמה שרירותית $\bar{v}$ המספקת את $U$:</p>
+                            <div class="formula-display">
+                                $$\bar{v}(A \lor B) = T \quad \text{and} \quad \bar{v}(\neg A) = T$$
+                            </div>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: פתיחת הגדרות הקשרים ($\lor$ ו-$\neg$)</span>
+                            <p>נתרגם את ערכי האמת של הנוסחאות המורכבות לערכי האמת של תת-הנוסחאות $A$ ו-$B$:</p>
+                            <ul>
+                                <li>משמעות $\bar{v}(A \lor B) = T$ היא שלפחות אחד מהאגפים אמת: $\big(\bar{v}(A) = T \ \text{or} \ \bar{v}(B) = T\big)$.</li>
+                                <li>משמעות $\bar{v}(\neg A) = T$ היא ש-$A$ עצמו שקרי: $\bar{v}(A) = F$.</li>
+                            </ul>
+                            <p>נציב זאת חזרה לביטוי המשולב:</p>
+                            <div class="formula-display">
+                                $$\big(\bar{v}(A) = T \ \text{or} \ \bar{v}(B) = T\big) \quad \text{and} \quad \bar{v}(A) = F$$
+                            </div>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: הפעלת חוק הפילוג ואלימינציה של הסתירה</span>
+                            <p>נפעיל את <strong>חוק הפילוג</strong> של $\text{and}$ על $\text{or}$ (נכניס את התנאי $\bar{v}(A) = F$ לתוך הסוגריים):</p>
+                            <div class="formula-display">
+                                $$\underbrace{\big(\bar{v}(A) = T \ \text{and} \ \bar{v}(A) = F\big)}_{\text{\color{red}{סתירה! (נפסל)}}} \quad \text{or} \quad \big(\bar{v}(B) = T \ \text{and} \ \bar{v}(A) = F\big)$$
+                            </div>
+                            <ul>
+                                <li><strong>האפשרות השמאלית נפסלת:</strong> לא ייתכן שאותה השמה $\bar{v}$ תיתן לאותה נוסחה $A$ גם ערך $T$ וגם ערך $F$ בו-זמנית (<span class="strike-red">סתירה</span>).</li>
+                                <li><strong>האפשרות הימנית מחויבת:</strong> מאחר שהצד השמאלי של ה-$\text{or}$ שקרי, הצד הימני חייב להיות אמת, ובפרט מתקיים בהכרח:
+                                $$\mathbf{\bar{v}(B) = T}$$</li>
+                            </ul>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>סיכום ההוכחה:</strong> לקחנו השמה שרירותית $\bar{v}$ המספקת את $U$, והוכחנו שהיא בהכרח מספקת גם את $B$ ($\bar{v}(B)=T$). מכאן נובע לפי הגדרה כי <strong>$U \models B$</strong>. <strong>מ.ש.ל.</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: שאלה 3 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. שלמות פונקציונלית של הקבוצה $S = \{\to, \perp\}$ – שאלה 3</h2>
+                    <span class="objective-tag">שלמות פונקציונלית</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה:</strong> קבוצת קשרים לוגיים $S$ נקראת <strong>שלמה פונקציונלית</strong> אם באמצעות הקשרים שבה בלבד ניתן לבנות נוסחה שקולה לוגית עבור <strong>כל</strong> פונקציה בוליאנית (טבלת אמת) אפשרית.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>השיטה התקנית להוכחת שלמות פונקציונלית:</strong><br>
+                        אין צורך לבנות כל טבלת אמת מאפס! מספיק לקחת <strong>קבוצת קשרים שכבר הוכחה בהרצאה כשלמה פונקציונלית</strong> — למשל הקבוצה המוכרת <strong>$\{\neg, \lor\}$</strong> (שלילה ודיסיונקציה) — ולהראות שניתן להביע כל אחד מהקשרים שלה באמצעות הקשרים החדשים שלנו בלבד.
+                    </div>
+
+                    <p><strong>היכרות עם הקשר $\perp$ (קבוע שקר / Falsum):</strong><br>
+                    זהו קשר לוגי שהופך כל קלט לערך <strong>שקר ($F$)</strong> (בסימון המרצה כקשר אונארי: $\perp \alpha$ מחזיר תמיד $F$, לכל נוסחה $\alpha$):</p>
+                    <table class="truth-table" style="max-width: 240px;">
+                        <thead>
+                            <tr>
+                                <th>$A$</th>
+                                <th>$\perp(A)$</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>$F$</td><td><strong>$F$</strong></td></tr>
+                            <tr><td>$T$</td><td><strong>$F$</strong></td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex4')">הצג את שאלה 3</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol4')">הצג הוכחת שלמות מלאה (כולל סיום פורמלי)</button>
+                    </div>
+
+                    <div id="ex4" class="panel panel-exercise">
+                        <h4>שאלה 3:</h4>
+                        <p>האם קבוצת הקשרים הבאה שלמה פונקציונלית?</p>
+                        <div class="formula-display">
+                            $$S = \{ \to,\ \perp \}$$
+                        </div>
+                        <p>כאשר $\perp$ הוא <strong>קבוע שקר ($F$)</strong> (הופך הכל לשקר).</p>
+                    </div>
+
+                    <div id="sol4" class="panel panel-solution">
+                        <h4>פתרון שאלה 3: כן, הקבוצה $S = \{\to, \perp\}$ שלמה פונקציונלית</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: אסטרטגיית ההוכחה</span>
+                            <p>ידוע ממשפט שנלמד בהרצאה כי קבוצת הקשרים <strong>$\{\neg, \lor\}$</strong> היא שלמה פונקציונלית. לכן, כדי להוכיח ש-$S = \{\to, \perp\}$ שלמה פונקציונלית, מספיק להביע את $\neg$ ואת $\lor$ באמצעות הקשרים $\to$ ו-$\perp$ בלבד.</p>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: הבעת קשר השלילה ($\neg$) באמצעות $S$</span>
+                            <p>עבור כל נוסחה $\alpha_1 \in A_I$, נפתח שרשרת שקילויות לוגיות:</p>
+                            <div class="formula-display">
+                                $$(\neg \alpha_1) \;\underset{\text{זהות}}{\equiv}\; (\neg \alpha_1) \lor F \;\underset{\text{קבוע שקר}}{\equiv}\; (\neg \alpha_1) \lor (\perp \alpha_1) \;\underset{\text{הגדרת גרירה}}{\equiv}\; \big(\alpha_1 \to (\perp \alpha_1)\big)$$
+                            </div>
+                            <p><strong>הסבר המעברים:</strong></p>
+                            <ol>
+                                <li><strong>חוק הזהות:</strong> הוספת $F$ באמצעות קשר ה-"או" ($\lor$) אינה משנה את ערך האמת של הביטוי.</li>
+                                <li><strong>הצבת קבוע השקר:</strong> נחליף את $F$ בנוסחה $(\perp \alpha_1)$, שערכה הוא תמיד $F$.</li>
+                                <li><strong>מעבר לגרירה:</strong> על פי הזהות הידועה $(P \to Q) \equiv (\neg P \lor Q)$, הביטוי $(\neg \alpha_1) \lor (\perp \alpha_1)$ שקול בדיוק לגרירה $\alpha_1 \to (\perp \alpha_1)$.</li>
+                            </ol>
+                            <p>קיבלנו נוסחה לשלילה המשתמשת <strong>רק</strong> ב-$\to$ וב-$\perp$.</p>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: הבעת קשר הדיסיונקציה ($\lor$) באמצעות $S$</span>
+                            <p>עבור כל שתי נוסחאות $\alpha_1, \alpha_2 \in A_I$, נפתח שרשרת שקילויות לוגיות:</p>
+                            <div class="formula-display">
+                                $$(\alpha_1 \lor \alpha_2) \;\underset{\text{שלילה כפולה}}{\equiv}\; \big(\neg (\neg \alpha_1)\big) \lor \alpha_2 \;\underset{\text{הגדרת גרירה}}{\equiv}\; \big((\neg \alpha_1) \to \alpha_2\big) \;\underset{\text{הצבת שלב 2}}{\equiv}\; \Big(\big(\alpha_1 \to (\perp \alpha_1)\big) \to \alpha_2\Big)$$
+                            </div>
+                            <p><strong>הסבר המעברים:</strong></p>
+                            <ol>
+                                <li><strong>שלילה כפולה:</strong> מחליפים את $\alpha_1$ ב-$\neg(\neg \alpha_1)$.</li>
+                                <li><strong>מעבר לגרירה:</strong> מתייחסים אל $(\neg \alpha_1)$ כאל הרישא $P$, ואל $\alpha_2$ כאל הסיפא $Q$. המבנה $\neg P \lor Q$ הופך לגרירה $(\neg \alpha_1) \to \alpha_2$.</li>
+                                <li><strong>החלפת השלילה הפנימית:</strong> מציבים במקום $(\neg \alpha_1)$ את הנוסחה שמצאנו בשלב 2, ומקבלים נוסחה שמורכבת <strong>אך ורק</strong> מהקשרים $\to$ ו-$\perp$!</li>
+                            </ol>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>שלב 4: סיכום ההוכחה הפורמלי (סיום התרגיל):</strong><br>
+                            הראינו כי כל מופע של הקשרים $\neg$ ו-$\lor$ ניתן להחלפה בנוסחה שקולה לוגית המורכבת מהקשרים $\{\to, \perp\}$ בלבד. על פי משפט השקילות וההחלפה (ובאינדוקציה על מבנה הנוסחה), כל נוסחה הניתנת להבעה באמצעות $\{\neg, \lor\}$ ניתנת להבעה גם באמצעות $S$.<br>
+                            מכיוון ש-$\{\neg, \lor\}$ שלמה פונקציונלית, נובע כי גם <strong>$S = \{\to, \perp\}$ היא קבוצת קשרים שלמה פונקציונלית</strong>. <strong>מ.ש.ל.</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        // תמיכה בסנכרון ערכת נושא מול חלון אב (אם קיים)
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        // כפתור החלפת מצב יום / ירח ידני
+        function toggleTheme() {
+            currentIsDark = !currentIsDark;
+            document.body.classList.toggle('dark-mode', currentIsDark);
+        }
+
+        // פתיחה וסגירה של חלוניות תרגילים ופתרונות
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

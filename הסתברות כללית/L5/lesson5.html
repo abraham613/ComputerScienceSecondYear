@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הסתברות - שיעור 6: משתנים מקריים מיוחדים (אחידה, בינומית וגיאומטרית)</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        table.styled-table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.95rem;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            direction: ltr;
+        }
+
+        table.styled-table th, table.styled-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+        }
+
+        table.styled-table th {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .formula-box {
+            border: 1px solid var(--accent-color);
+            background-color: var(--item-bg);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>הסתברות כללית - שיעור 6</h1>
+        <h2>משתנים מקריים מיוחדים: התפלגות אחידה בדידה, התפלגות בינומית והתפלגות גיאומטרית</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. התפלגות אחידה בדידה \(U(a,b)\)</a></li>
+                <li><a href="#topic-2">2. התפלגות בינומית \(\text{Bin}(n,p)\)</a></li>
+                <li><a href="#topic-3">3. התפלגות גיאומטרית \(G(p)\)</a></li>
+                <li><a href="#topic-4">4. תרגול משולב: דגימה עם וללא החזרה</a></li>
+                <li><a href="#topic-5">5. טבלת סיכום והשוואה מהירה</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: התפלגות אחידה בדידה -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. התפלגות אחידה בדידה \(X \sim U(a,b)\)</h2>
+                    <span class="objective-tag">התפלגות מיוחדת 1</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה וסימון:</strong> משתנה מקרי \(X\) מתפלג אחידה בין שני מספרים שלמים \(a\) ל-\(b\) (כאשר \(a \le b\)), מסומן \(X \sim U(a,b)\).</p>
+                    <ul>
+                        <li><strong>טווח הערכים האפשריים:</strong> \(X \in \{a, a+1, a+2, \dots, b\}\).</li>
+                        <li><strong>מספר הערכים הכולל:</strong> \(b - a + 1\) ערכים שלמים.</li>
+                        <li><strong>פונקציית ההסתברות (PMF):</strong> לכל ערך אפשרי \(k\) יש אותה הסתברות בדיוק:</li>
+                    </ul>
+                    <div class="math-block">
+                        \[ P(X = k) = \frac{1}{b - a + 1}, \quad k = a, a+1, \dots, b \]
+                    </div>
+
+                    <table class="styled-table">
+                        <thead>
+                            <tr>
+                                <th>\(X\)</th>
+                                <th>\(a\)</th>
+                                <th>\(a+1\)</th>
+                                <th>\(a+2\)</th>
+                                <th>\(\dots\)</th>
+                                <th>\(b\)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>\(P(X=k)\)</strong></td>
+                                <td>\(\frac{1}{b-a+1}\)</td>
+                                <td>\(\frac{1}{b-a+1}\)</td>
+                                <td>\(\frac{1}{b-a+1}\)</td>
+                                <td>\(\dots\)</td>
+                                <td>\(\frac{1}{b-a+1}\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>מדדי מיקום ופיזור:</strong></p>
+                    <div class="math-block">
+                        \[ E(X) = \frac{a + b}{2}, \qquad V(X) = \frac{(b - a + 1)^2 - 1}{12} \]
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('proof_unif')">הצג הוכחת תוחלת ושונות</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_unif')">הצג תרגיל דוגמה: הטלת קובייה</button>
+                </div>
+
+                <!-- הוכחת תוחלת ושונות אחידה -->
+                <div id="proof_unif" class="panel panel-example">
+                    <h4>פיתוח התוחלת \(E(X)\):</h4>
+                    <p>נוציא את ההסתברות הקבועה \(\frac{1}{b-a+1}\) מחוץ לסכום ונשתמש בנוסחת סכום סדרה חשבונית:</p>
+                    <div class="math-block">
+                        \[ E(X) = \frac{1}{b-a+1}\Big(a + (a+1) + \dots + b\Big) = \frac{1}{b-a+1} \cdot \frac{a+b}{2} \cdot (b-a+1) = \frac{a+b}{2} \]
+                    </div>
+
+                    <h4 style="margin-top: 12px;">פיתוח השונות \(V(X)\):</h4>
+                    <p>נשתמש בנוסחת העבודה \(V(X) = E(X^2) - E^2(X) = E(X^2) - \frac{(a+b)^2}{4}\), ובזהות סכום הריבועים \(\sum_{i=1}^{n} i^2 = \frac{n(n+1)(2n+1)}{6}\):</p>
+                    <div class="math-block">
+                        \[ a^2 + (a+1)^2 + \dots + b^2 = \big(1^2 + \dots + b^2\big) - \big(1^2 + \dots + (a-1)^2\big) = \frac{b(b+1)(2b+1) - (a-1)a(2a-1)}{6} \]
+                    </div>
+                    <p>נחלק ב-\((b-a+1)\) לקבלת \(E(X^2)\) ונציב בנוסחת השונות:</p>
+                    <div class="math-block">
+                        \[ V(X) = \frac{b(b+1)(2b+1) - (a-1)a(2a-1)}{6(b-a+1)} - \frac{(a+b)^2}{4} = \frac{(b - a + 1)^2 - 1}{12} \]
+                    </div>
+                </div>
+
+                <!-- תרגיל דוגמה קובייה -->
+                <div id="ex_unif" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 12px; color: #8e44ad;">דוגמה: מטילים קובייה סימטרית פעם אחת. נסמן ב-\(X\) את תוצאת ההטלה.</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א + ב. מהי ההתפלגות של \(X\) ומהי פונקציית ההסתברות שלו?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('unif_ab')">הצג פתרון</button>
+                        <div id="unif_ab" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ X \in \{1, 2, 3, 4, 5, 6\} \implies X \sim U(1, 6) \]
+                                \[ P(X = k) = \frac{1}{6 - 1 + 1} = \frac{1}{6}, \quad k = 1, 2, 3, 4, 5, 6 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ג. חשב את ההסתברות שתוצאת ההטלה תהיה גדולה מ-2</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('unif_c')">הצג פתרון</button>
+                        <div id="unif_c" class="panel panel-solution">
+                            <p>נשתמש במאורע המשלים:</p>
+                            <div class="math-block">
+                                \[ P(X > 2) = 1 - P(X \le 2) = 1 - P(X = 1, 2) = 1 - \left(\frac{1}{6} + \frac{1}{6}\right) = \frac{4}{6} = \frac{2}{3} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ד. חשב תוחלת, שונות וסטיית תקן של \(X\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('unif_d')">הצג פתרון</button>
+                        <div id="unif_d" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ E(X) = \frac{a + b}{2} = \frac{1 + 6}{2} = 3.5 \]
+                                \[ V(X) = \frac{(b - a + 1)^2 - 1}{12} = \frac{(6 - 1 + 1)^2 - 1}{12} = \frac{35}{12} \]
+                                \[ \sigma(X) = \sqrt{\frac{35}{12}} \approx 1.707 \]
+                            </div>
+                            <p>תחום סטיית תקן אחת סביב התוחלת: \([3.5 - 1.707, \; 3.5 + 1.707] = [1.793, \; 5.207]\).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2: התפלגות בינומית -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. התפלגות בינומית \(X \sim \text{Bin}(n,p)\)</h2>
+                    <span class="objective-tag">התפלגות מיוחדת 2</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>ניסוי ברנולי \(\text{Ber}(p)\):</strong> ניסוי בודד בו קיימות רק שתי תוצאות אפשריות — <strong>הצלחה</strong> בהסתברות \(p\) (ערך \(1\)) ו<strong>כישלון</strong> בהסתברות \(1-p\) (ערך \(0\)).</p>
+                    <p><strong>הגדרת משתנה מקרי בינומי:</strong> \(X \sim \text{Bin}(n,p)\) מוגדר כ<strong>מספר ההצלחות</strong> בסדרה של \(n\) ניסויים ברנוליים <strong>בלתי תלויים</strong>.</p>
+                    <ul>
+                        <li><strong>טווח הערכים:</strong> \(X \in \{0, 1, 2, \dots, n\}\).</li>
+                        <li><strong>פונקציית ההסתברות (PMF):</strong> בחירת \(k\) מיקומים להצלחות מתוך \(n\) ניסויים כפול הסתברות ל-\(k\) הצלחות ו-\((n-k)\) כישלונות:</li>
+                    </ul>
+                    <div class="math-block">
+                        \[ P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \quad k = 0, 1, \dots, n \]
+                    </div>
+                    <p><strong>מקרי קצה שימושיים:</strong></p>
+                    <div class="math-block">
+                        \[ P(X = 0) = \binom{n}{0} p^0 (1-p)^n = (1-p)^n, \qquad P(X = n) = \binom{n}{n} p^n (1-p)^0 = p^n \]
+                    </div>
+                    <p><strong>תוחלת ושונות:</strong></p>
+                    <div class="math-block">
+                        \[ E(X) = np, \qquad V(X) = np(1 - p) \]
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('proof_bin')">הצג משפט הפירוק והוכחת \(E(X), V(X)\)</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_bin')">הצג תרגיל דוגמה: מפעל לייצור ברגים</button>
+                </div>
+
+                <!-- משפט הפירוק והוכחה -->
+                <div id="proof_bin" class="panel panel-example">
+                    <h4>משפט הפירוק:</h4>
+                    <p>אם \(X_1, X_2, \dots, X_n \sim \text{Ber}(p)\) משתנים <strong>בלתי תלויים</strong>, אזי סכומם מתפלג בינומית \(X = X_1 + X_2 + \dots + X_n \sim \text{Bin}(n,p)\).</p>
+                    <p>עבור משתנה ברנולי בודד \(X_1 \in \{0,1\}\): תוחלתו \(E(X_1) = 0\cdot(1-p) + 1\cdot p = p\), ושונותו \(V(X_1) = E(X_1^2) - p^2 = p - p^2 = p(1-p)\).</p>
+                    <div class="math-block">
+                        \[ E(X) = \sum_{i=1}^{n} E(X_i) = n \cdot E(X_1) = np \]
+                        \[ V(X) \underset{\text{אי-תלות}}{=} \sum_{i=1}^{n} V(X_i) = n \cdot V(X_1) = np(1 - p) \]
+                    </div>
+                </div>
+
+                <!-- תרגיל ברגים -->
+                <div id="ex_bin" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 12px; color: #8e44ad;">דוגמה: במפעל לייצור ברגים הסתברות לפגם היא \(0.05\). נבחר מדגם מקרי של \(40\) ברגים.</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. מהי ההתפלגות של מספר הברגים הפגומים במדגם?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('bin_a')">הצג פתרון</button>
+                        <div id="bin_a" class="panel panel-solution">
+                            <p>נגדיר \(X\) כמספר הברגים הפגומים במדגם. מתקיים \(n = 40\), \(p = 0.05\):</p>
+                            <div class="math-block">
+                                \[ X \sim \text{Bin}(40, 0.05) \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. מצא את ההסתברות שבמדגם יהיו 4 ברגים פגומים</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('bin_b')">הצג פתרון</button>
+                        <div id="bin_b" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ P(X = 4) = \binom{40}{4} \cdot 0.05^4 \cdot 0.95^{36} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ג. מצא את ההסתברות שבמדגם יהיו רק ברגים תקינים</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('bin_c')">הצג פתרון</button>
+                        <div id="bin_c" class="panel panel-solution">
+                            <p>"רק ברגים תקינים" פירושו \(0\) ברגים פגומים (\(X = 0\)):</p>
+                            <div class="math-block">
+                                \[ P(X = 0) = \binom{40}{0} \cdot 0.05^0 \cdot (1 - 0.05)^{40 - 0} = 0.95^{40} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ד. מצא את ההסתברות שבמדגם יהיו לפחות 3 ברגים פגומים</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('bin_d')">הצג פתרון</button>
+                        <div id="bin_d" class="panel panel-solution">
+                            <p>נשתמש במאורע המשלים \(P(X \ge 3) = 1 - P(X < 3)\):</p>
+                            <div class="math-block">
+                                \[ P(X \ge 3) = 1 - P(X = 0, 1, 2) = 1 - \left\{ \binom{40}{0} 0.05^0 \cdot 0.95^{40} + \binom{40}{1} 0.05^1 \cdot 0.95^{39} + \binom{40}{2} 0.05^2 \cdot 0.95^{38} \right\} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ה. מצא את התוחלת והשונות של מספר הברגים הפגומים במדגם</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('bin_e')">הצג פתרון</button>
+                        <div id="bin_e" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ E(X) = np = 40 \cdot 0.05 = 2 \]
+                                \[ V(X) = np(1 - p) = 2 \cdot 0.95 = 1.9 \]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3: התפלגות גיאומטרית -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. התפלגות גיאומטרית \(X \sim \text{Geo}(p) = G(p)\)</h2>
+                    <span class="objective-tag">התפלגות מיוחדת 3</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה וסימון:</strong> \(X \sim G(p)\) מוגדר כ<strong>מספר הניסויים הברנוליים הבלתי תלויים עד ההצלחה הראשונה</strong> (כולל ניסיון ההצלחה עצמו).</p>
+                    <ul>
+                        <li><strong>טווח הערכים:</strong> \(X \in \{1, 2, 3, \dots\}\) (אינסוף בן-מנייה).</li>
+                        <li><strong>פונקציית ההסתברות (PMF):</strong> \(k-1\) כישלונות רצופים ומיד לאחריהם הצלחה בניסיון ה-\(k\):</li>
+                    </ul>
+                    <div class="math-block">
+                        \[ P(X = k) = (1 - p)^{k - 1} \cdot p, \quad k = 1, 2, 3, \dots \]
+                    </div>
+                    <p><strong>תוחלת ושונות:</strong></p>
+                    <div class="math-block">
+                        \[ E(X) = \frac{1}{p}, \qquad V(X) = \frac{1 - p}{p^2} \]
+                    </div>
+                    <div class="formula-box">
+                        <p><strong>תכונות מפתח של ההתפלגות הגיאומטרית:</strong></p>
+                        <div class="math-block">
+                            \[ 1.\quad \textbf{פונקציית הזנב:} \quad P(X > k) = P(\text{כישלון ב-}k\text{ הניסויים הראשונים}) = (1 - p)^k \]
+                            \[ 2.\quad \textbf{תכונת חוסר הזיכרון:} \quad P(X > n + m \mid X > m) = P(X > n) \]
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('proof_geo')">הצג הוכחת תוחלת וחוסר זיכרון</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_geo')">הצג תרגיל דוגמה: כד עם כדורים לבנים</button>
+                </div>
+
+                <!-- הוכחת תוחלת וחוסר זיכרון -->
+                <div id="proof_geo" class="panel panel-example">
+                    <h4>פיתוח התוחלת \(E(X)\) בעזרת גזירת טור הנדסי \(\sum_{n=k}^{\infty} q^n = \frac{q^k}{1-q}\):</h4>
+                    <div class="math-block">
+                        \[ E(X) = \sum_{k=1}^{\infty} k (1-p)^{k-1} p = -p \left( \sum_{k=1}^{\infty} (1-p)^k \right)' = -p \left( \frac{1-p}{1 - (1-p)} \right)' = -p \left( \frac{1-p}{p} \right)' \]
+                        \[ = -p \cdot \frac{-1 \cdot p - (1-p) \cdot 1}{p^2} = -p \cdot \frac{-1}{p^2} = \frac{1}{p} \]
+                    </div>
+
+                    <h4 style="margin-top: 12px;">הוכחת תכונת חוסר הזיכרון:</h4>
+                    <div class="math-block">
+                        \[ P(X > n + m \mid X > m) = \frac{P\big((X > n + m) \cap (X > m)\big)}{P(X > m)} = \frac{P(X > n + m)}{P(X > m)} = \frac{(1-p)^{n+m}}{(1-p)^m} = (1-p)^n = P(X > n) \]
+                    </div>
+                </div>
+
+                <!-- תרגיל כד גיאומטרי -->
+                <div id="ex_geo" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 12px; color: #8e44ad;">דוגמה ג': בכד \(7\) כדורים מתוכם \(2\) לבנים (ו-\(5\) לא לבנים). בוחרים באופן אקראי כדורים עם החזרה ועם חשיבות לסדר עד צאת הכדור הלבן הראשון. נסמן ב-\(Z\) את מספר הכדורים שהוצאו.</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">1. הגדרת ההתפלגות והסתברות שהוצאו לפחות שני כדורים</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('geo_1')">הצג פתרון</button>
+                        <div id="geo_1" class="panel panel-solution">
+                            <p>המשתנה מתפלג גיאומטרית עם \(p = \frac{2}{7}\), כלומר \(Z \sim G\left(\frac{2}{7}\right)\). נשתמש בנוסחת הזנב \(P(X > k) = (1-p)^k\):</p>
+                            <div class="math-block">
+                                \[ P(Z \ge 2) = P(Z > 1) = \left(1 - \frac{2}{7}\right)^1 = \frac{5}{7} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">2. מצא את ההסתברות שהוצאו 4 כדורים בדיוק</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('geo_2')">הצג פתרון</button>
+                        <div id="geo_2" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ P(Z = 4) = \left(1 - \frac{2}{7}\right)^3 \cdot \frac{2}{7} = \left(\frac{5}{7}\right)^3 \cdot \frac{2}{7} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">3. חשב את התוחלת והשונות של \(Z\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('geo_3')">הצג פתרון</button>
+                        <div id="geo_3" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ E(Z) = \frac{1}{p} = \frac{1}{\frac{2}{7}} = \frac{7}{2} = 3.5 \]
+                                \[ V(Z) = \frac{1 - p}{p^2} = \frac{\frac{5}{7}}{\left(\frac{2}{7}\right)^2} = \frac{5}{7} \cdot \frac{49}{4} = \frac{35}{4} = 8.75 \]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: תרגיל 13 - השוואת דגימה עם וללא החזרה -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. תרגול מסכם (שאלה 13): דגימה ללא החזרה מול עם החזרה</h2>
+                    <span class="objective-tag">הבחנה קריטית</span>
+                </div>
+                <div class="theory-section">
+                    <p>בעת פתרון שאלות דגימה, חובה לבדוק האם הדגימה מתבצעת <strong>עם החזרה</strong> (ניסויים בלתי תלויים \(\implies\) התפלגות בינומית) או <strong>ללא החזרה</strong> (ניסויים תלויים \(\implies\) קומבינטוריקה / התפלגות היפרגיאומטרית).</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_13')">הצג סעיפים ופתרונות לשאלה 13</button>
+                </div>
+
+                <div id="ex_13" class="panel panel-exercises">
+                    <!-- סעיף א -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. בוחרים באופן מקרי \(4\) ביצים ללא החזרה מתוך \(7\) ששלוש מהן רקובות (ו-\(4\) תקינות). נסמן ב-\(X\) את מספר הביצים הרקובות שנבחרו. חשב את ההסתברות שהוצאו לפחות שתי ביצים רקובות, ואת ההסתברות שלא הוצאה אף ביצה רקובה.</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('q13_a')">הצג פתרון</button>
+                        <div id="q13_a" class="panel panel-solution">
+                            <p><strong>1. לפחות 2 ביצים רקובות:</strong> מכיוון שיש רק \(3\) רקובות סך הכול, האפשרויות הן \(2\) רקובות או \(3\) רקובות:</p>
+                            <div class="math-block">
+                                \[ P(\text{לפחות } 2 \text{ רקובות}) = P(2 \text{ רקובות}) + P(3 \text{ רקובות}) = \frac{\binom{3}{2}\binom{4}{2}}{\binom{7}{4}} + \frac{\binom{3}{3}\binom{4}{1}}{\binom{7}{4}} \]
+                            </div>
+                            <p style="margin-top: 10px;"><strong>2. לא הוצאה אף ביצה רקובה (כלומר נבחרו \(4\) תקינות):</strong></p>
+                            <div class="math-block">
+                                \[ P(4 \text{ תקינות}) = \frac{\binom{4}{4}}{\binom{7}{4}} = \frac{1}{\binom{7}{4}} = \frac{1}{35} \approx 0.028 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- סעיף ב -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. בכד \(7\) כדורים מתוכם \(2\) לבנים. בוחרים באופן אקראי \(4\) כדורים עם החזרה ועם חשיבות לסדר. נסמן ב-\(Y\) את מספר הכדורים הלבנים שנבחרו. חשב את ההסתברויות המקבילות (\(P(Y \ge 2)\) ו-\(P(Y = 0)\)).</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('q13_b')">הצג פתרון</button>
+                        <div id="q13_b" class="panel panel-solution">
+                            <p>מכיוון שהבחירה היא <strong>עם החזרה</strong>, מתקיים \(Y \sim \text{Bin}\left(4, \frac{2}{7}\right)\):</p>
+                            <p><strong>1. לא הוצא אף כדור לבן (\(Y = 0\)):</strong></p>
+                            <div class="math-block">
+                                \[ P(Y = 0) = \binom{4}{0} \left(\frac{2}{7}\right)^0 \left(\frac{5}{7}\right)^4 = \frac{625}{2401} \approx 0.260 \]
+                            </div>
+                            <p style="margin-top: 10px;"><strong>2. הוצאו לפחות 2 כדורים לבנים (\(P(Y \ge 2)\)):</strong></p>
+                            <div class="math-block">
+                                \[ P(Y \ge 2) = 1 - \big[P(Y = 0) + P(Y = 1)\big] = 1 - \left[ \binom{4}{0}\left(\frac{2}{7}\right)^0\left(\frac{5}{7}\right)^4 + \binom{4}{1}\left(\frac{2}{7}\right)^1\left(\frac{5}{7}\right)^3 \right] = 1 - \frac{1625}{2401} = \frac{776}{2401} \approx 0.323 \]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5: טבלת סיכום -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. טבלת סיכום והשוואה מהירה בין ההתפלגויות</h2>
+                    <span class="objective-tag">דף נוסחאות מרוכז</span>
+                </div>
+                <div class="theory-section">
+                    <table class="styled-table" style="max-width: 100%; direction: rtl;">
+                        <thead>
+                            <tr>
+                                <th>שם ההתפלגות</th>
+                                <th>סימון</th>
+                                <th>טווח ערכים</th>
+                                <th>פונקציית הסתברות \(P(X=k)\)</th>
+                                <th>תוחלת \(E(X)\)</th>
+                                <th>שונות \(V(X)\)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>אחידה בדידה</strong></td>
+                                <td style="direction: ltr;">\(U(a,b)\)</td>
+                                <td style="direction: ltr;">\(\{a, a+1, \dots, b\}\)</td>
+                                <td style="direction: ltr;">\(\frac{1}{b - a + 1}\)</td>
+                                <td style="direction: ltr;">\(\frac{a + b}{2}\)</td>
+                                <td style="direction: ltr;">\(\frac{(b - a + 1)^2 - 1}{12}\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>בינומית</strong></td>
+                                <td style="direction: ltr;">\(\text{Bin}(n,p)\)</td>
+                                <td style="direction: ltr;">\(\{0, 1, 2, \dots, n\}\)</td>
+                                <td style="direction: ltr;">\(\binom{n}{k} p^k (1-p)^{n-k}\)</td>
+                                <td style="direction: ltr;">\(np\)</td>
+                                <td style="direction: ltr;">\(np(1-p)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>גיאומטרית</strong></td>
+                                <td style="direction: ltr;">\(G(p)\) / \(\text{Geo}(p)\)</td>
+                                <td style="direction: ltr;">\(\{1, 2, 3, \dots\}\)</td>
+                                <td style="direction: ltr;">\((1-p)^{k-1} p\)</td>
+                                <td style="direction: ltr;">\(\frac{1}{p}\)</td>
+                                <td style="direction: ltr;">\(\frac{1-p}{p^2}\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה במצב לילה/יום מסונכרן עם לוח הבקרה הראשי
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
