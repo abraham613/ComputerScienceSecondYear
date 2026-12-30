@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אלגוריתמים 1 - תכנות דינמי (Dynamic Programming)</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .highlight-cell {
+            background-color: rgba(46, 204, 113, 0.22);
+            font-weight: 700;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>אלגוריתמים 1 - תכנות דינמי (Dynamic Programming)</h1>
+        <h2>עקרונות יסוד, פיבונצ'י, מקדמים בינומיים, כפל שרשרת מטריצות ותרגילי לוח</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. מבוא לתכנות דינמי ותנאי התאמה</a></li>
+                <li><a href="#topic-2">2. סדרת פיבונצ'י: רקורסיה מול תכנות דינמי</a></li>
+                <li><a href="#topic-3">3. מקדמים בינומיים ועקרון Bottom-Up</a></li>
+                <li><a href="#topic-4">4. שלבי הפתרון לבעיות אופטימיזציה</a></li>
+                <li><a href="#topic-5">5. Matrix Chain Multiplication (הגדרות ורקורסיה)</a></li>
+                <li><a href="#topic-6">6. Matrix Chain Multiplication (טבלה ודוגמה מלאה)</a></li>
+                <li><a href="#topic-7">7. תרגילי לוח: בעיית המדרגות ומסלולים במטריצה</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. מבוא לתכנות דינמי ותנאי התאמה (שקופיות 1–3)</h2>
+                    <span class="objective-tag">עקרונות יסוד</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מהו תכנות דינמי (Dynamic Programming)?</strong></p>
+                    <ul>
+                        <li>שיטת תכנון אלגוריתמים שבה משתמשים בפתרונות של <strong>תתי-בעיות (Subproblems)</strong> כדי לפתור את הבעיה הגדולה.</li>
+                        <li>בניגוד ל"הפרד ומשול" (שבו תתי-הבעיות זרות זו לזו), בתכנות דינמי <strong>תתי-הבעיות חופפות</strong> — ולכן אנו פותרים כל תת-בעיה <strong>פעם אחת בלבד</strong> ושומרים את תוצאתה בזיכרון (טבלה/מערך) לשימוש חוזר.</li>
+                        <li>השיטה משמשת בעיקר לפתרון <strong>בעיות אופטימיזציה</strong> (מינימום או מקסימום), <strong>אבל לא רק</strong> (ניתן להשתמש בה גם לחישוב סדרות, קומבינטוריקה והסתברויות).</li>
+                    </ul>
+                    <p><strong>מתי מתאים להשתמש בתכנות דינמי?</strong></p>
+                    <ol>
+                        <li><strong>תכונת התת-מבנה האופטימלי (Optimal Substructure) <u>כן מתקיימת</u>:</strong> פתרון אופטימלי של הבעיה מורכב מפתרונות אופטימליים של תתי-הבעיות שלה.</li>
+                        <li><strong>תכונת הבחירה החמדנית (Greedy Choice Property) <u>לא מתקיימת</u>:</strong> בחירה מקומית חמדנית אינה מבטיחה הגעה לאופטימום הגלובלי, ולכן יש לבחון את כלל האפשרויות בצורה חכמה ללא כפילויות.</li>
+                    </ol>
+                    <p><strong>דוגמאות מרכזיות ליישום תכנות דינמי:</strong></p>
+                    <ul>
+                        <li>חישוב האיבר ה-\(n\) בסדרת פיבונצ'י.</li>
+                        <li>חישוב מקדמים בינומיים \(\binom{n}{k}\).</li>
+                        <li><strong>בעיות אופטימיזציה:</strong> מציאת תת-סדרה משותפת ארוכה ביותר (<strong>LCS</strong>), קביעת סדר הכפלת מטריצות (<strong>Matrix Chain Multiplication</strong>), ובעיית התרמיל בשלמים (<strong>Integer Knapsack</strong>).</li>
+                        <li>חישוב ההסתברות לניצחון בסדרת משחקים (<strong>World Series</strong>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. סדרת פיבונצ'י: הפרד ומשול מול תכנות דינמי (שקופיות 4–8)</h2>
+                    <span class="objective-tag">ניתוח זמן ריצה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה מתמטית של הסדרה:</strong></p>
+                    <div class="math-block">
+                        \[
+                        \text{fib}(n) = \begin{cases} n & : n \le 1 \\ \text{fib}(n-1) + \text{fib}(n-2) & : n > 1 \end{cases}
+                        \]
+                    </div>
+                    <ul>
+                        <li><strong>גישת הפרד ומשול (רקורסיה ישירה):</strong> עץ הקריאות הרקורסיביות עבור \(\text{Fib}(5)\) יוצר <strong>כפילויות רבות</strong> (למשל \(\text{Fib}(2)\) מחושב \(3\) פעמים, ו-\(\text{Fib}(3)\) מחושב פעמיים).</li>
+                        <li><strong>נוסחת הנסיגה לזמן הריצה הרקורסיבי:</strong></li>
+                    </ul>
+                    <div class="math-block">
+                        \[
+                        \begin{aligned}
+                        T(n) &= T(n-1) + T(n-2) + 1 \\
+                        T(n) &> T(n-2) + T(n-2) = 2T(n-2) \\
+                             &> 2^2 T(n-4) > \dots > 2^k T(n-2k) > \dots > 2^{\frac{n}{2}} \quad \text{(זמן אקספוננציאלי!)}
+                        \end{aligned}
+                        \]
+                    </div>
+                    <ul>
+                        <li><strong>גישת תכנות דינמי (Bottom-Up):</strong> שומרים את הערכים במערך \(f[0 \dots n]\), מאתחלים את \(f[0]=0, f[1]=1\), ומחשבים בלולאה אחת מלמטה למעלה. כך כל תת-בעיה מחושבת פעם אחת בלבד וזמן הריצה מצטמצם מ-<strong>אקספוננציאלי</strong> ל-<strong>לינארי \(\Theta(n)\)</strong>!</li>
+                    </ul>
+
+                    <div class="code-block">// גישה רקורסיבית - זמן אקספוננציאלי
+Fib_Recursive(n)
+    if n &lt;= 1
+        return n
+    return Fib_Recursive(n-1) + Fib_Recursive(n-2)
+
+// גישת תכנות דינמי (Bottom-Up) - זמן לינארי O(n)
+Fib_DP(n)
+    f[0] = 0
+    f[1] = 1
+    for i = 2 to n
+        f[i] = f[i-1] + f[i-2]
+    return f[n]</div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_fib_tree')">הצג פירוט כפילויות בעץ הקריאות של Fib(5)</button>
+                </div>
+
+                <div id="ex_fib_tree" class="panel panel-example">
+                    <h4>מעקב אחר הכפילויות בעץ הרקורסיה של \(\text{Fib}(5)\):</h4>
+                    <ul>
+                        <li>\(\text{Fib}(5)\) קורא ל-\(\text{Fib}(4)\) ול-\(\text{Fib}(3)\).</li>
+                        <li>\(\text{Fib}(4)\) קורא בעצמו ל-\(\text{Fib}(3)\) (כפילות ראשונה!) ול-\(\text{Fib}(2)\).</li>
+                        <li>בסך הכול, עבור קלט קטן \(n=5\), הפונקציה \(\text{Fib}(2)\) נקראת \(3\) פעמים, \(\text{Fib}(1)\) נקראת \(5\) פעמים, ו-\(\text{Fib}(0)\) נקראת \(3\) פעמים — סה"כ \(15\) קריאות לפונקציה.</li>
+                        <li>במערך של תכנות דינמי: \([0, 1, 1, 2, 3, 5]\) — כל תא מחושב בדיוק פעם אחת ב-\(4\) פעולות חיבור.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. מקדמים בינומיים ועקרון Bottom-Up (שקופיות 9, 14)</h2>
+                    <span class="objective-tag">קומבינטוריקה ושיטה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מקדמים בינומיים:</strong></p>
+                    <div class="math-block">
+                        \[ \binom{n}{k} = \frac{n!}{(n-k)!k!} \]
+                    </div>
+                    <ul>
+                        <li><strong>שימוש בקומבינטוריקה:</strong> מספר האפשרויות לבחור \(k\) עצמים מתוך \(n\) עצמים, ללא חשיבות לסדר ביניהם.</li>
+                        <li><strong>שימוש באלגברה (הבינום של ניוטון):</strong>
+                            \[ (a+b)^n = \sum_{k=0}^{n} \binom{n}{k} a^k b^{n-k} \]
+                        </li>
+                        <li><strong>הקשר לתכנות דינמי:</strong> חישוב ישיר עם עצרות עלול לגרום לגלישת זיכרון (Overflow) ולחילוקים מיותרים. במקום זאת, לפי זהות פסקל \(\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}\) (עם תנאי הבסיס \(\binom{n}{0} = \binom{n}{n} = 1\)), ניתן לבנות טבלה דו-ממדית (משולש פסקל) באמצעות פעולות חיבור בלבד.</li>
+                    </ul>
+                    <p><strong>הרעיון המרכזי של תכנות דינמי (שקופית 14):</strong></p>
+                    <ul>
+                        <li><strong>רקורסיה רגילה עובדת בשיטת Top-Down:</strong> מתחילה מהבעיה הגדולה ויורדת למטה, תוך פתרון חוזר של תתי-בעיות.</li>
+                        <li><strong>תכנות דינמי עובד בשיטת Bottom-Up:</strong> מתחיל מתנאי הבסיס הקטנים, שומר תוצאות בטבלה, ומרכיב מהן את הפתרונות הגדולים יותר — כך ש<strong>כל תת-בעיה נפתרת רק פעם אחת!</strong></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. ארבעת השלבים לפתרון בעיות אופטימיזציה (שקופית 15)</h2>
+                    <span class="objective-tag">תבנית עבודה</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי לפתור בעיית אופטימיזציה בעזרת תכנות דינמי, פועלים לפי 4 שלבים קבועים:</p>
+                    <ol>
+                        <li><strong>לאפיין את המבנה של פתרון אופטימלי:</strong> להוכיח שמתקיימת תכונת התת-מבנה האופטימלי (פירוק הבעיה לתתי-בעיות אופטימליות).</li>
+                        <li><strong>להגדיר רקורסיבית ערך של פתרון אופטימלי:</strong> לכתוב נוסחת נסיגה המבטאת את הערך המינימלי/מקסימלי בעזרת ערכי תתי-הבעיות, כולל תנאי בסיס.</li>
+                        <li><strong>לחשב <u>ערך</u> פתרון אופטימלי מלמטה למעלה (Bottom-Up):</strong> למלא טבלה מסודרת מתנאי הבסיס עד לבעיה המלאה.</li>
+                        <li><strong>לבנות <u>פתרון</u> אופטימלי מתוך המידע המחושב:</strong> לשחזר את רצף הבחירות שהוביל לערך האופטימלי (באמצעות טבלת עזר של נקודות החלטה).</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. Matrix Chain Multiplication — הגדרות ורקורסיה (שקופיות 16–22)</h2>
+                    <span class="objective-tag">בעיית אופטימיזציה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong></p>
+                    <ul>
+                        <li><strong>קלט:</strong> \(n\) מטריצות \(A_1, A_2, \dots, A_n\), כאשר הסדר של מטריצה \(A_i\) הוא \(d_{i-1} \times d_i\). בפועל, הקלט הוא סדרת הממדים בלבד: \(d_0, d_1, d_2, \dots, d_n\) (תוכן המטריצות אינו משנה).</li>
+                        <li><strong>תזכורת על עלות הכפלה:</strong> להכפלת מטריצה \(A \in M_{p \times q}(\mathbb{R})\) במטריצה \(B \in M_{q \times r}(\mathbb{R})\), מתקבלת מטריצה \(AB \in M_{p \times r}(\mathbb{R})\) ומספר המכפלות הסקלריות הנדרש הוא <strong>\(p \cdot q \cdot r\)</strong>.</li>
+                        <li><strong>המטרה:</strong> לקבוע מיקום סוגריים במכפלה \(A_1 A_2 \dots A_n\) כך שמספר המכפלות הסקלריות יהיה <strong>מינימלי</strong>.</li>
+                        <li><strong>הערות חשובות:</strong>
+                            <ol>
+                                <li>כפל מטריצות הוא <strong>אסוציאטיבי</strong> (מותר לשנות מיקום סוגריים), אך <strong>לא קומוטטיבי</strong> (אסור לשנות את סדר המטריצות).</li>
+                                <li>האלגוריתם אינו מבצע את הכפל בפועל, אלא מחזיר רק את סידור הסוגריים האופטימלי (ועלותו).</li>
+                            </ol>
+                        </li>
+                    </ul>
+
+                    <p><strong>שלב 1 ו-2: נוסחת הנסיגה לערך האופטימלי \(m(i,j)\):</strong></p>
+                    <p>נסמן ב-\(m(i,j)\) את מספר המכפלות הסקלריות המינימלי הנדרש לחישוב \(A_i \dots A_j\):</p>
+                    <div class="math-block">
+                        \[
+                        m(i,j) = \begin{cases} 0 & : i = j \\ \min_{i \le k < j} \left\{ m(i,k) + m(k+1,j) + d_{i-1} d_k d_j \right\} & : i < j \end{cases}
+                        \]
+                    </div>
+
+                    <div class="code-block">// פתרון רקורסיבי נאיבי (שקופית 21) - זמן ריצה אקספוננציאלי!
+MCM(i, j)
+    if i == j
+        return 0
+    min = ∞
+    for k = i to j - 1
+        y = MCM(i, k) + MCM(k + 1, j) + d_{i-1} * d_k * d_j
+        if y &lt; min
+            min = y
+    return min</div>
+
+                    <p><strong>ניתוח זמן הריצה של הפתרון הרקורסיבי (שקופית 22):</strong></p>
+                    <div class="math-block">
+                        \[
+                        \begin{aligned}
+                        T(n) &= \sum_{k=1}^{n-1} (T(k) + T(n-k) + 1) = 2\sum_{k=1}^{n-1} T(k) + n - 1 \\
+                        T(n-1) &= 2\sum_{k=1}^{n-2} T(k) + n - 2 \\
+                        T(n) - T(n-1) &= 2T(n-1) + 1 \implies T(n) = 3T(n-1) + 1 > 3T(n-1) > 3^2 T(n-2) > \dots > 3^n \quad \text{(אקספוננציאלי!)}
+                        \end{aligned}
+                        \]
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_mcm_3')">הצג דוגמת 3 מטריצות מהשיעור (שקופית 18)</button>
+                </div>
+
+                <div id="ex_mcm_3" class="panel panel-example">
+                    <h4>השוואת סידורי סוגריים עבור 3 מטריצות (שקופית 18):</h4>
+                    <p><strong>קלט:</strong> \(d_0=2, d_1=5, d_2=3, d_3=4\), כלומר: \(A_1 (2 \times 5)\), \(A_2 (5 \times 3)\), \(A_3 (3 \times 4)\).</p>
+                    <ul>
+                        <li><strong>אפשרות 1 — \(A_1(A_2 A_3)\):</strong>
+                            קודם \(A_2 A_3\) עולה \(5 \cdot 3 \cdot 4 = 60\) (מתקבלת מטריצה \(5 \times 4\)), ואז כפל ב-\(A_1\) עולה \(2 \cdot 5 \cdot 4 = 40\).<br>
+                            <strong>סה"כ:</strong> \(60 + 40 = 100\) מכפלות סקלריות.
+                        </li>
+                        <li><strong>אפשרות 2 — \((A_1 A_2)A_3\):</strong>
+                            קודם \(A_1 A_2\) עולה \(2 \cdot 5 \cdot 3 = 30\) (מתקבלת מטריצה \(2 \times 3\)), ואז כפל ב-\(A_3\) עולה \(2 \cdot 3 \cdot 4 = 24\).<br>
+                            <strong>סה"כ:</strong> \(30 + 24 = 54\) מכפלות סקלריות (הפתרון האופטימלי).
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. Matrix Chain Multiplication — מילוי הטבלה Bottom-Up (שקופיות 23–28)</h2>
+                    <span class="objective-tag">מימוש טבלאי</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>שלב 3: סדר מילוי הטבלה מלמטה למעלה (שקופיות 24–28):</strong></p>
+                    <ul>
+                        <li>ממלאים את המטריצה \(m[1 \dots n, 1 \dots n]\) <strong>מהאלכסון הראשי כלפי מעלה (אלכסון אחר אלכסון)</strong> לפי אורך תת-השרשרת:
+                            <ol>
+                                <li>תחילה מחשבים את האלכסון הראשי \(m(i,i) = 0\) לכל \(1 \le i \le n\).</li>
+                                <li>אחר כך את האלכסון שמעליו \(m(i, i+1)\) לכל \(1 \le i \le n-1\) (שרשראות באורך \(2\)).</li>
+                                <li>אחר כך \(m(i, i+2)\) לכל \(1 \le i \le n-2\) (שרשראות באורך \(3\)), וכן הלאה.</li>
+                                <li>לבסוף מגיעים לפינה הימנית-העליונה \(m(1,n)\) — תשובת הבעיה הכוללת.</li>
+                            </ol>
+                        </li>
+                        <li><strong>אופן הסריקה עבור תא \(m(i,j)\):</strong> הלולאה רצה על \(k\) מ-\(i\) עד \(j-1\). בכל צעד \(m(i,k)\) מתקדם <strong>ימינה לאורך שורה \(i\)</strong>, ו-\(m(k+1,j)\) יורד <strong>למטה לאורך עמודה \(j\)</strong>. כל התאים הללו כבר מחושבים מראש!</li>
+                        <li><strong>זמן ריצה:</strong> יש \(\mathcal{O}(n^2)\) תאים בטבלה, ולחישוב כל תא סורקים לכל היותר \(n\) ערכי \(k\) \(\implies\) סה"כ <strong>\(\Theta(n^3)\)</strong> (שיפור עצום לעומת זמן אקספוננציאלי).</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_mcm_5')">הצג טבלת 5 המטריצות וחישוב \(M_{25}\) (שקופית 23)</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('mcm_ex_container')">הצג תרגילים וסעיפים</button>
+                </div>
+
+                <div id="ex_mcm_5" class="panel panel-example">
+                    <h4>דוגמת 5 מטריצות מהשיעור (שקופית 23):</h4>
+                    <p><strong>המטריצות:</strong> \(A_1: 2 \times 3\), \(A_2: 3 \times 5\), \(A_3: 5 \times 2\), \(A_4: 2 \times 4\), \(A_5: 4 \times 3\) (כלומר \(d = [2, 3, 5, 2, 4, 3]\)).</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>\(i \setminus j\)</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                                <th>5</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1</strong></td>
+                                <td>0</td>
+                                <td>30</td>
+                                <td>42</td>
+                                <td>58</td>
+                                <td class="highlight-cell">78</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2</strong></td>
+                                <td>—</td>
+                                <td>0</td>
+                                <td>30</td>
+                                <td>54</td>
+                                <td class="highlight-cell">72</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3</strong></td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>0</td>
+                                <td>40</td>
+                                <td>54</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4</strong></td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>0</td>
+                                <td>24</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5</strong></td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>פירוט חישוב התא \(M_{25}\) (הכפלת \(A_2 A_3 A_4 A_5\), כלומר \(i=2, j=5\)):</strong></p>
+                    <div class="math-block">
+                        \[
+                        M_{25} = \min \begin{cases}
+                        k=2: & M_{22} + M_{35} + d_1 d_2 d_5 = 0 + 54 + 3 \cdot 5 \cdot 3 = 0 + 54 + 45 = 99 & \leftarrow (A_2)(A_3 A_4 A_5) \\
+                        k=3: & M_{23} + M_{45} + d_1 d_3 d_5 = 30 + 24 + 3 \cdot 2 \cdot 3 = 30 + 24 + 18 = \mathbf{72} & \leftarrow (A_2 A_3)(A_4 A_5) \\
+                        k=4: & M_{24} + M_{55} + d_1 d_4 d_5 = 54 + 0 + 3 \cdot 4 \cdot 3 = 54 + 0 + 36 = 90 & \leftarrow (A_2 A_3 A_4)(A_5)
+                        \end{cases}
+                        \]
+                    </div>
+                </div>
+
+                <div id="mcm_ex_container" class="panel panel-exercises">
+                    <h3 style="margin-bottom: 15px; color: #8e44ad;">תרגילים בנושא כפל שרשרת מטריצות:</h3>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. נתונות 4 המטריצות משקופית 16: \(A (5 \times 5)\), \(B (5 \times 4)\), \(C (4 \times 8)\), \(D (8 \times 2)\). כמה מכפלות סקלריות מתבצעות בסידור \((A \times B) \times (C \times D)\) המופיע באיור?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_mcm_a')">הצג פתרון</button>
+                        <div id="sol_mcm_a" class="panel panel-solution">
+                            <ul>
+                                <li>הכפלת \(A \times B\) (\(5 \times 5\) כפול \(5 \times 4\)): \(5 \cdot 5 \cdot 4 = 100\) מכפלות, תוצאה בגודל \(5 \times 4\).</li>
+                                <li>הכפלת \(C \times D\) (\(4 \times 8\) כפול \(8 \times 2\)): \(4 \cdot 8 \cdot 2 = 64\) מכפלות, תוצאה בגודל \(4 \times 2\).</li>
+                                <li>הכפלת שתי מטריצות הביניים (\(5 \times 4\) כפול \(4 \times 2\)): \(5 \cdot 4 \cdot 2 = 40\) מכפלות.</li>
+                                <li><strong>סה"כ:</strong> \(100 + 64 + 40 = 204\) מכפלות סקלריות.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. מתוך הטבלה של 5 המטריצות (שקופית 23), חשב את הערך \(M_{15} = 78\) ומצא איזו נקודת פיצול \(k \in \{1, 2, 3, 4\}\) נותנת את המינימום.</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_mcm_b')">הצג פתרון</button>
+                        <div id="sol_mcm_b" class="panel panel-solution">
+                            <p>הממדים הם \(d = [2, 3, 5, 2, 4, 3]\), ולכן \(d_0 = 2, d_5 = 3\):</p>
+                            <ul>
+                                <li>\(k=1\): \(M_{11} + M_{25} + d_0 d_1 d_5 = 0 + 72 + 2 \cdot 3 \cdot 3 = 72 + 18 = 90\).</li>
+                                <li>\(k=2\): \(M_{12} + M_{35} + d_0 d_2 d_5 = 30 + 54 + 2 \cdot 5 \cdot 3 = 84 + 30 = 114\).</li>
+                                <li>\(k=3\): \(M_{13} + M_{45} + d_0 d_3 d_5 = 42 + 24 + 2 \cdot 2 \cdot 3 = 66 + 12 = \mathbf{78}\).</li>
+                                <li>\(k=4\): \(M_{14} + M_{55} + d_0 d_4 d_5 = 58 + 0 + 2 \cdot 4 \cdot 3 = 58 + 24 = 82\).</li>
+                            </ul>
+                            <p>המינימום מתקבל עבור <strong>\(k = 3\)</strong>, כלומר הפיצול הראשי הוא \((A_1 A_2 A_3)(A_4 A_5)\) ועלותו \(78\).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. תרגילי לוח: בעיית המדרגות ומסלולים במטריצה</h2>
+                    <span class="objective-tag">תרגול מהלוח</span>
+                </div>
+                <div class="theory-section">
+                    <p>בסיום השיעור המרצה פתרה על הלוח שני תרגילים קלאסיים לבניית נוסחת נסיגה ופתרון בשיטת Bottom-Up:</p>
+                    <ul>
+                        <li><strong>תרגיל 1 (בעיית המדרגות):</strong> עלייה לראש גרם בן \(n\) מדרגות בצעדים של מדרגה \(1\) או דילוג של \(2\) מדרגות.</li>
+                        <li><strong>תרגיל 2 (ספירת מסלולים במטריצה):</strong> מעבר מתא \((1,1)\) לתא \((i,j)\) בצעדים של משבצת אחת ימינה או משבצת אחת למטה בלבד.</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('board_ex_container')">הצג תרגילים ופתרונות מלאים מהלוח</button>
+                </div>
+
+                <div id="board_ex_container" class="panel panel-exercises open">
+                    <h3 style="margin-bottom: 15px; color: #8e44ad;">תרגילי הלוח (פתור ובדוק):</h3>
+
+                    <!-- תרגיל לוח 1 -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">תרגיל 1: נתונות \(n\) מדרגות. בכל צעד מותר לעלות מדרגה \(1\) או לדלג \(2\) מדרגות. בכמה דרכים שונות ניתן להגיע למדרגה ה-\(n\)?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_board_1')">הצג פתרון</button>
+                        <div id="sol_board_1" class="panel panel-solution">
+                            <p><strong>1. הגדרת הפונקציה:</strong> נסמן ב-\(S(n)\) את מספר הדרכים להגיע למדרגה ה-\(n\).</p>
+                            <p><strong>2. אפיון הצעד האחרון ונוסחת נסיגה:</strong> כדי לנחות על מדרגה \(n\), הצעד האחרון חייב להיות אחת משתי אפשרויות זרות: עלייה של מדרגה אחת ממדרגה \(n-1\), או דילוג של \(2\) מדרגות ממדרגה \(n-2\). לכן:</p>
+                            <div class="math-block">
+                                \[ S(n) = S(n-1) + S(n-2) \]
+                            </div>
+                            <p><strong>3. תנאי בסיס:</strong> \(S(1) = 1\) (דרך אחת: צעד של \(1\)), ו-\(S(2) = 2\) (שתי דרכים: \(1+1\) או \(2\)).</p>
+                            <p><strong>4. מימוש בתכנות דינמי וזמן ריצה:</strong> זוהי סדרת פיבונצ'י (מוזזת באיבר אחד). ממלאים מערך \(S[1 \dots n]\) בלולאה אחת מ-\(3\) עד \(n\) בזמן ריצה לינארי <strong>\(\Theta(n)\)</strong>.</p>
+                            <div class="code-block">Stairs(n)
+    if n &lt;= 2
+        return n
+    S[1] = 1
+    S[2] = 2
+    for i = 3 to n
+        S[i] = S[i-1] + S[i-2]
+    return S[n]</div>
+                        </div>
+                    </div>
+
+                    <!-- תרגיל לוח 2 -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">תרגיל 2: נתון לוח משבצות (מטריצה). חשב את כמות המסלולים האפשריים להגיע מנקודת ההתחלה \((1,1)\) אל תא המטרה \((i,j)\), כאשר בכל צעד מותר להתקדם משבצת אחת ימינה או משבצת אחת למטה בלבד.</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_board_2')">הצג פתרון</button>
+                        <div id="sol_board_2" class="panel panel-solution">
+                            <p><strong>1. הגדרת הפונקציה:</strong> \(P(i,j)\) מייצג את מספר המסלולים השונים מ-\((1,1)\) אל התא בשורה \(i\) ובעמודה \(j\).</p>
+                            <p><strong>2. תנאי ההתחלה:</strong> עבור כל תא בשורה הראשונה או בעמודה הראשונה, קיים מסלול ישר אחד בלבד (רק ימינה או רק למטה):</p>
+                            <div class="math-block">
+                                \[ P(1,j) = P(i,1) = 1 \quad (\forall i, j \ge 1) \]
+                            </div>
+                            <p><strong>3. נוסחת הנסיגה:</strong> עבור כל תא פנימי (\(i &gt; 1\) ו-\(j &gt; 1\)), ניתן להיכנס אליו רק מלמעלה \((i-1, j)\) או משמאל \((i, j-1)\), ולכן:</p>
+                            <div class="math-block">
+                                \[ P(i,j) = P(i-1,j) + P(i,j-1) \]
+                            </div>
+                            <p><strong>4. מימוש בתכנות דינמי וזמן ריצה:</strong> ממלאים טבלה בגודל \(m \times n\) שורה אחר שורה. זמן הריצה וסיבוכיות המקום הם <strong>\(\Theta(m \cdot n)\)</strong>.</p>
+                            <div class="code-block">CountPaths(m, n)
+    for i = 1 to m
+        P[i][1] = 1
+    for j = 1 to n
+        P[1][j] = 1
+    for i = 2 to m
+        for j = 2 to n
+            P[i][j] = P[i-1][j] + P[i][j-1]
+    return P[m][n]</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה במצב לילה (Dark Mode) המסונכרן עם פורטל הלימודים
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

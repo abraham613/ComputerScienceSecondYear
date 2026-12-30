@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבנה המחשב - שיעור 10 (סיכוני בקרה ומידע במעבד מצונר)</title>
+    <!-- MathJax Support for LaTeX equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .theme-toggle {
+            margin-top: 12px;
+            padding: 0.45rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--item-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 290px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtopics-nav li.section-divider {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.92rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            background-color: rgba(127, 140, 141, 0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92rem;
+            margin: 10px 0;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        body.dark-mode .code-block {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: rgba(127, 140, 141, 0.15);
+            padding: 2px 5px;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .stall-cell {
+            background-color: rgba(231, 76, 60, 0.18);
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        body.dark-mode .stall-cell {
+            color: #ff7675;
+        }
+
+        @media (max-width: 820px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>מבנה המחשב - שיעור 10</h1>
+        <h2>סיכוני בקרה ומידע במעבד מצונר: חיזוי קפיצות, סיעוף מתאחר, Stall ו-Forwarding | מרצה: גיא לשם | 29.12.2026</h2>
+        <button class="theme-toggle" onclick="toggleTheme()">מצב כהה / בהיר</button>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li class="section-divider">חלק א': הבעיה</li>
+                <li><a href="#topic-1">1. סיכון בקרה – הבעיה (שקופית 54)</a></li>
+                <li><a href="#topic-2">2. דוגמת הלוח: if (A == B)</a></li>
+                <li><a href="#topic-3">3. למה זה עולה ביוקר: 10%–30% מהביצועים</a></li>
+
+                <li class="section-divider">חלק ב': שיטות פשוטות לטיפול</li>
+                <li><a href="#topic-4">4. הקפאה (Freeze)</a></li>
+                <li><a href="#topic-5">5. חיזוי שאין קפיצה וחיזוי שיש קפיצה</a></li>
+                <li><a href="#topic-6">6. מכונת מצבים, סטטיסטיקה והקומפיילר</a></li>
+
+                <li class="section-divider">חלק ג': סיעוף מתאחר</li>
+                <li><a href="#topic-7">7. סיעוף מתאחר (Delayed Branch)</a></li>
+
+                <li class="section-divider">חלק ד': מימוש סדרתי ואוגרים זמניים</li>
+                <li><a href="#topic-8">8. סיכום מימוש סדרתי: הוראות I, R, J</a></li>
+                <li><a href="#topic-9">9. אוגרים זמניים בתוך המעבד (שקופית 63)</a></li>
+
+                <li class="section-divider">חלק ה': חמשת השלבים ומימוש צינור</li>
+                <li><a href="#topic-10">10. חמשת השלבים במימוש MIPS (שקופיות 64–66)</a></li>
+                <li><a href="#topic-11">11. חומרה סדרתית ואפשרויות ייעול (67–68)</a></li>
+                <li><a href="#topic-12">12. מימוש צינור של ה-MIPS (69–72)</a></li>
+                <li><a href="#topic-13">13. מימוש הבקרה בצינור (73–75)</a></li>
+                <li><a href="#topic-14">14. הדגמת הבעיה: RAW Hazard (שקופית 76)</a></li>
+
+                <li class="section-divider">חלק ו': עיכוב, העברה קדימה וסיכוני סיעוף</li>
+                <li><a href="#topic-15">15. עיכוב הוראה במקרה RAW (שקופית 77)</a></li>
+                <li><a href="#topic-16">16. העברה קדימה – Forwarding (שקופיות 78–79)</a></li>
+                <li><a href="#topic-17">17. גילוי וטיפול בסיכוני סיעוף (שקופיות 80–82)</a></li>
+
+                <li class="section-divider">חלק ז': קובץ 8 — סופר-סקלר וסיכונים</li>
+                <li><a href="#topic-18">18. מעבד מצונר וסופר-סקלר (קובץ 8)</a></li>
+                <li><a href="#topic-19">19. שלושת סוגי הסיכונים</a></li>
+                <li><a href="#topic-20">20. פתרונות ל-Data Hazards: Stall (שקופית 6)</a></li>
+                <li><a href="#topic-21">21. חציית ה-register file</a></li>
+                <li><a href="#topic-22">22. Forwarding/Bypassing מ-MEM ל-EX</a></li>
+                <li><a href="#topic-23">23. Forwarding מ-WB ל-EX</a></li>
+                <li><a href="#topic-24">24. יחידת ה-forwarding וסדר עדיפויות</a></li>
+                <li><a href="#topic-25">25. התרשים המפורט של ה-pipeline (שקופית 18)</a></li>
+                <li><a href="#topic-26">26. דוגמה מסכמת: SUB, AND, OR, LW, SLT (שקופיות 19–22)</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. סיכון בקרה – הבעיה (שקופית 54)</h2>
+                    <span class="objective-tag">הבנת הבעיה</span>
+                </div>
+                <div class="theory-section">
+                    <p>השיעור נפתח בשקופית 54: <strong>"סיכון בקרה (Control Hazard) – הבעיה"</strong>. הקוד בשקופית:</p>
+                    <div class="code-block">BNEQ $2, $0, loop
+SW   $1, 20($3)
+MOV  $2, $1
+SW   $3, 220($3)
+...
+Loop: LW   $1, 20($3)
+      ADDI $1, $3, 100
+      INC  $1</div>
+                    <ul>
+                        <li>אות הבקרה <code>PCsrc</code>, שמציין אם לבצע את הקפיצה של ה־branch, מחושב רק בשלב <strong>MEM</strong> (סוף שלב 3, Execute, ותחילת שלב 4).</li>
+                        <li>בינתיים כבר נכנסו <strong>שלוש פקודות נוספות</strong> ל־pipeline — ואם מתברר שצריך לקפוץ, ייתכן שאין צורך לבצע אותן בכלל.</li>
+                        <li>ב־<strong>single cycle</strong> הבעיה לא קיימת, כי כל פקודה מתבצעת בשלמותה לפני שהפקודה הבאה מתחילה.</li>
+                        <li>רעיון ה־pipeline הוא שכל היחידות עובדות כל הזמן ופקודה לא "רצה לבד" — זה החיסכון מול המימוש החד־מחזורי. אבל בדיוק בגלל זה, החלטה מאוחרת על קפיצה תופסת פקודות שכבר נכנסו לצינור.</li>
+                    </ul>
+                    <p>המרצה הדגיש: <strong>קודם להבין את הבעיה, ורק אחר כך לקפוץ לפתרונות.</strong> הוא גם הזכיר שצריך לדעת את שלבי ה־pipeline: ב־<strong>MEM</strong> קוראים/כותבים לזיכרון, וב־<strong>Write Back</strong> כותבים לרגיסטר.</p>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('p1-ex')">הצג הסבר פשוט</button>
+                </div>
+                <div id="p1-ex" class="panel panel-example">
+                    <p>דמיין פס ייצור: כל תחנה עובדת על מוצר אחר בו־זמנית. פקודת הקפיצה היא כמו שלט "אולי פונים כאן" — אבל ההחלטה אם פונים מתקבלת רק כשהמוצר כבר עבר כמה תחנות, ובינתיים מוצרים נוספים כבר נכנסו לפס. אם פונים, המוצרים שנכנסו סתם צריכים לצאת מהפס.</p>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. דוגמת הלוח: if (A == B)</h2>
+                    <span class="objective-tag">דוגמה מהכיתה</span>
+                </div>
+                <div class="theory-section">
+                    <p>המרצה כתב על הלוח:</p>
+                    <div class="code-block">if (A == B) {
+    A++;
+    B++;
+    C++;
+    D++;
+} else {
+    E++;
+    F++;
+}</div>
+                    <ul>
+                        <li>רק בשלב 3, <strong>Execute</strong>, ה־ALU משווה את <code>A</code> ל־<code>B</code> (ליד ה־<code>if</code> נכתב על הלוח "שלב 3 / exe").</li>
+                        <li>עד אז, <code>A++</code> ו־<code>B++</code> כבר נכנסו ל־pipeline, כי המעבד ממשיך להביא פקודות לפי הסדר.</li>
+                        <li>אם מתברר ש־<code>A != B</code>, צריך לבצע את <code>E++</code> ו־<code>F++</code> — ואת מה שכבר נכנס לצינור צריך <strong>לבטל / לזרוק</strong>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. למה זה עולה ביוקר: 10%–30% מהביצועים</h2>
+                    <span class="objective-tag">עלות הבעיה</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>סיכון בקרה נוצר בהוראת <strong>סיעוף מותנית</strong>: ייתכן שהסיעוף לא יתבצע וממשיכים לפי ה־PC הרגיל, וייתכן שיתבצע ויהיה ערך חדש ל־PC — שעדיין לא ידוע. גם בקפיצה, ערך ה־PC מתקבל בשלב מתקדם.</li>
+                        <li>שלב ההבאה (Fetch) של ההוראה שאחרי הסיעוף הוא מיותר אם היה סיעוף.</li>
+                        <li>דוגמה מהשיעור: לולאה של <strong>מיליארד איטרציות</strong> עם <code>for</code> ואחריו <code>if</code> — כל הימור שגוי על הקפיצה עולה, וכשזה קורה מיליארד פעמים זה מצטבר.</li>
+                        <li>עיכוב אחד לכל הוראת סיעוף עלול לעלות <strong>10%–30% מהביצועים</strong>, לפי שכיחות הוראות הסיעוף (שקופית 55). לכן חשוב להמר נכון.</li>
+                        <li>בשקופית 55 מופיע גם איור של צינור עם אוגרי צינור, ומודגש ששלב ההבאה של ההוראה שלאחר הסיעוף "מוכפל": אם היה סיעוף זה מחייב המציאות, ואם לא היה סיעוף זה מיותר.</li>
+                    </ul>
+                    <div class="math-block">
+                        $$\text{Branch penalty} \approx 10\%\text{--}30\% \text{ of performance}$$
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. הקפאה (Freeze)</h2>
+                    <span class="objective-tag">שיטה פשוטה 1</span>
+                </div>
+                <div class="theory-section">
+                    <p>השיטה הפשוטה ביותר לטיפול בסיכון בקרה:</p>
+                    <ul>
+                        <li>כשמביאים הוראת סיעוף, <strong>הצינור נעצר (מוקפא)</strong> עד שכתובת המטרה חושבה והוחלט אם לבצע את הסיעוף.</li>
+                        <li>היתרון: פשוט ובטוח — אף פקודה מיותרת לא נכנסת.</li>
+                        <li>החיסרון: <strong>קנס של בזבוז מחזורי שעון</strong> בכל סיעוף. המרצה קרא לזה פתרון רע / הרמת ידיים, עם משל על כסף וסיכון: פיקדון בטוח מול מניית NVIDIA.</li>
+                        <li>לפי שקופית 56, זהו הפתרון הפשוט ביותר לחומרה ולתוכנה, והקנס על בזבוז מחזורי השעון <strong>קבוע ואינו ניתן להפחתה</strong>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. חיזוי שאין קפיצה וחיזוי שיש קפיצה</h2>
+                    <span class="objective-tag">שיטות פשוטות 2–3</span>
+                </div>
+                <div class="theory-section">
+                    <p>במקום לעצור, החומרה <strong>מנחשת</strong> מה יקרה וממשיכה לעבוד:</p>
+                    <table class="num-table">
+                        <tr>
+                            <th>שיטה</th>
+                            <th>ההנחה</th>
+                            <th>מה עושים</th>
+                            <th>מתי מרוויחים</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Predict Not Taken</strong><br>חיזוי שאין קפיצה</td>
+                            <td>הסיעוף לא יתבצע</td>
+                            <td>ממשיכים להביא הוראות לפי הסדר הרגיל</td>
+                            <td>בכל מקרה שלא התבצע סיעוף נחסך מחזור שעון</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Predict Taken</strong><br>חיזוי שיש קפיצה</td>
+                            <td>הסיעוף יתבצע</td>
+                            <td>מביאים הוראות מכתובת המטרה של הסיעוף</td>
+                            <td>ב־pipeline של 5 שלבים אין יתרון; בצינור ארוך יותר עשוי להיות</td>
+                        </tr>
+                    </table>
+                    <ul>
+                        <li><strong>Predict Taken ב־5 שלבים:</strong> אין בכך יתרון, כי ההחלטה אם לקפוץ מתקבלת יחד עם חישוב כתובת המטרה. אבל בצינור עם יותר שלבים והשוואות מסובכות, עשוי להיות יתרון.</li>
+                        <li>בשתי שיטות החיזוי: אם ההנחה שגויה, יש בעיה — הפקודות שנכנסו לפי הניחוש הלא נכון צריכות להתבטל.</li>
+                        <li>לפי שקופית 57, בחיזוי שאין קפיצה יש לוודא שההוראות שמבוצעות "על תנאי" ומתבטלות <strong>לא יגרמו לשינוי מצב המכונה</strong> (אוגרים וזיכרון). אם הסיעוף התבצע בסופו של דבר, ההוראות מבוטלות ויש לשחזר ולבטל שינויים שאולי נעשו.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('p5-ex')">הצג דוגמה</button>
+                </div>
+                <div id="p5-ex" class="panel panel-example">
+                    <p>בלולאת <code>for</code> שחוזרת מיליארד פעמים, הקפיצה חזרה לתחילת הלולאה מתבצעת כמעט תמיד — חוץ מהפעם האחרונה. מי שמנחש "יש קפיצה" צודק כמעט תמיד, ומי שמנחש "אין קפיצה" טועה כמעט תמיד. לכן הניחוש הנכון תלוי באופי הקפיצה, וזה מוביל לשיטה הבאה.</p>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. מכונת מצבים, סטטיסטיקה והקומפיילר</h2>
+                    <span class="objective-tag">חיזוי חכם</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>הפתרון המודרני: <strong>מכונת מצבים על בסיס סטטיסטיקה</strong> שנאספה מהתנהגות הקפיצה בעבר.</li>
+                        <li>בדרך כלל branch <strong>כמעט תמיד קופץ או כמעט תמיד לא קופץ</strong> (חוק המספרים הגדולים, למשל לולאות <code>for</code>) — ולכן אפשר ללמוד את הנטייה שלו ולנחש לפיה.</li>
+                        <li>חיזוי אינו מדויק ב־100%: כמו תחזית גשם באחוזים — מדברים על הסתברות, לא על ודאות.</li>
+                        <li><strong>הקומפיילר עוזר:</strong> הוא יודע את שיטת החיזוי של החומרה ומסדר מראש, בזמן קומפילציה, שהמסלול השכיח יתאים לבחירת החומרה. אבל היום לא עובדים רק ככה.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. סיעוף מתאחר (Delayed Branch)</h2>
+                    <span class="objective-tag">נושא חדש</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>בסיעוף מתאחר, ההוראה או ההוראות שאחרי הוראת הסיעוף <strong>מתבצעות תמיד</strong> — בין אם היה סיעוף ובין אם לא.</li>
+                        <li>הרעיון: במקום לבזבז את הזמן עד שמחליטים אם קופצים, שמים אחרי הסיעוף הוראות <strong>שלא תלויות בסיעוף</strong>, כך שהן מתבצעות בכל מקרה והזמן לא מתבזבז.</li>
+                        <li>הדוגמה בשיעור התחילה עם <code>int A = 4</code>, <code>int B = 4</code>, <code>int C = 4</code> לפני ה־<code>if</code>, והעברת הוראות שלא תלויות בסיעוף למקום שאחריו.</li>
+                    </ul>
+                    <ul>
+                        <li>המקום שאחרי הוראת הסיעוף נקרא <strong>branch delay slot</strong>, ותפקיד המהדר (הקומפיילר) לשים שם הוראה מתאימה — כזו שבטוח צריך לבצע ואינה תלויה בסיעוף. זה שקוף למשתמש, מתנהל בין הקומפיילר למעבד, וחייב להיות מתואם עם החומרה.</li>
+                        <li><strong>לא שמים NOP</strong> (no operation) ב־delay slot, כי אז לא הרווחנו כלום. המטרה היא להרוויח את הזמן, לא להפסיד אותו.</li>
+                        <li>יש מקרה <strong>taken</strong> (הסיעוף התבצע) ומקרה <strong>untaken</strong> (לא התבצע): שמים את ה־<code>if</code>, אחריו הוראה שלא קשורה (branch delay instruction), ואז מחשבים את כתובת המטרה (target) וקופצים.</li>
+                        <li>שאלת סטודנט על קלט ידני מהמשתמש: המרצה אמר שזה אירוע נדיר ולא רלוונטי — כמעט תמיד יש <code>for</code> או <code>if</code>, והתוכנית בדרך כלל קופצת או לא קופצת באופן קבוע.</li>
+                        <li>יש מעבדים המציעים <strong>הוראת חישוב מותנת</strong>: ממקמים אותה אחרי הסיעוף המותנה עם תנאי זהה — אם התנאי מתקיים והסיעוף מתבצע, ההוראה מתבצעת; ואם לא, גם היא לא מתבצעת.</li>
+                    </ul>
+                    <p><strong>שקופית 60 — "סיעוף מתאחר (2)":</strong> מספר ההוראות המתאחרות תלוי בחומרה ומוגדר בארכיטקטורה, ומספר המחזורים תלוי במימוש.</p>
+                    <div class="code-block">Add $1, $2, $3
+Sub $4, $5, $6
+Beq $1, $4, Label
+Or  $7, $8, $9      &lt;-- branch delay slot (one cycle)
+Xor $10, $11, $12</div>
+                    <p>בסיעוף מתאחר של מחזור אחד, ההוראה שלאחר ה־<code>Beq</code> (כאן <code>Or $7,$8,$9</code>) תתבצע תמיד.</p>
+                    <p><strong>אפשרויות למילוי ה־branch delay slot</strong> (שקופיות 59–60):</p>
+                    <ul>
+                        <li>לשים תמיד הוראת <code>nop</code> — זה מחזיר אותנו לשיטת ההקפאה.</li>
+                        <li><strong>לאחר הוראה</strong> — להזיז הוראה מלפני הסיעוף אל ה־delay slot.</li>
+                        <li><strong>להקדים הוראת מטרה</strong> — להביא הוראה מכתובת המטרה של הסיעוף.</li>
+                        <li><strong>להקדים הוראת המשך</strong> — להביא הוראה מהמסלול שממשיך ישר.</li>
+                        <li>המהדר חייב לארגן את הקוד כך שהחישוב יהיה גם נכון וגם יעיל, ולא לשים שם באופן קבוע הוראת <code>nop</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 8 -->
+            <section id="topic-8" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">8. סיכום מימוש סדרתי: הוראות I, R, J</h2>
+                    <span class="objective-tag">מעבר נושא</span>
+                </div>
+                <div class="theory-section">
+                    <p>המרצה סיים את נושא הסיעוף המותנה (ואמר שיחזור לפתרון הסיעוף המותנה בהמשך), ועבר ל<strong>"סיכום מימוש סדרתי"</strong>:</p>
+                    <ul>
+                        <li>מטפלים בתת־קבוצת הוראות של <strong>MIPS</strong>.</li>
+                        <li>שלושה סוגי הוראות: <strong>I</strong>, <strong>R</strong> ו־<strong>J</strong>.</li>
+                        <li>הפעולות שמטפלים בהן: גישות זיכרון (<code>load</code> ו־<code>store</code>), חישוב בשלמים וסיעוף מותנה אחד (<code>beqz</code>), לפי שקופית 62.</li>
+                        <li>בשקופית 62 מופיעים תרשימי המבנה של שלושת סוגי ההוראות: I-type, R-type ו־J-type.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 9 -->
+            <section id="topic-9" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">9. אוגרים זמניים בתוך המעבד (שקופית 63)</h2>
+                    <span class="objective-tag">חומרה פנימית</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>האוגרים הזמניים נוצרו משימוש ב־<strong>pipeline</strong> — ככה מעבדים באמת עובדים. המעבדים הסדרתיים שהוצגו קודם היו לצורך לימוד, ולא קיימים באמת.</li>
+                        <li>אוגר זמני מחזיק <strong>תוצאות זמניות בין היחידות</strong>: סיימת שלב הבאה (Fetch) — שים באוגר; סיימת פענוח (Decode) — שים באוגר; סיימת ביצוע (Execute) — שים באוגר.</li>
+                        <li>ההבדל מאוגרים רגילים: לאוגרים רגילים אפשר לכתוב קוד ולשים בהם מה שרוצים (למשל ב־C++ או באסמבלי), ואילו האוגרים הזמניים הם <strong>פנימיים לחומרה</strong> בלבד.</li>
+                    </ul>
+                    <table class="num-table">
+                        <tr>
+                            <th>אוגר זמני</th>
+                            <th>משמעות</th>
+                        </tr>
+                        <tr><td><code>IR</code></td><td>Instruction Register — אוגר ההוראה</td></tr>
+                        <tr><td><code>NPC</code></td><td>Next Program Counter</td></tr>
+                        <tr><td><code>A</code></td><td>Internal Temp. A</td></tr>
+                        <tr><td><code>B</code></td><td>Internal Temp. B</td></tr>
+                        <tr><td><code>Imm</code></td><td>Immediate / displacement (32b)</td></tr>
+                        <tr><td><code>ALU output</code></td><td>Output of ALU — פלט ה־ALU</td></tr>
+                        <tr><td><code>Cond</code></td><td>Result of Condition — תוצאת התנאי</td></tr>
+                        <tr><td><code>LMD</code></td><td>Load Memory Data</td></tr>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 10 -->
+            <section id="topic-10" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">10. חמשת השלבים במימוש MIPS (שקופיות 64–66)</h2>
+                    <span class="objective-tag">שלבי הביצוע</span>
+                </div>
+                <div class="theory-section">
+                    <p>לכל תחנה/שלב יש אוגר זמני אחריה. המרצה הדגיש: זה לא "בלוק" אחד, אלא <strong>שלב, שמירה באוגר, שלב, שמירה באוגר</strong>.</p>
+                    <table class="num-table">
+                        <tr><th>שלב</th><th>מה עושים</th></tr>
+                        <tr>
+                            <td><strong>1. IF</strong><br>Instruction Fetch</td>
+                            <td><div class="code-block">IR  &lt;- Mem[pc]
+NPC &lt;- pc + 4</div></td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. ID</strong><br>Instruction Decode / register fetch</td>
+                            <td><div class="code-block">A   &lt;- Regs[rs]
+B   &lt;- Regs[rt]
+Imm &lt;- sign-extended 16 LSB of IR</div>
+                            <code>A</code> ו־<code>B</code> הם מה שהולך ל־ALU, ו־<code>Imm</code> הוא 16 הביטים התחתונים של ההוראה, מורחבים בסימן.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. EX</strong><br>Execution / effective address</td>
+                            <td>יחידת החישוב מבצעת אחד מהחישובים, לפי סוג ההוראה:
+                            <div class="code-block">Memory access:   ALUoutput &lt;- A + Imm
+Register-register: ALUoutput &lt;- A func B
+Register-immediate: ALUoutput &lt;- A op Imm
+Branch:          ALUoutput &lt;- NPC + Imm
+                 Cond &lt;- (A == 0)</div>
+                            בסיעוף, <code>NPC + Imm</code> היא כתובת הקפיצה, ו־<code>Cond</code> בודק אם <code>A == 0</code>, מקבל 1 או 0 ומפעיל את הקפיצה.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. MEM</strong><br>Memory access / branch completion</td>
+                            <td><div class="code-block">All instructions: pc &lt;- NPC
+Load:   LMD &lt;- MEM[ALUoutput]
+Store:  MEM[ALUoutput] &lt;- B
+Branch: if (Cond) pc &lt;- ALUoutput</div>
+                            <code>ALUoutput</code> היא הכתובת לזיכרון, תוצאת הקריאה נכנסת ל־<code>LMD</code>, ובכתיבה לזיכרון כותבים את <code>B</code> בכתובת שחושבה.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. WB</strong><br>Write Back</td>
+                            <td><div class="code-block">Register-register:  Regs[rd] &lt;- ALUoutput
+Register-immediate: Regs[rt] &lt;- ALUoutput
+Load:               Regs[rt] &lt;- LMD</div>
+                            <code>ALUoutput</code> או <code>LMD</code> הולכים לאוגר היעד.</td>
+                        </tr>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 11 -->
+            <section id="topic-11" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">11. חומרה סדרתית ואפשרויות ייעול (שקופיות 67–68)</h2>
+                    <span class="objective-tag">ייעול</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>שקופית 67 מציגה איור של המימוש הסדרתי של ה־MIPS. <strong>המעברים החוזרים משלבים מתקדמים בצינור אחורה</strong> יהוו את המקור לסיכונים במימוש צינור עתידי.</li>
+                        <li>במקרה של מעבר פשוט, כמו ה־MIPS, ניתן להסתפק ב<strong>אוטומט מצבים סופי</strong> למימוש.</li>
+                        <li>במימוש סדרתי ניתן להסתפק ב<strong>יחידת חישוב אחת</strong>, הן לחישוב הכללי והן לקידום אוגר ה־<code>pc</code>.</li>
+                        <li>ניתן להשתמש ב<strong>אותה יחידת זיכרון</strong> הן לקוד והן לנתונים.</li>
+                        <li>ניתן לקצר את מספר מחזורי השעון עבור הוראות מסוימות ולקבוע <strong>מספר שונה של מחזורי שעון לכל הוראה</strong> לפי הצורך.</li>
+                        <li>לחלופין, ניתן לבצע כל הוראה ב<strong>מחזור שעון יחיד ארוך יותר</strong> ולבטל את האוגרים הפנימיים.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 12 -->
+            <section id="topic-12" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">12. מימוש צינור של ה-MIPS (שקופיות 69–72)</h2>
+                    <span class="objective-tag">Pipeline</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>דרישות</strong> (שקופית 69):</p>
+                    <ul>
+                        <li>כל הפעולות בכל שלב בצינור חייבות להסתיים בתוך <strong>מחזור שעון יחיד</strong>.</li>
+                        <li>ניתן לבצע כל קומבינציה של פעולות בתוך מחזור שעון יחיד.</li>
+                        <li>בין השלבים יש אוגרי צינור: <code>IF/ID</code>, <code>ID/EX</code>, <code>EX/MEM</code>, <code>MEM/WB</code>.</li>
+                    </ul>
+                    <p><strong>אוגרי צינור</strong> (שקופית 70): אוגרי צינור (pipeline registers / latches) נוספים למנשק בין שלבים בצינור. הם שומרים את כל המידע, נתונים ובקרה, הנחוץ לשלבים הבאים — שמונת האוגרים הזמניים שראינו קודם, ועוד נתוני בקרה.</p>
+                    <p><strong>הערות</strong> (שקופית 71):</p>
+                    <ul>
+                        <li>שני השלבים הראשונים אינם תלויי־טיפוס וזהים לכל סוגי ההוראות (R, J, I), כי פענוח ההוראה קיים רק בסוף שלב <code>ID</code>.</li>
+                        <li>בשלב <code>IF</code>, ערך אוגר ה־<code>pc</code> והאוגר הפנימי <code>NPC</code> תלויים בשאלה אם ההוראה הנמצאת בשלב <code>EX/MEM</code> היא סיעוף שאמור להתבצע: רגיל זה <code>PC + 4</code>, ובסיעוף זו כתובת הקפיצה.</li>
+                    </ul>
+                    <p><strong>ארבעת המרבבים</strong> (multiplexers, שקופית 72) — יש לשלוט בהם דרך אוגרי הצינור:</p>
+                    <ul>
+                        <li>לפני ה־ALU, לפי סוג ההוראה הנמצא ב־<code>ID/EX.IR</code>: העליון — האם זו הוראת סיעוף; התחתון — האם זו הוראת אוגר־אוגר.</li>
+                        <li>בשלב <code>IF</code>, לפי <code>EX/MEM.Cond</code> — האם יתבצע סיעוף או לא.</li>
+                        <li>בשלב <code>WB</code>, לפי סוג ההוראה ב־<code>MEM/WB.IR</code> — האם <code>load</code> או הוראת ALU.</li>
+                        <li>בשלב <code>WB</code> (לא נראה בציור), לפי סוג ההוראה ב־<code>MEM/WB.IR</code>, לבחירת השדה שממנו יילקח מספר האוגר לכתיבה חזרה.</li>
+                    </ul>
+                    <div class="interactive-buttons">
+                        <button class="btn btn-example" onclick="togglePanel('p12-ex')">הצג הערת המרצה: חוק מור</button>
+                    </div>
+                    <div id="p12-ex" class="panel panel-example">
+                        <p>המרצה סטה לחוק מור: כמות הטרנזיסטורים מכפילה את עצמה כל 18 חודשים. המחשב הראשון שלו היה 386 בשנת 1990, עם 2MB RAM ודיסק של 80MB. אמרו לו שזה יספיק ל־20 שנה, והחזיק שנתיים. תמיד רוצים יותר.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 13 -->
+            <section id="topic-13" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">13. מימוש הבקרה בצינור (שקופיות 73–75)</h2>
+                    <span class="objective-tag">בקרה וסיכונים</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>העברת הוראה משלב <code>ID</code> לשלב <code>EX</code> נקראת <strong>הנפקת ההוראה</strong> (instruction issue), והוראה שעברה שלב זה נקראת <strong>מונפקת</strong> (issued).</li>
+                        <li>במעבד ה־MIPS כל <strong>סיכוני הנתונים</strong> ניתנים לגילוי בשלב <code>ID</code>. אם קיים סיכון, ניתן לעצור את ההוראה לפני הנפקתה.</li>
+                        <li>כבר בשלב <code>ID</code> ניתן להבחין היכן יש צורך במבט־קדימה (<strong>forwarding</strong>) ולהכין את נתוני הבקרה המתאימים.</li>
+                        <li>סיכון נתונים הוא כשצריך מידע שעוד לא הגיע ליחידת הרגיסטרים, כי הוא נרשם רק ב־<code>WB</code>, אבל התוצאה כבר קיימת באוגר צינור בדרך. יחידת ה־forwarding מגלה את הבעיה ומעבירה את הנתון מאיפה שהוא נמצא לאן שצריך, בלי לאבד פולס שעון. אם המידע עוד לא קיים בכלל, חייבים לעצור.</li>
+                        <li>גילוי קונפליקטים כבר בשלב מוקדם מפשט את החומרה, כי הוא מונע את הצורך בהשעיית הוראות שכבר שינו את מצב המכונה. לחלופין, ניתן לדחות את גילוי הבעיות עד לשלבים מתקדמים שבהם יש צורך באופרנד.</li>
+                        <li>גילוי הצורך בעיכוב נעשה בשלב <code>ID</code>, וגילוי הצורך בהעברה קדימה נעשה בשלב <code>EX</code>.</li>
+                    </ul>
+                    <p><strong>אותות הבקרה</strong> (שקופיות 74–75):</p>
+                    <ul>
+                        <li>אות הבקרה נוצר באותה דרך כמו במעבד חד־מחזורי: אחרי שהפקודה הובאה (fetched), המעבד מפענח אותה ומייצר ערכי בקרה מתאימים. ששת הביטים העליונים הולכים לבקר.</li>
+                        <li>בחלק מאותות הבקרה אין צורך עד שלב מאוחר יותר, לכן הם <strong>מופצים דרך הצינור</strong> יחד עם הנתונים באוגרי הצינור, וזזים יחד עם ההוראה עד השלב המתאים.</li>
+                        <li>בשני השלבים הראשונים אין אותות בקרה, או שהם דיפולטיביים וזהים לכולם. מתחילים לייצר אותם רק בסוף שלב <code>ID</code>.</li>
+                    </ul>
+                    <table class="num-table">
+                        <tr><th>שלב בצינור</th><th>אותות בקרה נדרשים</th></tr>
+                        <tr><td><code>EX</code></td><td><code>ALUSrc</code>, <code>ALUOp</code>, <code>RegDst</code></td></tr>
+                        <tr><td><code>MEM</code></td><td><code>Branch</code> (<code>PCSrc</code>), <code>MemRead</code>, <code>MemWrite</code></td></tr>
+                        <tr><td><code>WB</code></td><td><code>RegWrite</code>, <code>MemToReg</code></td></tr>
+                    </table>
+                    <p>שקופית 75 מציגה את איור מימוש הבקרה בצינור ה־MIPS, עם אוגרי הצינור <code>IF/ID</code>, <code>ID/EX</code>, <code>EX/MEM</code> ו־<code>MEM/WB</code> ואותות הבקרה שעוברים דרכם.</p>
+                </div>
+            </section>
+
+            <!-- נושא 14 -->
+            <section id="topic-14" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">14. הדגמת הבעיה: RAW Hazard (שקופית 76)</h2>
+                    <span class="objective-tag">סיכון נתונים</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li><strong>RAW</strong> הוא Read After Write: הסיכון נוצר מקריאה אחרי כתיבה באוגר.</li>
+                        <li>הכתיבה לאוגר נעשית על ידי הוראת הבאה (<code>load</code>), והקריאה מהאוגר על ידי הוראת חישוב המשתמשת בערכו.</li>
+                    </ul>
+                    <div class="code-block">LD R1, 45(R2)</div>
+                    <table class="num-table">
+                        <tr><th>מקרה</th><th>ההוראות הבאות</th><th>מה קורה</th></tr>
+                        <tr>
+                            <td><strong>א. No dependence</strong></td>
+                            <td><div class="code-block">ADDD R5, R6, R7
+SUBD R8, R6, R7
+OR   R9, R6, R7</div></td>
+                            <td>אין סיכון, כי אין תלות ב־<code>R1</code> בשלוש ההוראות הבאות מיד.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ב. Dependence requiring stall</strong></td>
+                            <td><div class="code-block">ADDD R5, R1, R7</div></td>
+                            <td>המשווים מזהים שימוש ב־<code>R1</code> ב־ADD ועוצרים את ה־ADD, וגם את ה־SUB וה־OR שאחריו, לפני שה־ADD מתחיל את שלב <code>EX</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ג. Dependence overcome by forwarding</strong></td>
+                            <td><div class="code-block">SUBD R8, R1, R7</div></td>
+                            <td>המשווים מזהים שימוש ב־<code>R1</code> ב־SUB ומעבירים קדימה (forward) את תוצאת ה־load ל־ALU בזמן כדי שה־SUB יתחיל את שלב <code>EX</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ד. Dependence with accesses in order</strong></td>
+                            <td><div class="code-block">OR R9, R1, R7</div></td>
+                            <td>לא נדרשת פעולה: קריאת <code>R1</code> על ידי OR קורית במחצית השנייה של שלב <code>ID</code>, בעוד כתיבת הנתון שנטען קרתה במחצית הראשונה.</td>
+                        </tr>
+                    </table>
+                    <ul>
+                        <li><code>LD R1, 45(R2)</code> מביא נתון מהזיכרון בכתובת <code>R2 + 45</code> ושם אותו ב־<code>R1</code>.</li>
+                        <li>במקרה ב, <code>R1</code> מוכן רק בסוף שלב 5, אבל ה־ADD קורא אותו כבר בשלב <code>ID</code>, כשיש בו ערך ישן. חייבים לעצור את ה־ADD לפני שלב <code>EX</code> — אין פתרון אחר. גם אם הקומפיילר מנסה לסדר את הקוד, אם אין פתרון חייבים לעצור.</li>
+                        <li>במקרה ג, הנתון קיים פיזית באוגר הזמני כבר בסוף שלב 4 (<code>MEM</code>), לפני הכתיבה ל־<code>R1</code> בשלב 5. לכן אפשר להעביר אותו קדימה לכניסת ה־ALU דרך מרבב, במקום הערך הישן שנקרא. המרצה הדגיש: <strong>אם המידע נמצא, תביא אותו מאיפה שהוא</strong> — צריך יחידה שתדע שיש בעיה ואיך להביא את הנתון.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 15 -->
+            <section id="topic-15" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">15. עיכוב הוראה במקרה RAW (שקופית 77)</h2>
+                    <span class="objective-tag">Stall / NOP</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>סיכון RAW הנוצר מהוראת <code>load</code> יהיה במצב שבו הוראת ה־<code>load</code> נמצאת בשלב <code>EX</code> וההוראה הזקוקה לנתון נמצאת בשלב <code>ID</code>.</li>
+                        <li>כאשר מתגלה מצב כזה, ננקטות שתי פעולות:
+                            <ul>
+                                <li>חלק הבקרה של אוגרי <code>ID/EX</code> מאופס, כך שכאילו מתבצעת הוראת <code>nop</code> (למשל <code>ADD R0,R0,R0</code> — <code>R0</code> לא משתנה, זו הוראה שלא עושה כלום).</li>
+                                <li>תוכן אוגרי <code>IF/ID</code> מוזרם אליהם חזרה.</li>
+                            </ul>
+                        </li>
+                        <li>צירוף שתי הפעולות "דוחף" לצינור הוראת <code>nop</code>, וההוראה המקורית מתעכבת. בזבזנו פולס שעון אחד — לפעמים אין פתרון אחר.</li>
+                    </ul>
+                    <div class="interactive-buttons">
+                        <button class="btn btn-example" onclick="togglePanel('p15-ex')">הצג את משל המרצה</button>
+                    </div>
+                    <div id="p15-ex" class="panel panel-example">
+                        <p>הוראת NOP היא כמו חייל שחופר בור ומכסה אותו: עבודה שנעשית רק כדי להעביר את הזמן, בלי לשנות שום דבר.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 16 -->
+            <section id="topic-16" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">16. העברה קדימה – Forwarding (שקופיות 78–79)</h2>
+                    <span class="objective-tag">Forwarding</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>הלוגיקה להעברה קדימה דומה ללוגיקת העיכוב, אך יותר מסובכת.</li>
+                        <li>אוגרי הצינור מכילים הן את המידע להעברה והן את מספרי האוגרים המעורבים.</li>
+                        <li><strong>המקור</strong> להעברה קדימה הוא אחד מאלה:
+                            <ul>
+                                <li>פלט יחידת החישוב (ALU), בהוראת חישוב.</li>
+                                <li>פלט יחידת זיכרון הנתונים, בהוראת טעינה.</li>
+                            </ul>
+                        </li>
+                        <li><strong>היעד</strong> להעברה קדימה הוא אחד מאלה:
+                            <ul>
+                                <li>קלט יחידת החישוב (ALU), בהוראת חישוב.</li>
+                                <li>קלט יחידת זיכרון הנתונים, בהוראת שמירה.</li>
+                                <li>יחידת גילוי ה־0, בהוראת השוואה.</li>
+                            </ul>
+                        </li>
+                        <li>יש צורך גם בהרחבת המרבבים שלפני יחידת החישוב (שקופית 79, עם איור של מבנה חלקי של הצינור עם מרבבים מורחבים).</li>
+                        <li>בשקופית 78 נראו בזום גם טבלאות תנאים ל־EX hazard ול־MEM hazard, עם אותות <code>ForwardA</code> ו־<code>ForwardB</code> ובדיקות התאמה בין מספרי האוגרים באוגרי הצינור (<code>EX/MEM.RegisterRd</code>, <code>MEM/WB.RegisterRd</code> מול <code>ID/EX.RegisterRs/Rt</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 17 -->
+            <section id="topic-17" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">17. גילוי וטיפול בסיכוני סיעוף (שקופיות 80–82)</h2>
+                    <span class="objective-tag">Branch Hazard</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>הוראות <code>BEQZ</code> ו־<code>BNEZ</code> משוות ערך אוגר לאפס, ומסתעפות או לא בהתאם לתוצאת ההשוואה.</li>
+                        <li>כדי למנוע עיכובים מיותרים, כדאי להקדים לשלב ה־<code>ID</code> את:
+                            <ul>
+                                <li>ההשוואה לאפס.</li>
+                                <li>חישוב כתובת המטרה.</li>
+                            </ul>
+                        </li>
+                        <li>לצורך הקידום יש להוסיף בשלב זה יחידת השוואה לאפס ומחבר (adder), כי יחידת החישוב העיקרית (ALU) לא פנויה לטפל בהוראה אלא כשהיא כבר בשלב <code>EX</code>, עסוקה בהוראה שב־<code>EX</code>.</li>
+                        <li>הכול נעשה במקביל: מתייחסים לכל הוראה כאילו היא branch, ואם היא לא — לא קרה כלום.</li>
+                        <li>נותר <strong>עיכוב של מחזור שעון אחד בלבד</strong> במקרה של סיכון סיעוף: רק פקודה אחת צריך לבטל, ולכן עדיף להביא אחרי הסיעוף פקודה שלא קשורה — זה מסביר למה יש רק delay slot אחד.</li>
+                        <li>מצד שני, הוראת סיעוף הבאה מיד לאחר הוראת חישוב ומסתמכת על תוצאתה גורמת <strong>סיכון נתונים</strong>.</li>
+                        <li>שקופיות 81–82 מציגות איור של פירוט שלבי הצינור במימוש ה־MIPS: <code>IF</code>, אחר כך <code>ID</code> שבו כבר מגלים אם יש סיעוף, ואז branch / load-store / ALU.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 18 -->
+            <section id="topic-18" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">18. מעבד מצונר וסופר-סקלר (קובץ 8)</h2>
+                    <span class="objective-tag">קובץ חדש</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>אחרי ההפסקה המרצה עבר לקובץ 8, "תלות מידע (Data hazards) ו־Control hazards במעבד מצונר", ומספרי השקופיות מתחילים מחדש.</li>
+                        <li><strong>Pipeline</strong> הוא עיקרון שבו מחלקים את ביצוע המשימה לשלבים קטנים יותר, וכך מגדילים את התפוקה (throughput) של המערכת.</li>
+                        <li><strong>Hazard</strong> הוא מצב שבו אי אפשר לעשות שימוש בכל החומרה בגלל מגבלות שונות.</li>
+                        <li><strong>מעבד מצונר</strong> הוא מעבד עם pipeline.</li>
+                        <li><strong>סופר-סקלר (superscalar)</strong> הוא מעבד שהוגדלו בו יחידות הביצוע בהתאם למספר הפקודות המונפקות במחזור שעון. זה שדרוג של ה־pipeline, מעבד יותר כבד.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 19 -->
+            <section id="topic-19" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">19. שלושת סוגי הסיכונים</h2>
+                    <span class="objective-tag">Hazards</span>
+                </div>
+                <div class="theory-section">
+                    <table class="num-table">
+                        <tr><th>סוג סיכון</th><th>מה הבעיה</th></tr>
+                        <tr>
+                            <td><strong>Structural</strong></td>
+                            <td>מגבלות חומרה: אי אפשר לטפל בכל הפקודות בו־זמנית.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data</strong></td>
+                            <td>תלויות בין פקודות: שימוש ברגיסטר שעוד לא נכתב ל־register file.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Control</strong></td>
+                            <td>פקודות המשנות את ה־PC, וה־branch resolution נעשה רק בעומק ה־pipeline.</td>
+                        </tr>
+                    </table>
+                    <p><strong>דוגמת Data Hazard / RAW:</strong></p>
+                    <div class="code-block">ADD R1, R2, R3
+ADD R4, R1, ...</div>
+                    <ul>
+                        <li>הפקודה השנייה, בשלב <code>ID</code>, קוראת את <code>R1</code> הישן, בעוד הפקודה הראשונה עוד בשלב <code>EX</code>, <code>MEM</code> או <code>WB</code> ולא כתבה את העדכון ל־register file.</li>
+                        <li>בעיית RAW ב־MIPS pipeline יכולה להיווצר בין פקודות שיש ביניהן לכל היותר הפרש של שתי פקודות.</li>
+                        <li>הערך החדש קיים בתהליך: בסוף שלב <code>EX</code> חושב <code>R2 + R3</code> והנתון נמצא באוגר הצינור, אבל הוא עוד לא נמצא ב־<code>R1</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 20 -->
+            <section id="topic-20" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">20. פתרונות ל-Data Hazards: Stall (קובץ 8, שקופית 6)</h2>
+                    <span class="objective-tag">Stall</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>הפתרון הפשוט ביותר ל־Data Hazards הוא <strong>stall</strong> ל־pipeline: לעצור ולהמתין.</li>
+                        <li>פעולה כזו תעכב את ריצת הפקודות התלויות עד סיום הפקודה שמעדכנת את הרגיסטר.</li>
+                        <li>הפתרון הזה פוגע בביצועי ה־pipeline והוא בזבזני ביותר.</li>
+                    </ul>
+                    <p>בדוגמה שהוצגה בזבזנו <strong>שני מחזורים</strong> (שני רווחים) עד שהפקודה קוראת את הנתון הנכון.</p>
+                </div>
+            </section>
+
+            <!-- נושא 21 -->
+            <section id="topic-21" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">21. חציית ה-register file (קובץ 8, שקופיות 7–8)</h2>
+                    <span class="objective-tag">חצי מחזור</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>כשיש הפרש של שתי פקודות בין הפקודה הכותבת לפקודה הקוראת, הכותבת נמצאת ב־<code>WB</code> והקוראת ב־<code>ID</code>. לפי פתרון ה־stall היינו צריכים stall אחד.</li>
+                        <li>הפתרון היעיל: <strong>כתיבה ל־register file בשלב WB בחצי הראשון של מחזור השעון, וקריאה בשלב ID בחצי השני</strong> של אותו מחזור.</li>
+                        <li>כך חסכנו את ה־stall: במקום 3 מחזורים, 2 מחזורים.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 22 -->
+            <section id="topic-22" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">22. Forwarding/Bypassing מ-MEM ל-EX (קובץ 8, שקופיות 10 ו־12)</h2>
+                    <span class="objective-tag">הפתרון הרציני</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>זה הפתרון הרציני ל־Data Hazards.</li>
+                        <li>ערך רגיסטר המטרה ידוע כבר בסוף <code>EX</code> ונכתב לאוגר <code>EX/MEM</code>; בסוף <code>MEM</code> הוא נכתב ל־<code>MEM/WB</code>, ורק ב־<code>WB</code> לרגיסטר עצמו. לכן אפשר להשתמש בערך <strong>לפני</strong> שהוא נכתב בפועל לרגיסטר.</li>
+                        <li>כשהפקודות צמודות והראשונה אינה load: הכותבת ב־<code>MEM</code> כשהקוראת ב־<code>EX</code>, אחרי שהקוראת כבר קראה ערך לא נכון ב־<code>ID</code>. הפתרון: להעביר את התוכן החדש מ־<code>MEM</code> של הכותבת ל־<code>EX</code> של הפקודה המשתמשת, לכניסה המתאימה של ה־ALU. זה forwarding מ־MEM ל־EX.</li>
+                    </ul>
+                    <p>בתרשים ה־pipeline בשקופית 12:</p>
+                    <div class="code-block">ADD $1, $2, $3
+ADD $4, $1, $5</div>
+                    <p>חץ ירוק מחזיר את הערך מ־<code>EX/MEM</code> למוקס שבכניסת ה־ALU.</p>
+                    <div class="example-box">
+                        <h3>המקרה המיוחד: load</h3>
+                        <ul>
+                            <li>אם הפקודה הראשונה היא load, הערך ידוע רק בסוף <code>MEM</code>, ולכן אי אפשר לעשות forwarding ל־<code>EX</code> של הפקודה הבאה. חייבים <strong>stall אחד</strong>. בלשון המרצה: "אין קסמים".</li>
+                            <li>חלופה: הקומפיילר מכניס פקודה לא קשורה (independent) בין ה־load לפקודה שמשתמשת בתוצאה, ואז אין בעיה. האחריות על הקומפיילר.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 23 -->
+            <section id="topic-23" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">23. Forwarding מ-WB ל-EX (קובץ 8, שקופיות 13–14)</h2>
+                    <span class="objective-tag">הפרש פקודה אחת</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>כשיש הפרש של פקודה אחת בין הכותבת לקוראת, הכותבת נמצאת ב־<code>WB</code> כשהקוראת ב־<code>EX</code>.</li>
+                        <li>במקרה הזה עושים forwarding מ־<code>WB</code> ל־<code>EX</code>, לכניסת ה־ALU.</li>
+                        <li>זה כולל גם את המקרה שבו יש פקודה אחת בין load לפקודה שמשתמשת בתוצאה שלו.</li>
+                    </ul>
+                    <details class="solution-details">
+                        <summary>הערות בעל פה של המרצה (לא חומר מבחן)</summary>
+                        <div class="solution-content">
+                            <ul>
+                                <li>הוא סיפר על קורס קומפיילרים באוניברסיטה אצל אורי, שבו קיבל 95, ועל כך שקומפיילר עושה המון אופטימיזציות ומי שכותב אותו חייב להבין מעבדים.</li>
+                                <li>הוא הזכיר את שיתוף הפעולה Intel–Microsoft בתקופתו באינטל (1993–2003), קוד מקור מאובטח ו־NSA.</li>
+                                <li>לדבריו העקרונות לא השתנו 30–40 שנה, רק נוספו יחידות ורגיסטרים.</li>
+                                <li>הוא סיפר גם את סיפור ה"באג": חרק שנדבק לשפופרת ריק.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- נושא 24 -->
+            <section id="topic-24" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">24. יחידת ה-forwarding וסדר עדיפויות (קובץ 8, שקופיות 15–17)</h2>
+                    <span class="objective-tag">Forwarding unit</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li>תמיד נבצע forwarding <strong>מהפקודה האחרונה</strong> שנכתבה לרגיסטר. אם שתי הפקודות הקודמות כתבו לאותו רגיסטר, נעשה forwarding מ־<code>MEM</code> ולא מ־<code>WB</code>.</li>
+                        <li>זיהוי ומניעת RAW נעשים על ידי <strong>forwarding unit</strong>, שמקבלת נתונים מהפקודה ב־<code>EX</code> ומהפקודות ב־<code>MEM</code> וב־<code>WB</code>, ומפקדת על שני MUXים בכניסות ה־ALU.</li>
+                        <li>הנתונים תמיד מוזרמים אחורה, והמוקס בוחר את הכניסה הנכונה לפי אות בקרה.</li>
+                    </ul>
+                    <p><strong>מה היחידה צריכה כדי לזהות סיכון:</strong></p>
+                    <table class="num-table">
+                        <tr><th>מאיפה</th><th>מה צריך לדעת</th></tr>
+                        <tr>
+                            <td>הפקודה ב־<code>MEM</code> וב־<code>WB</code></td>
+                            <td>האם היא כותבת ל־register file (<code>RegWrite=1</code>), ולאיזה רגיסטר</td>
+                        </tr>
+                        <tr>
+                            <td>הפקודה ב־<code>EX</code></td>
+                            <td>מספרי רגיסטרי המקור שלה</td>
+                        </tr>
+                    </table>
+                    <div class="example-box">
+                        <h3>לא חובה לבדוק אם Rt הוא מקור או תוצאה (שקופית 17)</h3>
+                        <ul>
+                            <li>גם אם <code>Rt</code> הוא רגיסטר התוצאה של הפקודה ב־<code>EX</code>, וה־forwarding unit תשווה ותעביר את הערך, זה לא יזיק.</li>
+                            <li>ה־MUX שבוחר בין <code>Rt</code> ל־<code>Imm</code> יבחר ב־<code>Imm</code> אם הפקודה לא משתמשת ב־<code>Rt</code>, ולכן העברת הערך לא תשפיע על כניסת ה־ALU התחתונה.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 25 -->
+            <section id="topic-25" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">25. התרשים המפורט של ה-pipeline (קובץ 8, שקופית 18)</h2>
+                    <span class="objective-tag">תרשים מלא</span>
+                </div>
+                <div class="theory-section">
+                    <p>שקופית 18 מציגה את כל מעבד ה־MIPS המצונר בתרשים אחד: חמשת השלבים עם אוגרי הצינור <code>IF/ID</code>, <code>ID/EX</code>, <code>EX/MEM</code> ו־<code>MEM/WB</code>, יחידת הבקרה, ה־register file, ה־ALU, זיכרון הנתונים ויחידת ה־forwarding.</p>
+                    <ul>
+                        <li>אותות הבקרה נוסעים עם הפקודה באוגרי הצינור: <code>RegDst</code>, <code>ALUOp</code> ו־<code>ALUSrc</code> לשלב <code>EX</code>; <code>Branch</code>, <code>MemRead</code> ו־<code>MemWrite</code> לשלב <code>MEM</code>; <code>RegWrite</code> ו־<code>MemtoReg</code> לשלב <code>WB</code>.</li>
+                        <li>בכניסות ה־ALU יש מוקסים שבוחרים בין הערך שנקרא מה־register file בשלב <code>ID</code> לבין ערכים שמועברים אחורה מ־<code>MEM</code> או מ־<code>WB</code> על ידי יחידת ה־forwarding.</li>
+                        <li>אחרי מוקס ה־forwarding התחתון נמצא מוקס נוסף שבוחר בין <code>Rt</code> לבין <code>Imm</code> (הערך המיידי המורחב בסימן מ־16 ל־32 ביט) לפי <code>ALUSrc</code> — וזו בדיוק הסיבה שלא חובה לבדוק אם <code>Rt</code> הוא מקור או תוצאה.</li>
+                        <li>מספרי רגיסטרי התוצאה (<code>Rd\Rt</code>) נוסעים באוגרי הצינור עד <code>MEM/WB</code>, כדי שיחידת ה־forwarding תוכל להשוות אותם לרגיסטרי המקור של הפקודה ב־<code>EX</code>, וגם כדי לדעת לאן לכתוב ב־<code>WB</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 26 -->
+            <section id="topic-26" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">26. דוגמה מסכמת (קובץ 8, שקופיות 19–22)</h2>
+                    <span class="objective-tag">דוגמה</span>
+                </div>
+                <div class="theory-section">
+                    <p>התוכנית שהמרצה ניתח בסוף השיעור:</p>
+                    <div class="code-block">1. SUB $2, $1, $3
+2. AND $4, $2, $5
+3. OR  $8, $2, $6
+4. LW  $9, 1000($4)
+5. &lt;Any independent command&gt;
+6. SLT $1, $6, $9</div>
+                    <table class="num-table">
+                        <tr><th>זוג פקודות</th><th>הסיכון</th><th>הפתרון</th></tr>
+                        <tr>
+                            <td>1 ← 2</td>
+                            <td>RAW על <code>$2</code>: פקודה 2 צמודה לפקודה 1 וקוראת את <code>$2</code> לפני שנכתב</td>
+                            <td>Forwarding מ־<code>MEM</code> ל־<code>EX</code>: הערך המעודכן של <code>$2</code> משלב <code>MEM</code> של פקודה 1 לכניסה העליונה של ה־ALU בשלב <code>EX</code> של פקודה 2</td>
+                        </tr>
+                        <tr>
+                            <td>1 ← 3</td>
+                            <td>RAW על <code>$2</code>: פקודה אחת מפרידה בין הכותבת לקוראת</td>
+                            <td>Forwarding מ־<code>WB</code> ל־<code>EX</code>: הערך המעודכן של <code>$2</code> משלב <code>WB</code> של פקודה 1 לכניסה העליונה של ה־ALU בשלב <code>EX</code> של פקודה 3</td>
+                        </tr>
+                        <tr>
+                            <td>4 ← 6</td>
+                            <td>RAW על <code>$9</code> אחרי load: הערך ידוע רק בסוף <code>MEM</code></td>
+                            <td>פקודה 5 היא פקודה בלתי תלויה שהקומפיילר הכניס בין ה־load לפקודה המשתמשת, ולכן לא צריך stall</td>
+                        </tr>
+                    </table>
+                    <p>התרשימים בשקופיות 20 ו־22 מראים את שני מצבי ה־pipeline האלה: בראשון פקודה 2 ב־<code>EX</code> וצריכה את <code>$2</code> כמקור ראשון, בעוד הערך החדש של <code>$2</code> נמצא אצל פקודה 1 ב־<code>MEM</code>; בשני פקודה 3 ב־<code>EX</code>, פקודה 2 ב־<code>MEM</code> כותבת ל־<code>$4</code>, ופקודה 1 ב־<code>WB</code> כותבת את <code>$2</code> החדש שמועבר קדימה.</p>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function toggleTheme() {
+            currentIsDark = !currentIsDark;
+            document.body.classList.toggle('dark-mode', currentIsDark);
+        }
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.toggle('open');
+            }
+        }
+    </script>
+</body>
+</html>

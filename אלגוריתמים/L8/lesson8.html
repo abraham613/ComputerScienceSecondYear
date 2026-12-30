@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אלגוריתמים 1 - מסלולים קצרים ממקור יחיד (Single-Source Shortest Paths)</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .subtopics-nav li a.video-nav-btn {
+            background-color: #e74c3c;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .subtopics-nav li a.video-nav-btn:hover {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .highlight-cell {
+            background-color: rgba(46, 204, 113, 0.22);
+            font-weight: 700;
+        }
+
+        .locked-cell {
+            background-color: rgba(142, 68, 173, 0.22);
+            font-weight: 700;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>אלגוריתמים 1 - מסלולים קצרים ממקור יחיד (Single-Source Shortest Paths)</h1>
+        <h2>הגדרה ותכונות, מערך קודמים, פעולת הרפיה (Relaxation), אלגוריתם דייקסטרה (Dijkstra), זמן ריצה ונכונות</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="הסבר השיעור בסרטון" class="video-nav-btn">▶ כניסה לסרטון הסבר על השיעור</a></li>
+                <li><a href="#topic-1">1. מבוא ומפת הדרכים של השיעור</a></li>
+                <li><a href="#topic-2">2. הבעיה, הגדרות ושימושים</a></li>
+                <li><a href="#topic-3">3. תכונות של מסלולים קצרים ביותר</a></li>
+                <li><a href="#topic-4">4. עץ מסלולים קצרים ומערך האבות</a></li>
+                <li><a href="#topic-5">5. הרפיה (Relaxation) ואתחול</a></li>
+                <li><a href="#topic-6">6. אלגוריתם דייקסטרה (Dijkstra) ודוגמת הרצה</a></li>
+                <li><a href="#topic-7">7. זמן ריצה של דייקסטרה והוכחת נכונות</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. מבוא ומפת הדרכים של השיעור (שקופיות 1–3)</h2>
+                    <span class="objective-tag">מבט על</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>שישה חלקים, רעיון אחד:</strong> הרפיית קשתות בסדר חכם (<em>relax edges in a clever order</em>):</p>
+                    <ol>
+                        <li><strong>The problem (הבעיה):</strong> מסלולים ממושקלים, \(\delta(s, v)\), ו-BFS כמקרה פרטי.</li>
+                        <li><strong>Properties (תכונות):</strong> תת-מבנה אופטימלי, אי-שוויון המשולש, מעגלים שליליים ומערך \(\pi\).</li>
+                        <li><strong>Relaxation (הרפיה):</strong> אתחול, פעולת `RELAX`, ולמה ההערכות תמיד בטוחות.</li>
+                        <li><strong>Dijkstra (דייקסטרה):</strong> אלגוריתם חמדן למשקלים אי-שליליים; סיבוכיות \(O(V^2)\) או \(O(E \log V)\).</li>
+                        <li><strong>Bellman-Ford (בלמן-פורד):</strong> כל משקל (כולל שלילי), מזהה מעגלים שליליים; סיבוכיות \(O(VE)\).</li>
+                        <li><strong>DAGs (גרפים מכוונים חסרי מעגלים):</strong> סדר טופולוגי; סיבוכיות \(\Theta(V + E)\).</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. הבעיה, הגדרות ושימושים (שקופיות 4–7)</h2>
+                    <span class="objective-tag">The Problem</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>סוג המשקלים קובע איזה אלגוריתם מותר להפעיל:</strong></p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>יישום (Application)</th>
+                                <th>קודקודים (Vertices)</th>
+                                <th>משקל קשת (Edge weight)</th>
+                                <th>סוג משקלים (Weights)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>תכנון מסלולים (מפות)</strong></td>
+                                <td>צמתים / הצטלבויות</td>
+                                <td>זמן נסיעה או מרחק</td>
+                                <td>\(\ge 0\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ניתוב באינטרנט (RIP)</strong></td>
+                                <td>נתבים (routers)</td>
+                                <td>עלות קישור (link cost)</td>
+                                <td>\(\ge 0\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>תזמון פרויקטים</strong></td>
+                                <td>משימות (tasks)</td>
+                                <td>משך (מסלול הכי ארוך)</td>
+                                <td>כלשהם, DAG</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ארביטראז' מטבעות</strong></td>
+                                <td>מטבעות (currencies)</td>
+                                <td>\(-\log(\text{exchange rate})\)</td>
+                                <td>שליליים</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Seam carving (תמונות)</strong></td>
+                                <td>פיקסלים (pixels)</td>
+                                <td>אנרגיית פיקסל</td>
+                                <td>\(\ge 0\), DAG</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>הגדרה פורמלית:</strong></p>
+                    <ul>
+                        <li><strong>קלט:</strong> גרף מכוון וממושקל \(G = (V, E)\) עם פונקציית משקל \(w : E \to \mathbb{R}\), וקודקוד מקור \(s \in V\).</li>
+                        <li><strong>פלט:</strong> לכל \(v \in V\), מסלול קצר ביותר מ-\(s\) ל-\(v\): \(p = \langle v_0 = s, v_1, \dots, v_k = v \rangle\) בעל משקל מינימלי.</li>
+                        <li><strong>משקל מסלול:</strong> \(w(p) = w(v_0, v_1) + w(v_1, v_2) + \dots + w(v_{k-1}, v_k)\).</li>
+                        <li><strong>מרחק מינימלי \(\delta(u, v)\):</strong> המינימום של \(w(p)\) על פני כל המסלולים \(p\) מ-\(u\) ל-\(v\). אם אין מסלול, אז \(\delta(u, v) = \infty\). ייתכנו כמה מסלולים קצרים ביותר באותו משקל.</li>
+                    </ul>
+                    <p><strong>למה BFS לא מספיק?</strong> BFS פותר רק את המקרה הפרטי שבו לכל קשת משקל \(1\) (הכי מעט קשתות). בגרף ממושקל, מסלול עם יותר קשתות עשוי להיות זול יותר: למשל \(C \to D\) משתמש בקשת אחת שמשקלה \(8\), לעומת \(C \to E \to D\) שמשתמש בשתי קשתות ומשקלו \(5\) בלבד.</p>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. תכונות של מסלולים קצרים ביותר (שקופיות 8–12, 16–17)</h2>
+                    <span class="objective-tag">Properties</span>
+                </div>
+                <div class="theory-section">
+                    <ul>
+                        <li><strong>תת-מבנה אופטימלי (Optimal Substructure):</strong> מסלול קצר ביותר מ-\(x\) ל-\(y\) מכיל מסלול קצר ביותר בין כל זוג קודקודים \(u, v\) שעליו.
+                            <em>הוכחה בשלילה:</em> אם קיים מסלול קצר יותר בין \(u\) ל-\(v\), החלפת הקטע \(u \leadsto v\) תיצור מסלול \(x \leadsto y\) קצר יותר מהקצר ביותר — סתירה.</li>
+                        <li><strong>אי-שוויון המשולש (Triangle Inequality):</strong> לכל שלושה קודקודים \(u, v, x\) מתקיים:
+                            <div class="math-block">\[ \delta(u, v) \le \delta(u, x) + \delta(x, v) \]</div>
+                            <em>הוכחה:</em> שרשור מסלול קצר מ-\(u\) ל-\(x\) ומ-\(x\) ל-\(v\) יוצר מסלול אפשרי מ-\(u\) ל-\(v\), ולכן המינימום \(\delta(u, v)\) אינו גדול ממנו.</li>
+                        <li><strong>מעגלים שליליים (Negative Cycles):</strong> קשתות שליליות הן תקינות, אבל אם מסלול מ-\(s\) ל-\(v\) נוגע במעגל שמשקלו הכולל שלילי, ניתן להסתובב בו שוב ושוב ולכן \(\delta(s, v) = -\infty\) (אין מסלול קצר מוגדר).
+                            <em>מסקנה:</em> אם אין מעגל שלילי נגיש, קיים מסלול קצר ביותר פשוט המכיל לכל היותר \(|V| - 1\) קשתות.</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_const_container')">הצג תרגילים (חידון: הוספת קבוע למשקלי הקשתות)</button>
+                </div>
+
+                <div id="quiz_const_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (שקופיות 16–17): מסלול קצר ביותר מ-\(s\) ל-\(v\) שוקל \(10\) ומשתמש ב-\(4\) קשתות. מוסיפים \(2\) למשקל של כל קשת בגרף. מה ידוע על \(\delta(s, v)\) החדש?</div>
+                        <p>אפשרויות: A. בדיוק \(18\) | B. לכל היותר \(18\) | C. בדיוק \(12\) | D. ללא שינוי</p>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_const')">הצג פתרון</button>
+                        <div id="sol_quiz_const" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: B — לכל היותר \(18\) (It is at most 18).</strong></p>
+                            <p>המסלול הישן שוקל כעת \(10 + 4 \cdot 2 = 18\), ולכן \(\delta(s, v) \le 18\). אולם מסלול אחר בעל <strong>פחות קשתות</strong> מקבל תוספת קטנה יותר ועשוי להפוך לזול יותר. הוספת קבוע משנה איזה מסלול הוא הקצר ביותר.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. עץ מסלולים קצרים ומערך האבות \(\pi\) (שקופיות 13–15)</h2>
+                    <span class="objective-tag">Representation</span>
+                </div>
+                <div class="theory-section">
+                    <p>בזכות תת-מבנה אופטימלי, המסלולים הקצרים מהמקור \(s\) חולקים תחיליות משותפות ולכן יוצרים <strong>עץ מסלולים קצרים ביותר (shortest-paths tree)</strong> שורשו ב-\(s\). מספיקות \(|V| - 1\) קשתות כדי לייצג את כל המסלולים.</p>
+                    <ul>
+                        <li>\(\pi[v]\) הוא הקודקוד שלפני \(v\) במסלול הקצר ביותר מהמקור \(s\) אל \(v\) (עבור \(s\) ועבור קודקודים לא-נגישים מסומן `NIL` או `/`).</li>
+                        <li>שחזור המסלול מתבצע באמצעות הפרוצדורה הרקורסיבית:</li>
+                    </ul>
+                    <div class="code-block">PRINT-PATH(s, v)
+ 1  if v ≠ s
+ 2      PRINT-PATH(s, π[v])
+ 3  print v</div>
+                    <p><strong>דגש:</strong> הקלט אינו רק גרף, אלא <strong>גרף וגם קודקוד מקור</strong> — שינוי המקור משנה את מערך \(\pi\).</p>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. הרפיה (Relaxation) ואתחול (שקופיות 18–24)</h2>
+                    <span class="objective-tag">Relaxation</span>
+                </div>
+                <div class="theory-section">
+                    <p>כל קודקוד שומר הערכה \(d[v]\) למשקל המסלול הקצר ביותר שנמצא עד כה אל \(v\), ואת הקודקוד הקודם \(\pi[v]\):</p>
+                    <div class="code-block">INITIALIZE-SINGLE-SOURCE(G, s)
+ 1  for each vertex v ∈ V[G]
+ 2      d[v] ← ∞
+ 3      π[v] ← NIL
+ 4  d[s] ← 0</div>
+
+                    <div class="code-block">RELAX(u, v, w)
+ 1  if d[v] > d[u] + w(u, v)
+ 2      d[v] ← d[u] + w(u, v)
+ 3      π[v] ← u</div>
+
+                    <ul>
+                        <li><strong>למת החסם העליון (Upper-Bound Lemma):</strong> לאחר אתחול וכל סדרה של הרפיות, מתקיים \(d[v] \ge \delta(s, v)\) לכל קודקוד \(v\).</li>
+                        <li><strong>מסקנה:</strong> ברגע ש-\(d[v] = \delta(s, v)\), הערך של \(d[v]\) לעולם לא משתנה שוב.</li>
+                        <li><strong>תכונת הרפיית המסלול (Path-Relaxation Property):</strong> אם \(\langle s = v_0, v_1, \dots, v_k = v \rangle\) הוא מסלול קצר ביותר וקשתותיו מורפות בסדר הזה (גם אם יש הרפיות אחרות באמצע), אז בסיום \(d[v] = \delta(s, v)\).</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_relax_container')">הצג תרגילים (חידון: הרפיה אחת)</button>
+                </div>
+
+                <div id="quiz_relax_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (שקופיות 23–24): נתון \(d[u] = 10\), \(d[v] = 17\) ו-\(w(u, v) = 5\). מה יהיו \(d[v]\) ו-\(\pi[v]\) לאחר `RELAX(u, v, w)`?</div>
+                        <p>אפשרויות: A. \(d[v] = 17\), \(\pi[v]\) ללא שינוי | B. \(d[v] = 15\), \(\pi[v] = u\) | C. \(d[v] = 22\), \(\pi[v] = u\) | D. \(d[v] = 5\), \(\pi[v] = u\)</p>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_relax')">הצג פתרון</button>
+                        <div id="sol_quiz_relax" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: B — \(d[v] = 15\), \(\pi[v] = u\).</strong></p>
+                            <p>מכיוון ש-\(10 + 5 = 15 &lt; 17\), ההערכה של \(v\) יורדת ל-\(15\) והקודקוד \(u\) הופך להיות האב שלו. הרפיה חוזרת של אותה קשת לא תשנה דבר.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. אלגוריתם דייקסטרה (Dijkstra) ודוגמת הרצה (שקופיות 25–30)</h2>
+                    <span class="objective-tag">Greedy Algorithm</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הנחה הכרחית:</strong> לכל קשת מתקיים \(w(u, v) \ge 0\). הרעיון החמדן: בכל צעד שולפים מתור העדיפויות \(Q\) את הקודקוד הלא-סופי \(u\) בעל \(d[u]\) המינימלי, מוסיפים אותו לקבוצת הסופיים \(S\), ומרפים את כל הקשתות היוצאות ממנו.</p>
+
+                    <div class="code-block">DIJKSTRA(G, w, s)
+ 1  INITIALIZE-SINGLE-SOURCE(G, s)
+ 2  S ← ∅
+ 3  Q ← V[G]
+ 4  while Q ≠ ∅
+ 5      u ← EXTRACT-MIN(Q)
+ 6      S ← S ∪ {u}
+ 7      for each vertex v ∈ Adj[u]
+ 8          RELAX(u, v, w)</div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_dijkstra_trace')">הצג טבלת מעקב מלאה להרצת דייקסטרה (שקופית 30)</button>
+                </div>
+
+                <div id="ex_dijkstra_trace" class="panel panel-example">
+                    <h4>מעקב שלב אחר שלב (כל תא מודגש מציין שהקודקוד נשלף וננעל ב-\(S\)):</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>Step</th>
+                                <th>Extracted</th>
+                                <th>d[s]</th>
+                                <th>d[t]</th>
+                                <th>d[x]</th>
+                                <th>d[y]</th>
+                                <th>d[z]</th>
+                                <th>S after the step</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>–</td><td>0</td><td>\(\infty\)</td><td>\(\infty\)</td><td>\(\infty\)</td><td>\(\infty\)</td><td>\(\emptyset\)</td></tr>
+                            <tr><td>1</td><td>s</td><td class="locked-cell">0</td><td>10</td><td>\(\infty\)</td><td>5</td><td>\(\infty\)</td><td>\(\{s\}\)</td></tr>
+                            <tr><td>2</td><td>y</td><td>0</td><td>8</td><td>14</td><td class="locked-cell">5</td><td>7</td><td>\(\{s, y\}\)</td></tr>
+                            <tr><td>3</td><td>z</td><td>0</td><td>8</td><td>13</td><td>5</td><td class="locked-cell">7</td><td>\(\{s, y, z\}\)</td></tr>
+                            <tr><td>4</td><td>t</td><td>0</td><td class="locked-cell">8</td><td>9</td><td>5</td><td>7</td><td>\(\{s, y, z, t\}\)</td></tr>
+                            <tr><td>5</td><td>x</td><td>0</td><td>8</td><td class="locked-cell">9</td><td>5</td><td>7</td><td>\(\{s, y, z, t, x\}\)</td></tr>
+                        </tbody>
+                    </table>
+                    <p>הקודקודים יוצאים מ-\(Q\) בסדר עולה של מרחק: \(s(0), y(5), z(7), t(8), x(9)\).</p>
+                </div>
+            </section>
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. זמן ריצה של דייקסטרה והוכחת נכונות (שקופיות 31–33)</h2>
+                    <span class="objective-tag">Analysis &amp; Proof</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>תלות זמן הריצה במבנה הנתונים של תור העדיפויות \(Q\):</strong> (עבור \(|V|\) פעולות `EXTRACT-MIN` ועד \(|E|\) פעולות `DECREASE-KEY`)</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>מבנה התור (Queue)</th>
+                                <th>Build</th>
+                                <th>EXTRACT-MIN</th>
+                                <th>DECREASE-KEY</th>
+                                <th>סה"כ (Total)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>מערך פשוט (Simple array)</strong></td>
+                                <td>\(O(V)\)</td>
+                                <td>\(O(V)\)</td>
+                                <td>\(O(1)\)</td>
+                                <td class="highlight-cell">\(O(V^2 + E) = O(V^2)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ערימה בינארית (Binary heap)</strong></td>
+                                <td>\(O(V)\)</td>
+                                <td>\(O(\log V)\)</td>
+                                <td>\(O(\log V)\)</td>
+                                <td class="highlight-cell">\(O((V + E) \log V) = O(E \log V)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ערימת פיבונאצ'י (Fibonacci heap)</strong></td>
+                                <td>\(O(V)\)</td>
+                                <td>\(O(\log V)\) ממומר</td>
+                                <td>\(O(1)\) ממומר</td>
+                                <td>\(O(E + V \log V)\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ul>
+                        <li><strong>בגרף צפוף (\(E = \Theta(V^2)\)):</strong> המערך הפשוט מנצח (\(O(V^2)\)).</li>
+                        <li><strong>בגרף דליל (\(E = O(V)\)):</strong> הערימה הבינארית מנצחת (\(O(V \log V)\)).</li>
+                    </ul>
+
+                    <p><strong>הוכחת נכונות (פתיחת ההוכחה):</strong></p>
+                    <ul>
+                        <li>בזכות מסקנת למת החסם העליון, מספיק להוכיח שכל קודקוד שנכנס ל-\(S\) כבר מקיים \(d[v] = \delta(s, v)\).</li>
+                        <li><strong>הנחה בשלילה:</strong> יהי \(u\) הקודקוד הראשון שנוסף ל-\(S\) כאשר \(d[u] \neq \delta(s, u)\).</li>
+                        <li>מקפיאים את הזמן ממש לפני הוספת \(u\) ל-\(S\), לוקחים מסלול קצר ביותר מ-\(s\) ל-\(u\), ומסמנים ב-\(y\) את הקודקוד הראשון עליו שאינו ב-\(S\) (וממנו מגיעים לסתירה מול הבחירה החמדנית של \(u\)).</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה במצב לילה (Dark Mode) המסונכרן עם פורטל הלימודים
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

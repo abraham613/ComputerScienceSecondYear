@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - טבלאות סמנטיות ומערכת ההיסק של גנץ</title>
+    
+    <!-- תמיכה ב-MathJax לכתיב מתמטי תקני -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --table-header-bg: #eef2f7;
+            --tree-bg: #fafafa;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --table-header-bg: #252b33;
+            --tree-bg: #161b22;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 50px 0;
+            line-height: 1.65;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.35;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-right: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+
+        .note-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .danger-box {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-right: 4px solid var(--danger-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .success-box {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-right: 4px solid var(--success-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .truth-table {
+            width: 100%;
+            max-width: 780px;
+            border-collapse: collapse;
+            margin: 15px auto;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .truth-table th, .truth-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+        }
+
+        .truth-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .gentzen-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        .gentzen-table th, .gentzen-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            vertical-align: middle;
+        }
+
+        .gentzen-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .gentzen-formula {
+            direction: ltr;
+            text-align: left;
+            font-size: 1.02rem;
+            white-space: nowrap;
+        }
+
+        .gentzen-rule {
+            direction: ltr;
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent-color);
+            white-space: nowrap;
+        }
+
+        .tree-box {
+            background-color: var(--tree-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px 14px;
+            margin: 14px 0;
+            direction: ltr;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .tree-node-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: top;
+            margin: 0 8px;
+        }
+
+        .tree-node {
+            background-color: var(--card-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.98rem;
+        }
+
+        .tree-children {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            position: relative;
+            padding-top: 22px;
+            margin-top: 8px;
+            border-top: 2px dashed var(--accent-color);
+        }
+
+        .tree-children::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 10px;
+            background-color: var(--accent-color);
+        }
+
+        .tree-step-down {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 6px 0;
+        }
+
+        .tree-arrow {
+            color: var(--accent-color);
+            font-weight: bold;
+            margin: 4px 0;
+        }
+
+        .leaf-open {
+            display: inline-block;
+            background-color: rgba(46, 204, 113, 0.18);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            direction: rtl;
+            margin-top: 6px;
+        }
+
+        .leaf-closed {
+            display: inline-block;
+            background-color: rgba(231, 76, 60, 0.18);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            direction: rtl;
+            margin-top: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exercise {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.3rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .step-block {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 6px;
+            display: block;
+            font-size: 1.03rem;
+        }
+
+        .formula-display {
+            text-align: center;
+            margin: 12px 0;
+            padding: 10px;
+            background-color: rgba(128, 128, 128, 0.06);
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב – סיכום שיעור</h1>
+        <h2>טבלאות סמנטיות (סיפוק וטאוטולוגיות) ומערכת ההיסק של גנץ (Gentzen)</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט צף (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. עקרונות יסוד: טבלאות סמנטיות</a></li>
+                <li><a href="#topic-2">2. בדיקת סיפוק בעץ סמנטי – תרגיל 26</a></li>
+                <li><a href="#topic-3">3. הוכחת טאוטולוגיה בשלילה – תרגיל 36</a></li>
+                <li><a href="#topic-4">4. תיאוריה: מערכת ההיסק של גנץ</a></li>
+                <li><a href="#topic-5">5. הוכחה מלאה בגנץ – תרגיל 34</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: עקרונות יסוד בטבלאות סמנטיות -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. עקרונות יסוד: טבלאות סמנטיות (Semantic Tableaux)</h2>
+                    <span class="objective-tag">מושגי יסוד</span>
+                </div>
+                <div class="theory-section">
+                    <p>שיטת <strong>הטבלאות הסמנטיות (העץ הסמנטי)</strong> היא אלגוריתם שיטתי לפירוק נוסחאות לוגיות למרכיבים פשוטים יותר (ליטרלים), במטרה לבדוק האם קיימת השמה שמספקת את הנוסחה.</p>
+
+                    <div class="highlight-box">
+                        <strong>משמעות העלים בסוף העץ הסמנטי:</strong>
+                        <ul>
+                            <li><strong>עלה סגור ($\otimes$):</strong> ענף שבו מופיעים בו-זמנית ליטרל ושלילתו (למשל $P$ וגם $\neg P$). זוהי <strong>סתירה</strong>, ולכן המסלול הזה אינו יכול להתממש באף השמה.</li>
+                            <li><strong>עלה פתוח ($\odot$):</strong> ענף שפורק עד הסוף לליטרלים פשוטים (משתנים או שלילתם) ואין בו סתירה. כל עלה פתוח מייצג <strong>השמה מספקת אחת לפחות</strong> שבה הנוסחה שבראש העץ מקבלת ערך אמת ($T$).</li>
+                        </ul>
+                    </div>
+
+                    <div class="danger-box">
+                        <strong>הבחנה קריטית למבחן – בדיקת סיפוק מול הוכחת טאוטולוגיה:</strong><br>
+                        <ul>
+                            <li><strong>בדיקת סיפוק (Satisfiability):</strong> בונים עץ סמנטי עבור <strong>הנוסחה המקורית $\varphi$</strong> כמות שהיא. אם יש <strong>לפחות עלה פתוח אחד ($\odot$)</strong> – הנוסחה ספיקה.</li>
+                            <li><strong>הוכחת טאוטולוגיה (Tautology):</strong> <strong>חובה להתחיל משלילת הפסוק ($\neg\varphi$)!</strong> מראים ש<strong>כל העלים נסגרים ($\otimes$)</strong>, כלומר $\neg\varphi$ הוא סתירה, ולכן $\varphi$ תמיד אמת.</li>
+                            <li><em>למה אסור לבדוק טאוטולוגיה ישירות על $\varphi$ בלי שלילה?</em> כי אם נפרק את $P \lor Q$ ישירות, נקבל שני עלים פתוחים ($P$ ו-$Q$) ללא אף $\otimes$, למרות ש-$P \lor Q$ אינו טאוטולוגיה (כש-$P=F, Q=F$ הוא שקר). עץ ישיר מוכיח רק שקיימת השמה מספקת, לא שכל ההשמות מספקות!</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>תזכורת לכללי הפירוק בעץ סמנטי:</strong></p>
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th>סוג כלל</th>
+                                <th>מבנה הנוסחה</th>
+                                <th>אופן הפירוק בעץ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>כלל $\alpha$</strong> (המשך באותו ענף — "וגם")</td>
+                                <td>$A \land B$ &nbsp;|&nbsp; $\neg(A \lor B)$ &nbsp;|&nbsp; $\neg(A \to B)$</td>
+                                <td>ממשיכים באותו מסלול עם שני הרכיבים יחד:<br>$A, B$ &nbsp;|&nbsp; $\neg A, \neg B$ &nbsp;|&nbsp; $A, \neg B$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>כלל $\beta$</strong> (פיצול לשני ענפים — "או")</td>
+                                <td>$A \lor B$ &nbsp;|&nbsp; $\neg(A \land B)$ &nbsp;|&nbsp; $A \to B$</td>
+                                <td>מפצלים לשני ענפים נפרדים (שמאל וימין):<br>$A \;/\; B$ &nbsp;|&nbsp; $\neg A \;/\; \neg B$ &nbsp;|&nbsp; $\neg A \;/\; B$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 2: תרגיל 26 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. בדיקת סיפוק באמצעות עץ סמנטי – תרגיל 26</h2>
+                    <span class="objective-tag">בדיקת סיפוק (Satisfiability)</span>
+                </div>
+                <div class="theory-section">
+                    <p>בתרגיל זה אנו בודקים האם הפסוק הנתון ניתן לסיפוק, כלומר האם קיימת השמה אחת לפחות המעניקה לו ערך אמת.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex26')">הצג את תרגיל 26</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol26')">הצג פתרון ועץ סמנטי מפורט</button>
+                    </div>
+
+                    <div id="ex26" class="panel panel-exercise">
+                        <h4>תרגיל 26:</h4>
+                        <p>בדקו האם הביטוי הבא ניתן לסיפוק באמצעות שיטת הטבלאות הסמנטיות:</p>
+                        <div class="formula-display">
+                            $$(\neg P \land (Q \lor R)) \to (\neg Q \to (R \to P))$$
+                        </div>
+                    </div>
+
+                    <div id="sol26" class="panel panel-solution">
+                        <h4>פתרון תרגיל 26: הביטוי ניתן לסיפוק</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: בניית השורש ופיצול הגרירה הראשית</span>
+                            <p>מכיוון שאנו בודקים <strong>סיפוק</strong>, נציב את הנוסחה בשורש העץ כפי שהיא (ללא שלילה). הקשר הראשי הוא הגרירה המרכזית ($\to$), שהיא כלל $\beta$ המתפצל לשני ענפים:</p>
+                            <ul>
+                                <li><strong>ענף שמאלי (שלילת הרישא):</strong> $\neg(\neg P \land (Q \lor R))$</li>
+                                <li><strong>ענף ימני (הסיפא כמות שהיא):</strong> $(\neg Q \to (R \to P))$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: פיתוח הענף השמאלי</span>
+                            <p>בענף השמאלי יש שלילה של קשר "וגם" — $\neg(\neg P \land (Q \lor R))$. על פי כללי דה-מורגן, זהו כלל $\beta$ המתפצל לשני תת-ענפים:</p>
+                            <ul>
+                                <li><strong>תת-ענף שמאלי:</strong> שלילת החלק הראשון נותנת $\neg(\neg P) \equiv P$. זהו ליטרל בודד ללא סתירה $\leftarrow$ <strong>עלה פתוח ($\odot$)</strong> (כל השמה שבה $P=T$ מספקת את הנוסחה).</li>
+                                <li><strong>תת-ענף ימני:</strong> שלילת החלק השני נותנת $\neg(Q \lor R)$. זהו כלל $\alpha$ הממשיך באותו מסלול עם שלילת שני הרכיבים יחד: $\neg Q, \neg R$. אין כאן סתירה $\leftarrow$ <strong>עלה פתוח ($\odot$)</strong> (כל השמה שבה $Q=F, R=F$ מספקת את הנוסחה).</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: פיתוח הענף הימני</span>
+                            <p>בענף הימני מופיעה הגרירה $(\neg Q \to (R \to P))$. נפרק אותה לפי סדר הקשרים:</p>
+                            <ul>
+                                <li><strong>פיצול הגרירה החיצונית:</strong>
+                                    <ul>
+                                        <li><strong>תת-ענף שמאלי:</strong> שלילת $\neg Q$, כלומר $Q$ $\leftarrow$ <strong>עלה פתוח ($\odot$)</strong>.</li>
+                                        <li><strong>תת-ענף ימני:</strong> הסיפא $(R \to P)$, המתפצלת שוב לשני עלים:
+                                            <ul>
+                                                <li>שלילת הרישא: $\neg R$ $\leftarrow$ <strong>עלה פתוח ($\odot$)</strong>.</li>
+                                                <li>הסיפא: $P$ $\leftarrow$ <strong>עלה פתוח ($\odot$)</strong>.</li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 4: מבנה העץ הסמנטי המלא</span>
+                            <div class="tree-box">
+                                <div class="tree-node-wrap">
+                                    <div class="tree-node"><strong>Root:</strong> $(\neg P \land (Q \lor R)) \to (\neg Q \to (R \to P))$</div>
+                                    <div class="tree-children">
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-node"><strong>ענף שמאל:</strong> $\neg(\neg P \land (Q \lor R))$</div>
+                                            <div class="tree-children">
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node">$P$</div>
+                                                    <div class="leaf-open">$\odot$ עלה פתוח</div>
+                                                </div>
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-step-down">
+                                                        <div class="tree-node">$\neg(Q \lor R)$</div>
+                                                        <div class="tree-arrow">$\downarrow$</div>
+                                                        <div class="tree-node">$\neg Q,\; \neg R$</div>
+                                                    </div>
+                                                    <div class="leaf-open">$\odot$ עלה פתוח</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-node"><strong>ענף ימין:</strong> $(\neg Q \to (R \to P))$</div>
+                                            <div class="tree-children">
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node">$Q$</div>
+                                                    <div class="leaf-open">$\odot$ עלה פתוח</div>
+                                                </div>
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node">$(R \to P)$</div>
+                                                    <div class="tree-children">
+                                                        <div class="tree-node-wrap">
+                                                            <div class="tree-node">$\neg R$</div>
+                                                            <div class="leaf-open">$\odot$ עלה פתוח</div>
+                                                        </div>
+                                                        <div class="tree-node-wrap">
+                                                            <div class="tree-node">$P$</div>
+                                                            <div class="leaf-open">$\odot$ עלה פתוח</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>מסקנה:</strong> בעץ התקבלו עלים פתוחים ($\odot$) ללא סתירה (כבר עלה פתוח אחד מספיק!). לכן קיימות השמות המספקות את הפסוק, ו<strong>הביטוי ניתן לסיפוק</strong>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3: תרגיל 36 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. הוכחת טאוטולוגיה בדרך השלילה – תרגיל 36</h2>
+                    <span class="objective-tag">הוכחת טאוטולוגיה</span>
+                </div>
+                <div class="theory-section">
+                    <p>בתרגיל זה אנו מתבקשים להוכיח שנוסחה מורכבת היא <strong>טאוטולוגיה</strong> (אמת תחת כל השמה אפשרית). לשם כך נפעל בדרך השלילה ונראה ששלילת הנוסחה מובילה לסתירה בכל ענף.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex36')">הצג את תרגיל 36</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol36')">הצג הוכחה מלאה שלב אחר שלב</button>
+                    </div>
+
+                    <div id="ex36" class="panel panel-exercise">
+                        <h4>תרגיל 36:</h4>
+                        <p>הוכחו שהנוסחה הבאה היא <strong>טאוטולוגיה</strong>:</p>
+                        <div class="formula-display">
+                            $$(((P \lor Q) \to R) \land (\neg(\neg R \to \neg P))) \to \neg Q$$
+                        </div>
+                    </div>
+
+                    <div id="sol36" class="panel panel-solution">
+                        <h4>פתרון תרגיל 36: שלילת הפסוק היא סתירה, ולכן הפסוק טאוטולוגיה</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: שלילת הפסוק (הנחת השלילה)</span>
+                            <p>דבר ראשון, <strong>נשלול את הפסוק כולו</strong> כדי לבדוק האם קיימת השמה שמפריכה אותו:</p>
+                            <div class="formula-display">
+                                $$\neg\Big( \big(((P \lor Q) \to R) \land (\neg(\neg R \to \neg P))\big) \to \neg Q \Big)$$
+                            </div>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: פירוק רצף כללי $\alpha$ (ללא פיצול עדיין)</span>
+                            <p>נפרק את השלילות החיצוניות באותו ענף יחיד:</p>
+                            <ol>
+                                <li><strong>פירוק שלילת הגרירה הראשית $\neg(A \to B)$:</strong> מתקבלים הרישא כמות שהיא ($A$) ושלילת הסיפא ($\neg(\neg Q) \equiv Q$):
+                                    $$(((P \lor Q) \to R) \land (\neg(\neg R \to \neg P))),\quad Q$$
+                                </li>
+                                <li><strong>פירוק קשר ה-"וגם" ($\land$) המרכזי:</strong> מפרידים בין שני חלקי הקוניונקציה באותה שורה:
+                                    $$((P \lor Q) \to R),\quad (\neg(\neg R \to \neg P)),\quad Q$$
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: פיצול הגרירה $((P \lor Q) \to R)$ וסגירת הענפים</span>
+                            <p>הנוסחה $((P \lor Q) \to R)$ היא כלל $\beta$, ולכן העץ מתפצל לשני ענפים:</p>
+                            <ul>
+                                <li><strong>ענף שמאלי:</strong> מקבל את שלילת הרישא $\neg(P \lor Q)$, יחד עם שאר הנוסחאות שבענף: $(\neg(\neg R \to \neg P)),\; Q$.
+                                    <ul>
+                                        <li>נפרק את $\neg(P \lor Q)$ (כלל $\alpha$) באותו ענף ונקבל: $\neg P,\; \neg Q$.</li>
+                                        <li>בענף זה מופיעים כעת גם <strong>$\neg Q$</strong> וגם <strong>$Q$</strong> — זוהי <strong>סתירה</strong>! הענף נסגר ($\otimes$).</li>
+                                    </ul>
+                                </li>
+                                <li><strong>ענף ימני:</strong> מקבל את הסיפא $R$, יחד עם $(\neg(\neg R \to \neg P)),\; Q$.
+                                    <ul>
+                                        <li>נפרק את שלילת הגרירה $\neg(\neg R \to \neg P)$ (כלל $\alpha$): מקבלים את הרישא ($\neg R$) ואת שלילת הסיפא ($\neg(\neg P) \equiv P$).</li>
+                                        <li>השורה בענף היא כעת: $R,\; \neg R,\; P,\; Q$.</li>
+                                        <li>בענף זה מופיעים בו-זמנית <strong>$R$</strong> ו-<strong>$\neg R$</strong> — זוהי <strong>סתירה</strong>! הענף נסגר ($\otimes$).</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 4: מבנה העץ הסמנטי הסגור</span>
+                            <div class="tree-box">
+                                <div class="tree-node-wrap">
+                                    <div class="tree-step-down">
+                                        <div class="tree-node"><strong>1.</strong> $\neg\Big( \big(((P \lor Q) \to R) \land (\neg(\neg R \to \neg P))\big) \to \neg Q \Big)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node"><strong>2.</strong> $(((P \lor Q) \to R) \land (\neg(\neg R \to \neg P))),\; Q$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node"><strong>3.</strong> $((P \lor Q) \to R),\; (\neg(\neg R \to \neg P)),\; Q$</div>
+                                    </div>
+                                    <div class="tree-children">
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-step-down">
+                                                <div class="tree-node"><strong>ענף שמאל:</strong> $\neg(P \lor Q),\; (\neg(\neg R \to \neg P)),\; Q$</div>
+                                                <div class="tree-arrow">$\downarrow$</div>
+                                                <div class="tree-node">$\neg P,\; \mathbf{\neg Q},\; (\neg(\neg R \to \neg P)),\; \mathbf{Q}$</div>
+                                            </div>
+                                            <div class="leaf-closed">$\otimes$ סתירה ($Q$ ו-$\neg Q$)</div>
+                                        </div>
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-step-down">
+                                                <div class="tree-node"><strong>ענף ימין:</strong> $R,\; (\neg(\neg R \to \neg P)),\; Q$</div>
+                                                <div class="tree-arrow">$\downarrow$</div>
+                                                <div class="tree-node">$\mathbf{R,\; \neg R},\; P,\; Q$</div>
+                                            </div>
+                                            <div class="leaf-closed">$\otimes$ סתירה ($R$ ו-$\neg R$)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>מסקנה סופית:</strong> כל העלים בעץ נסגרו ($\otimes$). מכאן שהנוסחה השלולה $\neg\big((((P \lor Q) \to R) \land (\neg(\neg R \to \neg P))) \to \neg Q\big)$ היא <strong>סתירה</strong>, ולכן בהכרח הנוסחה המקורית היא <strong>טאוטולוגיה</strong>. <strong>מ.ש.ל.</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: מערכת ההיסק של גנץ -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. מערכת ההיסק של גנץ (Gentzen System) – עקרונות וכללים</h2>
+                    <span class="objective-tag">מערכת היסק פורמלית</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מערכת ההיסק של גנץ</strong> היא מערכת הוכחה סינטקטית (תחבירית) המאפשרת להוכיח טאוטולוגיות בצורה פורמלית שורה אחר שורה, מתוך קבוצת אקסיומות בסיסית.</p>
+
+                    <div class="highlight-box">
+                        <strong>הגדרה ומבנה המערכת:</strong>
+                        <ul>
+                            <li><strong>מערכת האקסיומות:</strong> כוללת את כל הביטויים מהצורה $\neg P \lor P$ (או כל רשימת נוסחאות המופרדות בפסיקים שבה מופיעות נוסחה ושלילתה, כגון $\vdash P, \neg P, Q$).</li>
+                            <li><strong>הסימן $\vdash$ (יכיח):</strong> מופיע בתחילת כל שורה ומציין שהרצף שאחריו ניתן להוכחה במערכת.</li>
+                            <li><strong>משמעות הפסיק (`,`) בגנץ:</strong> הכתיב בגנץ <strong>הפוך</strong> מעץ סמנטי — <strong>פסיק מייצג קשר "או" ($\lor$)</strong>! (בעץ סמנטי רגיל, פסיק בשורה ייצג "וגם" $\land$).</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>האלגוריתם לבניית הוכחה במערכת ההיסק של גנץ (ב-2 שלבים):</strong></p>
+                    <ol>
+                        <li><strong>שלב ראשון (מלמעלה למטה):</strong> בונים עץ סמנטי רגיל עבור <strong>שלילת הפסוק</strong> שאותו רוצים להוכיח, ומוודאים שכל העלים נסגרים ($\otimes$).</li>
+                        <li><strong>שלב שני (מלמטה למעלה — שחזור):</strong> משחזרים את הביטוי המקורי <strong>מהעלים כלפי מעלה</strong>, תוך <strong>שלילת הליטרלים שבעלים</strong>:
+                            <ul>
+                                <li>כאשר שוללים את הליטרלים של עלה סגור (שבו היו $P$ ו-$\neg P$), מקבלים רצף שמכיל גם $\neg P$ וגם $P$ המחוברים בפסיקים (שהם $\lor$) — ולכן זוהי בדיוק <strong>אקסיומה (`axiom`)</strong>!</li>
+                                <li><strong>חובת מספור והסתמכות:</strong> חובה למספר כל שורה ($1, 2, 3, \dots$). בכל שורה שאינה אקסיומה חובה לציין את הכלל המופעל ואת מספרי השורות שעליהן היא מסתמכת.</li>
+                            </ul>
+                        </li>
+                    </ol>
+
+                    <div class="note-box">
+                        <strong>היפוך כללי $\alpha$ ו-$\beta$ במערכת גנץ (חשוב מאוד!):</strong><br>
+                        מכיוון שאנו הולכים מלמטה למעלה והפסיק מייצג $\lor$, הכללים הפוכים מאשר בעץ סמנטי:
+                        <ul>
+                            <li><strong>כלל $\beta_i$ (מסתמך על שורה אחת $i$):</strong> מאחד שני רכיבים הנמצאים <em>באותה שורה</em> (המופרדים בפסיק, כלומר $\lor$) לקשר מורכב אחד (כגון $\neg A, B \implies A \to B$ או $A, B \implies A \lor B$).</li>
+                            <li><strong>כלל $\alpha_{i,j}$ (מסתמך על שתי שורות $i, j$):</strong> מאחד שני ענפים נפרדים משתי שורות שונות לקשר "וגם" ($\land$) או שקילות ($\leftrightarrow$) או שלילת גרירה $\neg(A \to B)$ (ששקולה ל-$A \land \neg B$).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5: תרגיל 34 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. הוכחה מלאה במערכת ההיסק של גנץ – תרגיל 34</h2>
+                    <span class="objective-tag">תרגיל מסכם מלא</span>
+                </div>
+                <div class="theory-section">
+                    <p>בתרגיל זה נוכיח את שקילות הגרירה הבסיסית $(P \to Q) \leftrightarrow (\neg P \lor Q)$ בשני שלבים מלאים: תחילה בעזרת עץ סמנטי של השלילה, ולאחר מכן באמצעות שחזור ההוכחה הפורמלית ב-11 שורות במערכת גנץ.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex34')">הצג את תרגיל 34</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol34')">הצג פתרון מלא (עץ סמנטי + 11 שורות גנץ)</button>
+                    </div>
+
+                    <div id="ex34" class="panel panel-exercise">
+                        <h4>תרגיל 34:</h4>
+                        <p>הוכחו שנוסחת השקילות הבאה היא <strong>טאוטולוגיה</strong> (באמצעות עץ סמנטי ומערכת ההיסק של גנץ):</p>
+                        <div class="formula-display">
+                            $$(P \to Q) \leftrightarrow (\neg P \lor Q)$$
+                        </div>
+                    </div>
+
+                    <div id="sol34" class="panel panel-solution">
+                        <h4>פתרון תרגיל 34: שלב העץ הסמנטי ושלב ההוכחה בגנץ</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">חלק א': בניית העץ הסמנטי עבור שלילת הפסוק</span>
+                            <p>נשלול את הפסוק כולו: $\neg\big((P \to Q) \leftrightarrow (\neg P \lor Q)\big)$. שלילת שקילות $\neg(A \leftrightarrow B)$ מתפצלת לשני כיווני הגרירה השלולים: $\neg(A \to B)$ משמאל ו-$\neg(B \to A)$ מימין.</p>
+                            
+                            <div class="tree-box">
+                                <div class="tree-node-wrap">
+                                    <div class="tree-node"><strong>שורש:</strong> $\neg\big((P \to Q) \leftrightarrow (\neg P \lor Q)\big)$</div>
+                                    <div class="tree-children">
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-step-down">
+                                                <div class="tree-node"><strong>ענף שמאל (כיוון 1):</strong> $\neg\big((P \to Q) \to (\neg P \lor Q)\big)$</div>
+                                                <div class="tree-arrow">$\downarrow$</div>
+                                                <div class="tree-node">$(P \to Q),\; \neg(\neg P \lor Q)$</div>
+                                                <div class="tree-arrow">$\downarrow$</div>
+                                                <div class="tree-node">$(P \to Q),\; P,\; \neg Q$</div>
+                                            </div>
+                                            <div class="tree-children">
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node"><strong>עלה 1:</strong> $\mathbf{\neg P,\; P},\; \neg Q$</div>
+                                                    <div class="leaf-closed">$\otimes$ סתירה ($P, \neg P$)</div>
+                                                </div>
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node"><strong>עלה 2:</strong> $\mathbf{Q},\; P,\; \mathbf{\neg Q}$</div>
+                                                    <div class="leaf-closed">$\otimes$ סתירה ($Q, \neg Q$)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-step-down">
+                                                <div class="tree-node"><strong>ענף ימין (כיוון 2):</strong> $\neg\big((\neg P \lor Q) \to (P \to Q)\big)$</div>
+                                                <div class="tree-arrow">$\downarrow$</div>
+                                                <div class="tree-node">$(\neg P \lor Q),\; \neg(P \to Q)$</div>
+                                                <div class="tree-arrow">$\downarrow$</div>
+                                                <div class="tree-node">$(\neg P \lor Q),\; P,\; \neg Q$</div>
+                                            </div>
+                                            <div class="tree-children">
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node"><strong>עלה 3:</strong> $\mathbf{\neg P,\; P},\; \neg Q$</div>
+                                                    <div class="leaf-closed">$\otimes$ סתירה ($P, \neg P$)</div>
+                                                </div>
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node"><strong>עלה 4:</strong> $\mathbf{Q},\; P,\; \mathbf{\neg Q}$</div>
+                                                    <div class="leaf-closed">$\otimes$ סתירה ($Q, \neg Q$)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p>כל 4 העלים נסגרו ($\otimes$). כעת נשחזר כל עלה מלמטה למעלה תוך <strong>שלילת הליטרלים</strong> שבו.</p>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">חלק ב': הוכחה פורמלית במערכת ההיסק של גנץ (11 שורות)</span>
+                            <table class="gentzen-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 60px; text-align: center;">שורה</th>
+                                        <th style="width: 310px; direction: ltr; text-align: left;">הביטוי היכיח (גנץ)</th>
+                                        <th style="width: 110px; text-align: center;">כלל / הסתמכות</th>
+                                        <th>הסבר והיגיון השחזור</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(1)</td>
+                                        <td class="gentzen-formula">$\vdash P,\; \neg P,\; Q$</td>
+                                        <td class="gentzen-rule">$\text{axiom}$</td>
+                                        <td>שלילת הליטרלים של עלה 1 ($\neg P, P, \neg Q$). מכיל $P$ ו-$\neg P$ המופרדים בפסיק ($\lor$), ולכן זו אקסיומה.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(2)</td>
+                                        <td class="gentzen-formula">$\vdash Q,\; \neg Q,\; \neg P$</td>
+                                        <td class="gentzen-rule">$\text{axiom}$</td>
+                                        <td>שלילת הליטרלים של עלה 2 ($Q, P, \neg Q$). מכיל $Q$ ו-$\neg Q$, ולכן זו אקסיומה.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(3)</td>
+                                        <td class="gentzen-formula">$\vdash P,\; (\neg P \lor Q)$</td>
+                                        <td class="gentzen-rule">$\beta_1$</td>
+                                        <td>מסתמך על שורה 1: מאחדים את $\neg P, Q$ (שמשמעותם $\neg P \lor Q$) לנוסחה אחת $(\neg P \lor Q)$.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(4)</td>
+                                        <td class="gentzen-formula">$\vdash \neg Q,\; (\neg P \lor Q)$</td>
+                                        <td class="gentzen-rule">$\beta_2$</td>
+                                        <td>מסתמך על שורה 2: מאחדים את $Q, \neg P$ לנוסחה $(\neg P \lor Q)$.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(5)</td>
+                                        <td class="gentzen-formula">$\vdash \neg(P \to Q),\; (\neg P \lor Q)$</td>
+                                        <td class="gentzen-rule">$\alpha_{3,4}$</td>
+                                        <td>איחוד שורות 3 ו-4: הרכיבים $P$ ו-$\neg Q$ מתאחדים ל-$P \land \neg Q$, ששקול לשלילת הגרירה $\neg(P \to Q)$.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(6)</td>
+                                        <td class="gentzen-formula">$\vdash \big((P \to Q) \to (\neg P \lor Q)\big)$</td>
+                                        <td class="gentzen-rule">$\beta_5$</td>
+                                        <td>מסתמך על שורה 5: הביטוי $\neg A \lor B$ הופך לגרירה $A \to B$. הושלם הכיוון הראשון!</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(7)</td>
+                                        <td class="gentzen-formula">$\vdash P,\; (P \to Q)$</td>
+                                        <td class="gentzen-rule">$\beta_1$</td>
+                                        <td>תחילת החצי הימני של העץ: משורה 1 ($P, \neg P, Q$) מאחדים את $\neg P, Q$ לגרירה $(P \to Q)$.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(8)</td>
+                                        <td class="gentzen-formula">$\vdash \neg Q,\; (P \to Q)$</td>
+                                        <td class="gentzen-rule">$\beta_2$</td>
+                                        <td>משורה 2 ($Q, \neg Q, \neg P$) מאחדים את $Q, \neg P$ לגרירה $(P \to Q)$.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(9)</td>
+                                        <td class="gentzen-formula">$\vdash \neg(\neg P \lor Q),\; (P \to Q)$</td>
+                                        <td class="gentzen-rule">$\alpha_{7,8}$</td>
+                                        <td>איחוד שורות 7 ו-8: $P$ ו-$\neg Q$ מתאחדים ל-$P \land \neg Q$, ששקול לשלילת הדיסיונקציה $\neg(\neg P \lor Q)$.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(10)</td>
+                                        <td class="gentzen-formula">$\vdash \big((\neg P \lor Q) \to (P \to Q)\big)$</td>
+                                        <td class="gentzen-rule">$\beta_9$</td>
+                                        <td>מסתמך על שורה 9: הופך את $\neg(\neg P \lor Q), (P \to Q)$ לגרירה הכיוון השני.</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: center; font-weight: bold;">(11)</td>
+                                        <td class="gentzen-formula">$\vdash \big((P \to Q) \leftrightarrow (\neg P \lor Q)\big)$</td>
+                                        <td class="gentzen-rule">$\alpha_{6,10}$</td>
+                                        <td>איחוד שורות 6 ו-10: חיבור שני כיווני הגרירה נותן את השקילות המבוקשת!</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>סיכום ההוכחה:</strong> הגענו בשורה 11 לנוסחה המקורית $\vdash \big((P \to Q) \leftrightarrow (\neg P \lor Q)\big)$ מתוך אקסיומות גנץ בלבד, ולכן הטענה יכיחה והיא <strong>טאוטולוגיה</strong>. <strong>מ.ש.ל.</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        // תמיכה בסנכרון ערכת נושא מול חלון אב (אם קיים)
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        // פתיחה וסגירה של חלוניות תרגילים ופתרונות
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

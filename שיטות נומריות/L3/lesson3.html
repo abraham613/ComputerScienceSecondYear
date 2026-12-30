@@ -404,46 +404,89 @@
                     <p><strong>תרגיל:</strong> מצא קירוב לשורש הפונקציה $f(x) = e^x - 3x$ בעזרת שיטת המיתר עם נקודות התחלה $x_0 = 1, x_1 = 2$ וטולרנס $\varepsilon_f = 0.01$.</p>
                 </div>
                 <div class="interactive-buttons">
-                    <button class="btn btn-example" onclick="togglePanel('ex4_sol')">הצג פתרון מלא (כל האיטרציות 1 עד 6)</button>
+                    <button class="btn btn-example" onclick="togglePanel('ex4_sol')">הצג טבלת איטרציות מלאה (איטרציות 1 עד 6)</button>
                 </div>
                 <div id="ex4_sol" class="panel panel-example">
-                    <h4>חישובי הכנה:</h4>
-                    <ul>
-                        <li>$f(x_0) = f(1) = e^1 - 3 \approx -0.2817$</li>
-                        <li>$f(x_1) = f(2) = e^2 - 6 \approx 1.3890$</li>
-                    </ul>
-
-                    <h4>כל שלבי האיטרציות מפורשים:</h4>
-                    <ul>
-                        <li><strong>איטרציה 1 ($k=1$):</strong>
-                            $$x_2 = 2 - 1.3890 \cdot \frac{2 - 1}{1.3890 - (-0.2817)} \approx 1.1683$$
-                            $f(x_2) = e^{1.1683} - 3(1.1683) \approx -0.2883 \implies |-0.2883| \not< 0.01$ (ממשיכים).
-                        </li>
-                        <li><strong>איטרציה 2 ($k=2$):</strong>
-                            $$x_3 = 1.1683 - (-0.2883) \cdot \frac{1.1683 - 2}{-0.2883 - 1.3890} \approx 1.3115$$
-                            $f(x_3) = e^{1.3115} - 3(1.3115) \approx -0.2227 \implies |-0.2227| \not< 0.01$ (ממשיכים).
-                        </li>
-                        <li><strong>איטרציה 3 ($k=3$):</strong>
-                            $$x_4 = 1.3115 - (-0.2227) \cdot \frac{1.3115 - 1.1683}{-0.2227 - (-0.2883)} \approx 1.7963$$
-                            $f(x_4) = e^{1.7963} - 3(1.7963) \approx 0.6384 \implies |0.6384| \not< 0.01$ (ממשיכים).
-                        </li>
-                        <li><strong>איטרציה 4 ($k=4$):</strong>
-                            $$x_5 = 1.7963 - 0.6384 \cdot \frac{1.7963 - 1.3115}{0.6384 - (-0.2227)} \approx 1.4371$$
-                            $f(x_5) = e^{1.4371} - 3(1.4371) \approx -0.1030 \implies |-0.1030| \not< 0.01$ (ממשיכים).
-                        </li>
-                        <li><strong>איטרציה 5 ($k=5$):</strong>
-                            $$x_6 = 1.4371 - (-0.1030) \cdot \frac{1.4371 - 1.7963}{-0.1030 - 0.6384} \approx 1.4871$$
-                            $f(x_6) = e^{1.4871} - 3(1.4871) \approx -0.0371 \implies |-0.0371| \not< 0.01$ (ממשיכים).
-                        </li>
-                        <li><strong>איטרציה 6 ($k=6$):</strong>
-                            $$x_7 = 1.4871 - (-0.0371) \cdot \frac{1.4871 - 1.4371}{-0.0371 - (-0.1030)} \approx 1.5153$$
-                            $f(x_7) = e^{1.5153} - 3(1.5153) \approx 0.004916$
-                        </li>
-                    </ul>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>איטרציה ($k$)</th>
+                                <th>$x_{k-1}$</th>
+                                <th>$x_k$</th>
+                                <th>$f(x_{k-1})$</th>
+                                <th>$f(x_k)$</th>
+                                <th>$x_{k+1} = x_k - f(x_k) \cdot \frac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}$</th>
+                                <th>$f(x_{k+1})$</th>
+                                <th>בדיקת עצירה ($|f(x_{k+1})| < 0.01$)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>$1$</td>
+                                <td>$2$</td>
+                                <td>$-0.2817$</td>
+                                <td>$1.3890$</td>
+                                <td>$1.1683$</td>
+                                <td>$-0.2883$</td>
+                                <td>$|-0.2883| \not< 0.01 \implies$ ממשיכים</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>$2$</td>
+                                <td>$1.1683$</td>
+                                <td>$1.3890$</td>
+                                <td>$-0.2883$</td>
+                                <td>$1.3115$</td>
+                                <td>$-0.2227$</td>
+                                <td>$|-0.2227| \not< 0.01 \implies$ ממשיכים</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>$1.1683$</td>
+                                <td>$1.3115$</td>
+                                <td>$-0.2883$</td>
+                                <td>$-0.2227$</td>
+                                <td>$1.7963$</td>
+                                <td>$0.6384$</td>
+                                <td>$|0.6384| \not< 0.01 \implies$ ממשיכים</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>$1.3115$</td>
+                                <td>$1.7963$</td>
+                                <td>$-0.2227$</td>
+                                <td>$0.6384$</td>
+                                <td>$1.4371$</td>
+                                <td>$-0.1030$</td>
+                                <td>$|-0.1030| \not< 0.01 \implies$ ממשיכים</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>$1.7963$</td>
+                                <td>$1.4371$</td>
+                                <td>$0.6384$</td>
+                                <td>$-0.1030$</td>
+                                <td>$1.4871$</td>
+                                <td>$-0.0371$</td>
+                                <td>$|-0.0371| \not< 0.01 \implies$ ממשיכים</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>$1.4371$</td>
+                                <td>$1.4871$</td>
+                                <td>$-0.1030$</td>
+                                <td>$-0.0371$</td>
+                                <td>$\mathbf{1.5153}$</td>
+                                <td>$\mathbf{0.004916}$</td>
+                                <td>$|0.004916| < 0.01 \implies$ <strong>עוצרים!</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
 
                     <div class="highlight-box">
-                        <strong>בדיקת תנאי עצירה:</strong> $|f(x_7)| = 0.004916 < 0.01$. <br>
-                        תנאי העצירה מתקיים, ולכן הקירוב הסופי הוא $\mathbf{x_7 = 1.5153}$.
+                        <strong>מסקנה:</strong> $|f(x_7)| = 0.004916 < 0.01$. <br>
+                        תנאי העצירה מתקיים באיטרציה 6, ולכן הקירוב הסופי הוא $\mathbf{x_7 = 1.5153}$.
                     </div>
                 </div>
             </section>
@@ -679,3 +722,4 @@
     </script>
 </body>
 </html>
+```[cite: 25]

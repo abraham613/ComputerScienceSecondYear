@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - סיכום שיעור 5: שלמות קשרים ועצים סמנטיים</title>
+    <!-- MathJax CDN script for rendering mathematical expressions -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .practice-btn-nav {
+            display: block;
+            width: 100%;
+            background-color: #d35400;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s, background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .practice-btn-nav:hover {
+            opacity: 0.9;
+            background-color: #e67e22;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.65;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 8px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+            margin-top: 12px;
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-right: 3px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .sub-question-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 10px 0;
+            font-size: 1.05rem;
+            background-color: rgba(0, 0, 0, 0.03);
+            padding: 10px 14px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-color);
+            overflow-x: auto;
+        }
+
+        .step-explanation {
+            margin-top: 10px;
+            line-height: 1.65;
+        }
+
+        .tree-box {
+            direction: ltr;
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.03);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            margin: 12px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            line-height: 1.7;
+            overflow-x: auto;
+        }
+
+        .leaf-open {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .leaf-closed {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .note-blue {
+            color: #2980b9;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב - סיכום שיעור</h1>
+        <h2>המשך שלמות קבוצות קשרים ($\neg$ ו-$\downarrow$) ומבוא לעצים סמנטיים</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. הוכחה שקבוצת הקשרים $\{\neg\}$ אינה שלמה</a></li>
+                <li><a href="#topic-2">2. הוכחה שקבוצת הקשרים $\{\downarrow\}$ (NOR) שלמה</a></li>
+                <li><a href="#topic-3">3. מבוא לעץ סמנטי והגדרות בסיס</a></li>
+                <li><a href="#topic-4">4. אלגוריתם בניית עץ סמנטי ודוגמת סיפוק</a></li>
+                <li><a href="#topic-5">5. הוכחת סתירה בעץ סמנטי והשפעת סדר הפירוק</a></li>
+            </ul>
+            <a href="practice5.html" class="practice-btn-nav">📝 שיעור תרגיל</a>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. משפט: קבוצת הקשרים $\{\neg\}$ אינה שלמה</h2>
+                    <span class="objective-tag">אי-שלימות קשרים</span>
+                </div>
+                <div class="theory-section">
+                    <p>המטרה היא להוכיח שקבוצת הקשרים המכילה רק את קשר השלילה ($\neg$) אינה מספיקה כדי להביע כל פסוק בלוגיקה הפסוקית.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>אסטרטגיית ההוכחה (אינווריאנט / שמורת אינדוקציה):</strong><br>
+                        נראה שאף פסוק שנבנה בעזרת $\neg$ בלבד (מתוך אוסף הפסוקים $A_{\{\neg\}}$) אינו יכול להיות <strong>טאוטולוגיה</strong>. מכיוון שקיימות טאוטולוגיות בלוגיקה (כגון $p \lor \neg p$), נובע מיד ש-$\{\neg\}$ אינה שלמה.
+                    </div>
+                    <p><span class="note-blue">הערת מרצה (פירוש המושג השמה):</span> השמה $V$ היא פונקציה הקובעת ערך אמת ($T$ או $F$) לכל הפסוקים האטומיים המופיעים בפסוק $\alpha$, ומתוך כך נקבע ערך האמת של הפסוק המורכב כולו $\bar{V}(\alpha)$.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_not_complete')">הצג תרגילים והוכחת המשפט</button>
+                </div>
+
+                <div id="ex_not_complete" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">הוכחה באינדוקציה מבנית: לכל $\alpha \in A_{\{\neg\}}$ קיימות 2 השמות עם ערכי אמת הפוכים</div>
+                        <p>הוכח כי לכל פסוק $\alpha \in A_{\{\neg\}}$ קיימות שתי השמות $V_1, V_2$ כך ש-$\bar{V}_1(\alpha) = T$ ו-$\bar{V}_2(\alpha) = F$, והסק מכך כי $\{\neg\}$ אינה קבוצת קשרים שלמה.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_not_complete')">הצג פתרון</button>
+                        
+                        <div id="sol_not_complete" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <p><strong>בסיס האינדוקציה:</strong> עבור פסוק אטומי $p$ כלשהו, מעצם ההגדרה של משתנה פסוקי קיימות שתי השמות אפשריות עבורו:</p>
+                                <div class="math-block">
+                                    $$V_1(p) = T, \qquad V_2(p) = F$$
+                                </div>
+
+                                <p><strong>הנחת האינדוקציה:</strong> נניח שעבור פסוק $\alpha \in A_{\{\neg\}}$ כלשהו מתקיים שיש לו שתי השמות $V_1, V_2$ המקיימות:</p>
+                                <div class="math-block">
+                                    $$\bar{V}_1(\alpha) = T, \qquad \bar{V}_2(\alpha) = F$$
+                                </div>
+
+                                <p><strong>צעד האינדוקציה:</strong> נבדוק את הפסוק המורכב $(\neg \alpha)$ תחת אותן שתי השמות בדיוק. לפי טבלת האמת של שלילה:</p>
+                                <div class="math-block">
+                                    $$\bar{V}_1(\neg \alpha) = F, \qquad \bar{V}_2(\neg \alpha) = T$$
+                                </div>
+                                <p>כלומר, גם לפסוק $(\neg \alpha)$ יש השמה שנותנת לו $T$ והשמה שנותנת לו $F$ (התפקידים של $V_1$ ו-$V_2$ פשוט התחלפו).</p>
+
+                                <p><strong>מסקנה:</strong> לכל פסוק $\alpha \in A_{\{\neg\}}$ קיימת לפחות השמה אחת שמחזירה לו ערך אמת $F$. לכן, לא ניתן לייצר טאוטולוגיה (פסוק שערכו תמיד $T$ בכל השמה) באמצעות $\{\neg\}$ בלבד, ומכאן שקבוצת הקשרים $\{\neg\}$ <strong>אינה שלמה</strong> (מ.ש.ל).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. משפט: קבוצת הקשרים $\{\downarrow\}$ (NOR) הינה שלמה</h2>
+                    <span class="objective-tag">שלימות קשר יחיד</span>
+                </div>
+                <div class="theory-section">
+                    <p>הקשר הבינארי $\downarrow$ נקרא <strong>NOR</strong> (קיצור של Not-OR, או "חץ פירס"). משמעותו הסמנטית היא שלילה של "או":</p>
+                    <div class="math-block">
+                        $$\alpha \downarrow \beta \equiv \neg(\alpha \lor \beta)$$
+                    </div>
+                    <p>כלומר, הביטוי $\alpha \downarrow \beta$ מקבל ערך אמת $T$ <strong>רק כאשר שני הצדדים הם שקר ($F$)</strong>.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>שיטת ההוכחה:</strong> אנו יודעים שקבוצות הקשרים $\{\neg, \lor\}$ ו-$\{\neg, \land, \lor\}$ הן שלמות. לכן, כדי להוכיח ש-$\{\downarrow\}$ שלמה, מספיק להראות שניתן להביע את $\neg$, $\lor$ ו-$\land$ באמצעות הקשר $\downarrow$ בלבד.
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_nor_complete')">הצג תרגילים והוכחה אלגברית</button>
+                </div>
+
+                <div id="ex_nor_complete" class="panel panel-exercises">
+                    
+                    <!-- סעיף א: שלילה -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף א': הבעת קשר השלילה ($\neg \alpha$) באמצעות $\downarrow$</div>
+                        <p>הראה כיצד ניתן לכתוב את הפסוק $\neg \alpha$ בעזרת הקשר $\downarrow$ בלבד.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_nor_1')">הצג פתרון</button>
+                        <div id="sol_nor_1" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <div class="math-block">
+                                    $$\neg \alpha \equiv \neg(\alpha \lor \alpha) \equiv \alpha \downarrow \alpha$$
+                                </div>
+                                <ul>
+                                    <li><strong>מעבר 1 ($\neg\alpha \equiv \neg(\alpha \lor \alpha)$):</strong> לפי חוק האידמפוטנטיות (חוק החזקה), $\alpha \lor \alpha \equiv \alpha$.</li>
+                                    <li><strong>מעבר 2 ($\neg(\alpha \lor \alpha) \equiv \alpha \downarrow \alpha$):</strong> לפי הגדרת הקשר $\downarrow$ (`nor`).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- סעיף ב: או -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ב': הבעת קשר ה-"או" ($\alpha \lor \beta$) באמצעות $\downarrow$</div>
+                        <p>הראה כיצד ניתן לכתוב את הפסוק $\alpha \lor \beta$ בעזרת הקשר $\downarrow$ בלבד.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_nor_2')">הצג פתרון</button>
+                        <div id="sol_nor_2" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <div class="math-block">
+                                    $$\alpha \lor \beta \equiv \neg[\neg(\alpha \lor \beta)] \equiv \neg(\alpha \downarrow \beta) \equiv (\alpha \downarrow \beta) \downarrow (\alpha \downarrow \beta)$$
+                                </div>
+                                <ul>
+                                    <li><strong>מעבר 1:</strong> חוק השלילה הכפולה (אלימינציית שלילה כפולה).</li>
+                                    <li><strong>מעבר 2:</strong> החלפת החלק הפנימי $\neg(\alpha \lor \beta)$ ב-$\alpha \downarrow \beta$ לפי הגדרת `nor`.</li>
+                                    <li><strong>מעבר 3:</strong> שימוש בנוסחת השלילה מסעיף א' ($\neg X \equiv X \downarrow X$) עבור הביטוי $X = (\alpha \downarrow \beta)$.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- סעיף ג: וגם -->
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ג': הבעת קשר ה-"וגם" ($\alpha \land \beta$) באמצעות $\downarrow$</div>
+                        <p>הראה כיצד ניתן לכתוב את הפסוק $\alpha \land \beta$ בעזרת הקשר $\downarrow$ בלבד.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_nor_3')">הצג פתרון</button>
+                        <div id="sol_nor_3" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <div class="math-block">
+                                    $$\alpha \land \beta \equiv (\neg(\neg\alpha)) \land (\neg(\neg\beta)) \equiv \neg((\neg\alpha) \lor (\neg\beta)) \equiv (\neg\alpha) \downarrow (\neg\beta) \equiv (\alpha \downarrow \alpha) \downarrow (\beta \downarrow \beta)$$
+                                </div>
+                                <ul>
+                                    <li><strong>מעבר 1:</strong> חוק השלילה הכפולה על כל אחד מהאגפים.</li>
+                                    <li><strong>מעבר 2:</strong> חוקי דה-מורגן — הוצאת שלילה החוצה והפיכת $\land$ ל-$\lor$.</li>
+                                    <li><strong>מעבר 3:</strong> הגדרת `nor` על הביטוי $\neg((\neg\alpha) \lor (\neg\beta))$.</li>
+                                    <li><strong>מעבר 4:</strong> החלפת $\neg\alpha$ ו-$\neg\beta$ בביטויים השקולים מסעיף א': $(\alpha \downarrow \alpha)$ ו-$(\beta \downarrow \beta)$.</li>
+                                </ul>
+                                <p><strong>מסקנה:</strong> הצלחנו לבטא את $\neg$, $\lor$ ו-$\land$ בעזרת $\downarrow$ בלבד, ולכן <strong>$\{\downarrow\}$ הינה קבוצת קשרים שלמה</strong> (מ.ש.ל).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. מבוא לעץ סמנטי והגדרות בסיס</h2>
+                    <span class="objective-tag">עצים סמנטיים</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>עץ סמנטי</strong> הוא שיטה גרפית יעילה ושיטתית להוכחת <strong>סיפוק נוסחה</strong> (מציאת השמה אחת לפחות שנותנת לנוסחה ערך אמת $T$), מבלי לבנות טבלת אמת מלאה.</p>
+
+                    <div class="highlight-box">
+                        <strong>שימושים מרכזיים של העץ הסמנטי:</strong>
+                        <ul>
+                            <li><strong>הוכחת ספיקות:</strong> אם קיים בעץ לפחות <strong>עלה פתוח אחד</strong>, הנוסחה ספיקה (וניתן לקרוא את ההשמה המספקת מתוך אותו ענף).</li>
+                            <li><strong>הוכחת סתירה:</strong> כדי להוכיח שנוסחה היא סתירה, יש להראות שלא קיים סיפוק כלל בכל העץ — כלומר, <strong>כל העלים סגורים</strong>.</li>
+                            <li><strong>הוכחת טאוטולוגיה:</strong> כדי להוכיח שפסוק $\varphi$ הוא טאוטולוגיה, בונים עץ סמנטי עבור <strong>שלילת הפסוק ($\neg \varphi$)</strong> ומראים שהיא <strong>סתירה</strong> (כל העלים נסגרים).</li>
+                        </ul>
+                    </div>
+
+                    <h3 style="margin-top: 15px; color: var(--accent-color);">הגדרות יסוד:</h3>
+                    <ul>
+                        <li><strong>ליטרל (Literal):</strong> פסוק אטומי (כגון $p$) או שלילה של פסוק אטומי (כגון $\neg p$).</li>
+                        <li><strong>זוג משלימים:</strong> לכל פסוק $A$, הקבוצה $\{A, \neg A\}$ נקראת זוג משלימים.<br>
+                        <span class="note-blue">משמעות סמנטית:</span> $A \land \neg A \equiv F$, כלומר לא ייתכן שגם $A$ וגם $\neg A$ יקבלו ערך אמת $T$ באותה השמה — ולכן הופעת זוג משלימים יוצרת <strong>עלה סגור</strong>.</li>
+                        <li><strong>ספיקות של קבוצת ליטרלים:</strong>
+                            <ul>
+                                <li>קבוצה של ליטרלים <strong>ניתנת לסיפוק</strong> אם <strong>אין בה</strong> זוג משלימים.</li>
+                                <li>קבוצה של פסוקים <strong>לא ניתנת לסיפוק</strong> אם <strong>יש בה</strong> זוג משלימים.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_literals')">הצג דוגמה לזיהוי ליטרלים וזוגות משלימים</button>
+                </div>
+
+                <div id="ex_literals" class="panel panel-example">
+                    <h4>בדיקת קבוצות ליטרלים:</h4>
+                    <ul>
+                        <li><strong>הקבוצה $\{p, \neg q, r\}$:</strong> כולם ליטרלים (אטומים או שלילות של אטומים). אין בה אף משתנה שמופיע גם בחיוב וגם בשלילה, ולכן היא <strong>ניתנת לסיפוק</strong> על ידי ההשמה: $V(p)=T, \; V(q)=F, \; V(r)=T$.</li>
+                        <li><strong>הקבוצה $\{p, \neg q, \neg p\}$:</strong> מכילה את הזוג המשלים $\{p, \neg p\}$. מכיוון ש-$p \land \neg p \equiv F$, הקבוצה <strong>אינה ניתנת לסיפוק</strong>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. איך בונים עץ סמנטי? (אלגוריתם ודוגמת סיפוק)</h2>
+                    <span class="objective-tag">בניית עץ ודוגמה 1</span>
+                </div>
+                <div class="theory-section">
+                    <p>בניית עץ סמנטי מתבצעת מלמעלה למטה על פי ארבעה כללים ברורים:</p>
+                    <ol>
+                        <li><strong>שורש העץ:</strong> בשורש העץ (למעלה) שמים את הביטוי המלא שאותו רוצים לבדוק.</li>
+                        <li><strong>צמתים פנימיים:</strong> בצמתים הפנימיים שמים את הפירוק של הביטוי של הצומת שמעליו:
+                            <ul>
+                                <li>קשר <strong>"וגם" ($\land$)</strong> דורש ששני האגפים יתקיימו יחד — לכן מפרקים אותם <strong>באותו ענף</strong> (מופרדים בפסיק).</li>
+                                <li>קשר <strong>"או" ($\lor$)</strong> מסתפק בכך שלפחות אחד מהאגפים יתקיים — לכן הוא <strong>מפצל את העץ לשני ענפים נפרדים</strong> (ימין ושמאל), כאשר כל שאר הפסוקים שבענף ממשיכים אל שני הענפים.</li>
+                            </ul>
+                        </li>
+                        <li><strong>עצירה בעלים (ליטרלים):</strong> כאשר מגיעים בענף לליטרלים בלבד, לא ממשיכים לפרק ומדובר ב<strong>עלה</strong>. מחפשים זוג משלימים בענף:
+                            <ul>
+                                <li>אם קיים זוג משלימים $\leftarrow$ העלה <strong>סגור</strong> (מסומן ב-$\otimes$).</li>
+                                <li>אם לא קיים זוג משלימים $\leftarrow$ העלה <strong>פתוח</strong> (מסומן ב-$\odot$).</li>
+                            </ul>
+                        </li>
+                        <li><strong>המשך פירוק:</strong> כל עוד לא הגענו לליטרלים בלבד בענף, ממשיכים לפרק את הנוסחאות המורכבות, <em>אלא אם כבר הופיע זוג משלימים</em> (שאז הענף נסגר מיד ואין טעם להמשיך לפרק אותו).</li>
+                    </ol>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_tree_1')">הצג תרגיל מהשיעור: בדיקת סיפוק בעץ סמנטי</button>
+                </div>
+
+                <div id="ex_tree_1" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">דוגמה 1: בדוק באמצעות עץ סמנטי האם הפסוק $p \land (\neg q \lor \neg p)$ ניתן לסיפוק</div>
+                        <p>בנה את העץ הסמנטי עבור הנוסחה, סמן עלים פתוחים וסגורים, ומצא השמה מספקת במידה וקיימת.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_tree_1')">הצג פתרון</button>
+                        
+                        <div id="sol_tree_1" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <p><strong>שלבי בניית העץ:</strong></p>
+                                <div class="tree-box">
+                                    $p \land (\neg q \lor \neg p)$<br>
+                                    $\downarrow$<br>
+                                    $p, \; (\neg q \lor \neg p)$<br>
+                                    $\swarrow \qquad \qquad \searrow$<br>
+                                    $p, \; \neg q \qquad \qquad p, \; \neg p$<br>
+                                    $\downarrow \qquad \qquad \qquad \downarrow$<br>
+                                    <span class="leaf-open">$\odot$ (עלה פתוח)</span> \qquad <span class="leaf-closed">$\otimes$ (עלה סגור)</span>
+                                </div>
+                                <ul>
+                                    <li><strong>שלב 1 (שורש):</strong> מציבים בראש העץ את $p \land (\neg q \lor \neg p)$.</li>
+                                    <li><strong>שלב 2 (פירוק $\land$):</strong> מפרקים את הקשר הראשי $\land$ לשני רכיבים באותו ענף: $p$ ו-$(\neg q \lor \neg p)$.</li>
+                                    <li><strong>שלב 3 (פירוק $\lor$):</strong> מפרקים את $(\neg q \lor \neg p)$ לשני ענפים נפרדים, תוך שמירה על $p$ בשניהם:
+                                        <ul>
+                                            <li><strong>ענף שמאלי:</strong> מתקבלים הליטרלים $p, \neg q$. אין זוג משלימים ולכן זהו <strong>עלה פתוח ($\odot$)</strong>.</li>
+                                            <li><strong>ענף ימני:</strong> מתקבלים הליטרלים $p, \neg p$. קיים זוג משלימים $\{p, \neg p\}$ ולכן זהו <strong>עלה סגור ($\otimes$)</strong>.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                                <p><strong>מסקנה והשמה מספקת:</strong> מכיוון שיש בעץ עלה פתוח ($\odot$), הפסוק $p \land (\neg q \lor \neg p)$ <strong>ניתן לסיפוק</strong>. מתוך הענף השמאלי ($p, \neg q$) נקבל את ההשמה המספקת:</p>
+                                <div class="math-block">
+                                    $$V(p) = T, \qquad V(q) = F$$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. הוכחת סתירה בעץ סמנטי והשפעת סדר הפירוק</h2>
+                    <span class="objective-tag">דוגמה 2 + מבוא לאלפא וביתא</span>
+                </div>
+                <div class="theory-section">
+                    <p>כאשר בונים עץ סמנטי לנוסחה המכילה מספר קשרים לוגיים, ניתן לבחור איזה קשר לפרק קודם. סדר הפירוק עשוי לשנות את צורת העץ או את מספר הצמתים, אך <strong>התוצאה הסופית (האם הנוסחה ספיקה או סתירה) לעולם אינה משתנה</strong>.</p>
+                    <div class="highlight-box">
+                        <strong>כלל אצבע יעיל לבניית עצים:</strong> תמיד עדיף לפרק קודם כל את הקשרים <strong>שאינם מפצלים</strong> (כמו $\land$, הנקראים בהמשך <em>כללי אלפא</em>) לפני שמפרקים קשרים <strong>שמפצלים לענפים</strong> (כמו $\lor$, הנקראים בהמשך <em>כללי ביתא</em>). כך מונעים שכפול מיותר של פירוקים בשני ענפים שונים!
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_tree_2')">הצג תרגיל מהשיעור: הוכחת סתירה בשני סדרי פירוק</button>
+                </div>
+
+                <div id="ex_tree_2" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">דוגמה 2: הוכח באמצעות עץ סמנטי שהפסוק $(p \lor q) \land (\neg p \land \neg q)$ הינו סתירה</div>
+                        <p>הצג את בניית העץ בשני סדרי פירוק שונים (פירוק $\land$ תחילה לעומת פירוק $\lor$ תחילה) והסק כי הפסוק אינו ניתן לסיפוק.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_tree_2')">הצג פתרון</button>
+                        
+                        <div id="sol_tree_2" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <p><strong>דרך א' (המומלצת): פירוק ה-"וגם" ($\land$) לפני ה-"או" ($\lor$)</strong></p>
+                                <div class="tree-box">
+                                    $(p \lor q) \land (\neg p \land \neg q)$<br>
+                                    $\downarrow$<br>
+                                    $(p \lor q), \; (\neg p \land \neg q)$<br>
+                                    $\downarrow$<br>
+                                    $(p \lor q), \; \neg p, \; \neg q$<br>
+                                    $\swarrow \qquad \qquad \searrow$<br>
+                                    $p, \; \neg p, \; \neg q \qquad \qquad q, \; \neg p, \; \neg q$<br>
+                                    $\downarrow \qquad \qquad \qquad \qquad \downarrow$<br>
+                                    <span class="leaf-closed">$\otimes$ (זוג: $p, \neg p$)</span> \qquad <span class="leaf-closed">$\otimes$ (זוג: $q, \neg q$)</span>
+                                </div>
+                                <p>בדרך זו פירקנו תחילה את $(\neg p \land \neg q)$ פעם אחת בלבד באותו ענף ל-$\neg p, \neg q$, ורק בסוף פיצלנו את $(p \lor q)$ לשני ענפים.</p>
+
+                                <hr style="margin: 15px 0; border: 0; border-top: 1px dashed var(--border-color);">
+
+                                <p><strong>דרך ב': פירוק ה-"או" ($\lor$) לפני ה-"וגם" ($\land$)</strong></p>
+                                <div class="tree-box">
+                                    $(p \lor q) \land (\neg p \land \neg q)$<br>
+                                    $\downarrow$<br>
+                                    $(p \lor q), \; (\neg p \land \neg q)$<br>
+                                    $\swarrow \qquad \qquad \qquad \searrow$<br>
+                                    $p, \; (\neg p \land \neg q) \qquad \qquad q, \; (\neg p \land \neg q)$<br>
+                                    $\downarrow \qquad \qquad \qquad \qquad \downarrow$<br>
+                                    $p, \; \neg p, \; \neg q \qquad \qquad q, \; \neg p, \; \neg q$<br>
+                                    $\downarrow \qquad \qquad \qquad \qquad \downarrow$<br>
+                                    <span class="leaf-closed">$\otimes$ (זוג: $p, \neg p$)</span> \qquad <span class="leaf-closed">$\otimes$ (זוג: $q, \neg q$)</span>
+                                </div>
+                                <p>בדרך זו נאלצנו לפרק את $(\neg p \land \neg q)$ פעמיים (פעם בכל ענף), אך הגענו לאותם עלים בדיוק.</p>
+
+                                <p><strong>מסקנה סופית:</strong> בשני העצים, <strong>כל העלים סגורים ($\otimes$)</strong> (בענף השמאלי מתקבל הזוג המשלים $\{p, \neg p\}$ ובענף הימני מתקבל הזוג המשלים $\{q, \neg q\}$). לכן הפסוק $(p \lor q) \land (\neg p \land \neg q)$ <strong>אינו ניתן לסיפוק, ולכן הוא סתירה</strong> (מ.ש.ל).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה בשינוי מצב לילה/יום דינמי וסנכרון מול דף האב
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+            // רענון נוסחאות מתמטיות בעת פתיחת חלונית
+            if (window.MathJax && panel.classList.contains('open')) {
+                MathJax.typesetPromise([panel]);
+            }
+        }
+    </script>
+</body>
+</html>

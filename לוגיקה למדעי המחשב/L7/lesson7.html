@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - סיכום שיעור: קונטרה-פוזיטיב, שלילה כפולה, כללי החלשה ולוגיקה מסדר ראשון</title>
+    <!-- MathJax CDN script for rendering mathematical expressions -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .practice-btn-nav {
+            display: block;
+            width: 100%;
+            background-color: #d35400;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s, background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .practice-btn-nav:hover {
+            opacity: 0.9;
+            background-color: #e67e22;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.65;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 8px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+            margin-top: 12px;
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-right: 3px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background-color: rgba(231, 76, 60, 0.08);
+            border-right: 3px solid var(--danger-color);
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .sub-question-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 10px 0;
+            font-size: 1.05rem;
+            background-color: rgba(0, 0, 0, 0.03);
+            padding: 10px 14px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-color);
+            overflow-x: auto;
+        }
+
+        .step-explanation {
+            margin-top: 10px;
+            line-height: 1.65;
+        }
+
+        .note-blue {
+            color: #2980b9;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .note-red {
+            color: #e74c3c;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            direction: rtl;
+            text-align: center;
+            font-size: 0.98rem;
+        }
+
+        .rules-table th, .rules-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .rules-table th {
+            background-color: rgba(52, 152, 219, 0.14);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב - סיכום שיעור</h1>
+        <h2>משפט Contra-positive, חוק השלילה הכפולה, כללי החלשה (Weakening) ולוגיקה מסדר ראשון</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. משפט Contra-positive</a></li>
+                <li><a href="#topic-2">2. חוק השלילה הכפולה והיפוך Contra-positive</a></li>
+                <li><a href="#topic-3">3. היפוך שלילה כפולה וכללי החלשה (Weakening)</a></li>
+                <li><a href="#topic-4">4. הוכחה ל-Weakening rule 3 והערת בחינה</a></li>
+                <li><a href="#topic-5">5. לוגיקה מסדר ראשון וזהויות שלילה</a></li>
+            </ul>
+            <a href="practice7.html" class="practice-btn-nav">📝 שיעור תרגיל</a>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. משפט Contra-positive (הוכחה תחבירית בהילברט)</h2>
+                    <span class="objective-tag">כלל היסק נגזר</span>
+                </div>
+                <div class="theory-section">
+                    <p>הסימון $\vdash$ מציין גזירות/הוכחה תחבירית במערכת (כלומר הטענה ניתנת להוכחה מתוך האקסיומות וכללי ההיסק של המערכת, בלי תלות בהשמה ספציפית של אמת/שקר).</p>
+
+                    <div class="highlight-box">
+                        <span dir="rtl"><strong>ניסוח המשפט (כלל היסק נגזר):</strong> אם הוכחנו את השורה העליונה, מותר לנו להסיק ישירות את השורה התחתונה כקיצור דרך בהוכחות עתידיות:</span>
+                        <div class="math-block">
+                            $$\frac{\vdash \neg B \to \neg A}{\vdash A \to B}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_contra_1')">הצג תרגיל מהשיעור: הוכחת משפט Contra-positive</button>
+                </div>
+
+                <div id="ex_contra_1" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">תרגיל: נתון $\vdash \neg B \to \neg A$, צ"ל $\vdash A \to B$</div>
+                        <p>הוכח את הטענה באמצעות אקסיומה 3 וכלל ההיסק Modus Ponens.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_contra_1')">הצג פתרון</button>
+
+                        <div id="sol_contra_1" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\vdash \neg B \to \neg A$ — <span dir="rtl">נתון (מכניסים להוכחה את ההנחה: אם לא $B$, אז לא $A$).</span></li>
+                                    <li>$\vdash (\neg B \to \neg A) \to (A \to B)$ — <code>axiom 3</code> <span dir="rtl">(סכימת הקונטרה-פוזיטיב/היפוך גרירה).</span></li>
+                                    <li>$\vdash A \to B$ — $\text{MP}_{1,2}$ <span dir="rtl">(הפעלת Modus Ponens על שורות 1 ו-2).</span></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. חוק השלילה הכפולה והכיוון ההפוך של Contra-positive</h2>
+                    <span class="objective-tag">שלילה כפולה</span>
+                </div>
+                <div class="theory-section">
+                    <p>בשלב זה המרצה כבר משתמש ב<strong>כללים נגזרים</strong> (טרנזיטיביות, שלילה כפולה וקיצורי contra-positive) כדי להוכיח חוקים מתקדמים יותר.</p>
+
+                    <div class="highlight-box">
+                        <span dir="rtl"><strong>חוק השלילה הכפולה:</strong> אם מתוך קבוצת הנחות $U$ ניתן לגזור שלילה כפולה של $A$, ניתן להסיק את $A$:</span>
+                        <div class="math-block">
+                            $$\frac{U \vdash \neg\neg A}{U \vdash A}$$
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <span dir="rtl"><strong>הכיוון ההפוך של Contra-positive:</strong> אם $A$ גורר את $B$, אז שלילת $B$ גוררת את שלילת $A$:</span>
+                        <div class="math-block">
+                            $$\frac{\vdash A \to B}{\vdash \neg B \to \neg A}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_double_neg')">הצג תרגילים מהשיעור: שלילה כפולה ו-Contra-positive הפוך</button>
+                </div>
+
+                <div id="ex_double_neg" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף א': הוכחת חוק השלילה הכפולה ($\frac{\vdash \neg\neg A}{\vdash A}$)</div>
+                        <p><span class="note-blue">הערת הצבה באקסיומה 1:</span> $A \mapsto \neg\neg A$, ו-$B \mapsto \neg\neg\neg\neg A$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_dn_1')">הצג פתרון</button>
+                        <div id="sol_dn_1" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\vdash \neg\neg A$ — <span dir="rtl">נתון.</span></li>
+                                    <li>$\vdash (\neg\neg A) \to (\neg\neg\neg\neg A \to \neg\neg A)$ — <code>axiom 1</code> <span dir="rtl">(הצבה בהחלשת הנחות: $\alpha \to (\beta \to \alpha)$).</span></li>
+                                    <li>$\vdash \neg\neg\neg\neg A \to \neg\neg A$ — $\text{MP}_{1,2}$.</li>
+                                    <li>$\vdash \neg A \to \neg\neg\neg A$ — <code>contra-positive</code> <span dir="rtl">על שורה 3.</span></li>
+                                    <li>$\vdash \neg\neg A \to A$ — <code>contra-positive</code> <span dir="rtl">על שורה 4 (הקונטרה-פוזיטיב של $\neg A \to \neg\neg\neg A$ הוא $\neg\neg A \to A$).</span></li>
+                                    <li>$\vdash A$ — $\text{MP}_{1,5}$.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ב': הוכחת הכיוון ההפוך של Contra-positive ($\frac{\vdash A \to B}{\vdash \neg B \to \neg A}$)</div>
+                        <p>השתמש בשלילה כפולה, טרנזיטיביות ו-Contra-positive.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_contra_rev')">הצג פתרון</button>
+                        <div id="sol_contra_rev" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\vdash A \to B$ — <span dir="rtl">נתון.</span></li>
+                                    <li>$\vdash \neg\neg A \to A$ — <code>double negation</code> <span dir="rtl">(חוק מוכח/אקסיומה).</span></li>
+                                    <li>$\vdash \neg\neg A \to B$ — <code>transitive</code> <span dir="rtl">על שורות 1 ו-2.</span></li>
+                                    <li>$\vdash B \to \neg\neg B$ — <span dir="rtl">הכיוון ההפוך של</span> <code>double negation</code>.</li>
+                                    <li>$\vdash \neg\neg A \to \neg\neg B$ — <code>transitive</code> <span dir="rtl">על שורות 3 ו-4.</span></li>
+                                    <li>$\vdash \neg B \to \neg A$ — <code>contra-positive</code> <span dir="rtl">על שורה 5.</span></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. היפוך שלילה כפולה וכללי החלשה (Weakening rules)</h2>
+                    <span class="objective-tag">כללי החלשה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>כללי החלשה (Weakening rules)</strong> מאפשרים להוסיף מידע לא מחייב (דיסיונקציה) או לקחת חלק מתוך צירוף (קוניונקציה):</p>
+                    <table class="rules-table">
+                        <thead>
+                            <tr>
+                                <th>מספר כלל</th>
+                                <th>הנוסחה</th>
+                                <th>המשמעות הלוגית</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>כלל 1 (החלשה ל-$\lor$)</td>
+                                <td style="direction: ltr;">$\vdash A \to (A \lor B)$</td>
+                                <td><span dir="rtl">אם $A$ מתקיים, לפחות אחד מהשניים ($A$ או $B$) מתקיים.</span></td>
+                            </tr>
+                            <tr>
+                                <td>כלל 2 (היטל מ-$\land$)</td>
+                                <td style="direction: ltr;">$\vdash (A \land B) \to A$</td>
+                                <td><span dir="rtl">אם גם $A$ וגם $B$ מתקיימים, בפרט $A$ מתקיים.</span></td>
+                            </tr>
+                            <tr>
+                                <td>כלל 3 (מונוטוניות של $\lor$)</td>
+                                <td style="direction: ltr;">$\vdash (A \to B) \to ((C \lor A) \to (C \lor B))$</td>
+                                <td><span dir="rtl">אם $A$ גורר את $B$, הוספת $C$ בדיסיונקציה משמרת את הגרירה.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_weakening_12')">הצג תרגילים מהשיעור: היפוך שלילה כפולה ו-Weakening rule 1</button>
+                </div>
+
+                <div id="ex_weakening_12" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף א': היפוך שלילה כפולה ($\frac{\vdash A}{\vdash \neg\neg A}$)</div>
+                        <p>אם הוכחנו את $A$, מותר להסיק $\neg\neg A$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_dn_rev')">הצג פתרון</button>
+                        <div id="sol_dn_rev" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\vdash A$ — <span dir="rtl">נתון.</span></li>
+                                    <li>$\vdash \neg\neg\neg A \to \neg A$ — <code>double-negation</code> <span dir="rtl">(הצבת $\neg A$ במקום $A$).</span></li>
+                                    <li>$\vdash A \to \neg\neg A$ — <code>contra-positive</code> <span dir="rtl">על שורה 2.</span></li>
+                                    <li>$\vdash \neg\neg A$ — $\text{MP}_{1,3}$.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ב': הוכחה ל-Weakening rule 1 ($\vdash A \to (A \lor B)$)</div>
+                        <p>השתמש באקסיומה 1, משפט הדדוקציה, contra-positive, שלילה כפולה וטרנזיטיביות.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_weak_1')">הצג פתרון</button>
+                        <div id="sol_weak_1" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\vdash A \to (\neg B \to A)$ — <code>axiom 1</code>.</li>
+                                    <li>$\{A\} \vdash \neg B \to A$ — <code>deduction</code> <span dir="rtl">על שורה 1 (הכנסת $A$ להנחות).</span></li>
+                                    <li>$\{A\} \vdash \neg A \to \neg\neg B$ — <code>contra-positive</code> <span dir="rtl">על שורה 2.</span></li>
+                                    <li>$\{A\} \vdash \neg\neg B \to B$ — <code>double-negation</code>.</li>
+                                    <li>$\{A\} \vdash \neg A \to B$ — <code>transitive</code> <span dir="rtl">על שורות 3 ו-4.</span></li>
+                                    <li>$\vdash A \to (\neg A \to B)$ — <code>deduction</code> <span dir="rtl">על שורה 5 (הוצאת $A$ מההנחות).</span></li>
+                                    <li>$\vdash A \to (A \lor B)$ — <span dir="rtl">שימוש בשקילות הסמנטית</span> $\neg A \to B \equiv A \lor B$. <span class="note-red">[אזהרה: במערכת הוכחה תחבירית במבחן אסור לקפוץ לשקילות סמנטית בלי כלל מוגדר מראש]</span></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. הוכחה ל-Weakening rule 3</h2>
+                    <span class="objective-tag">מונוטוניות של או ($\lor$)</span>
+                </div>
+                <div class="theory-section">
+                    <p>המטרה היא להוכיח את כלל ההחלשה השלישי: $(A \to B) \to ((C \lor A) \to (C \lor B))$ באמצעות אקסיומה 2 וכלל החלשה 1.</p>
+                    <div class="warning-box">
+                        <span class="note-red">דגש חשוב למבחן:</span> במערכת הילברט התחבירית, אסור להחליף ביטוי כמו $\neg C \to A$ ב-$C \lor A$ על בסיס שקילות סמנטית בלבד ללא כלל או אקסיומה מוגדרים מראש.
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_weak_3')">הצג תרגיל מהשיעור: הוכחה ל-rule 3</button>
+                </div>
+
+                <div id="ex_weak_3" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">תרגיל: הוכח $(A \to B) \to ((C \lor A) \to (C \lor B))$</div>
+                        <p>הצב באקסיומה 2: $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$ עם ההצבות $A \mapsto \neg C,\; B \mapsto A,\; C \mapsto B$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_weak_3')">הצג פתרון</button>
+                        <div id="sol_weak_3" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$(\neg C \to (A \to B)) \to ((\neg C \to A) \to (\neg C \to B))$ — <code>axiom 2</code>.</li>
+                                    <li>$(C \lor (A \to B)) \to ((\neg C \to A) \to (\neg C \to B))$ — <span dir="rtl">המרה סמנטית</span> $\neg C \to (A \to B) \equiv C \lor (A \to B)$. <span class="note-red">[אסור לעשות במבחן]</span></li>
+                                    <li>$(A \to B) \to (C \lor (A \to B))$ — <code>weakening rule 1</code>.</li>
+                                    <li>$(A \to B) \to ((\neg C \to A) \to (\neg C \to B))$ — <code>transitive</code> <span dir="rtl">על שורות 2 ו-3.</span></li>
+                                    <li>$(A \to B) \to ((C \lor A) \to (C \lor B))$ — <span dir="rtl">המרה סמנטית</span> $\neg C \to A \equiv C \lor A$ <span dir="rtl">ו-</span>$\neg C \to B \equiv C \lor B$. <span class="note-red">[אסור לעשות במבחן]</span></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. לוגיקה מסדר ראשון — הנושא היחיד שמותר להשתמש בו בזהויות</h2>
+                    <span class="objective-tag">כמתים ושלילתם</span>
+                </div>
+                <div class="theory-section">
+                    <p>בניגוד להוכחות תחביריות במערכת הילברט, בלוגיקה מסדר ראשון <strong>מותר</strong> להשתמש בזהויות סמנטיות כדי לפשט נוסחאות ולשוללן:</p>
+
+                    <div class="highlight-box">
+                        <ul>
+                            <li><strong>כללי דה-מורגן:</strong>
+                                <div class="math-block">
+                                    $$\neg(A \lor B) \equiv \neg A \land \neg B \qquad ; \qquad \neg(A \land B) \equiv \neg A \lor \neg B$$
+                                </div>
+                            </li>
+                            <li><strong>שלילת כמתים:</strong>
+                                <div class="math-block">
+                                    $$\neg \forall x(P(x)) \equiv \exists x(\neg P(x)) \qquad ; \qquad \neg \exists x(P(x)) \equiv \forall x(\neg P(x))$$
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_fol_q7')">הצג תרגיל מבחן מהשיעור (שאלה 7, סעיף א')</button>
+                </div>
+
+                <div id="ex_fol_q7" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה 7 (סעיף א'): $\forall x \in \mathbb{N} (\exists y \in \mathbb{N} (x < y))$</div>
+                        <p>קבע האם הטענה נכונה ונמק, ורשום את שלילת הנוסחה <strong>ללא שימוש בקשר השלילה ($\neg$)</strong>.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_fol_q7')">הצג פתרון</button>
+                        <div id="sol_fol_q7" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <p><strong>קביעת נכונות:</strong> הטענה אומרת שלכל מספר טבעי $x$ קיים מספר טבעי $y$ הגדול ממנו. הטענה <strong>נכונה</strong> (למשל, תמיד ניתן לבחור $y = x + 1$).</p>
+                                <p><strong>שלילת הנוסחה שלב אחר שלב:</strong></p>
+                                <ol>
+                                    <li><span dir="rtl">שלילה על כל הנוסחה:</span> $\neg \forall x \in \mathbb{N} (\exists y \in \mathbb{N} (x < y))$</li>
+                                    <li><span dir="rtl">הכנסת השלילה והפיכת $\forall$ ל-$\exists$:</span> $\equiv \exists x \in \mathbb{N} (\neg \exists y \in \mathbb{N} (x < y))$</li>
+                                    <li><span dir="rtl">הכנסת השלילה והפיכת $\exists$ ל-$\forall$:</span> $\equiv \exists x \in \mathbb{N} (\forall y \in \mathbb{N} \neg(x < y))$</li>
+                                    <li><span dir="rtl">היפוך אי-השוויון להעלמת $\neg$:</span> $\equiv \exists x \in \mathbb{N} (\forall y \in \mathbb{N} (x \ge y))$</li>
+                                </ol>
+                                <p><span class="note-blue">פירוש השלילה:</span> קיים מספר טבעי $x$ שגדול או שווה לכל המספרים הטבעיים $y$ — טענה שקרית, בהתאמה לכך שהטענה המקורית הייתה נכונה.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה בשינוי מצב לילה/יום דינמי וסנכרון מול דף האב
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+            // רענון נוסחאות מתמטיות בעת פתיחת חלונית
+            if (window.MathJax && panel.classList.contains('open')) {
+                MathJax.typesetPromise([panel]);
+            }
+        }
+    </script>
+</body>
+</html>

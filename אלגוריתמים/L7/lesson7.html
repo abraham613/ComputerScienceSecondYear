@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אלגוריתמים 1 - גרפים (Graphs): יסודות, ייצוגים וחיפוש לרוחב (BFS)</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .highlight-cell {
+            background-color: rgba(46, 204, 113, 0.22);
+            font-weight: 700;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>אלגוריתמים 1 - גרפים (Graphs)</h1>
+        <h2>יסודות הגרף, ייצוגים בזיכרון (רשימות שכנות ומטריצת שכנות), חיפוש לרוחב (BFS) והקדמה לחיפוש לעומק (DFS)</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. מבוא ומפת הדרכים של השיעור</a></li>
+                <li><a href="#topic-2">2. יסודות הגרף, דרגות וצפיפות</a></li>
+                <li><a href="#topic-3">3. מסלולים, מעגלים, קשירות ועצים</a></li>
+                <li><a href="#topic-4">4. ייצוגי גרפים בזיכרון והשוואת ביצועים</a></li>
+                <li><a href="#topic-5">5. חיפוש לרוחב — BFS ודוגמה פתורה</a></li>
+                <li><a href="#topic-6">6. נכונות BFS, עץ BFS והקדמה ל-DFS</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. מבוא ומפת הדרכים של השיעור (שקופיות 1–3)</h2>
+                    <span class="objective-tag">מבט על</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מבנה השיעור:</strong> מודל נתונים אחד (גרף), שני אלגוריתמי חיפוש (BFS ו-DFS), ושלושה יישומים מרכזיים:</p>
+                    <ol>
+                        <li><strong>Graph basics (יסודות הגרף):</strong> קודקודים, קשתות, מסלולים, מעגלים, קשירות ועצים.</li>
+                        <li><strong>Representations (ייצוגי גרף):</strong> השוואה בין רשימות שכנות לבין מטריצת שכנות.</li>
+                        <li><strong>Breadth-first search (BFS — חיפוש לרוחב):</strong> מציאת מסלולים קצרים ביותר במונחי מספר קשתות ובניית עץ BFS.</li>
+                        <li><strong>Depth-first search (DFS — חיפוש לעומק):</strong> חותמות זמן, משפט הסוגריים וסיווג קשתות.</li>
+                        <li><strong>Topological sort (מיון טופולוגי):</strong> סידור משימות תחת אילוצי קדימות (תלות).</li>
+                        <li><strong>Strong components (רכיבים קשירים היטב — SCC):</strong> באמצעות שני מעברי DFS (אלגוריתם Kosaraju–Sharir).</li>
+                    </ol>
+                    <p><strong>עיקרון מנחה:</strong> כל האלגוריתמים בשיעור רצים בזמן ליניארי בגודל הגרף: \(O(V + E)\), כאשר \(|V|\) הוא מספר הקודקודים ו-\(|E|\) הוא מספר הקשתות.</p>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. יסודות הגרף, דרגות וצפיפות (שקופיות 4–6)</h2>
+                    <span class="objective-tag">הגדרות בסיס</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>גרפים ממדלים קשרים זוגיים בין עצמים:</strong> ברגע שמנסחים בעיה כגרף, אלגוריתם יחיד פותר אותה לכל היישומים בטבלה:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>תחום / גרף (Graph)</th>
+                                <th>קודקוד (Vertex)</th>
+                                <th>קשת (Edge)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>מפת דרכים (Road map)</strong></td>
+                                <td>צומת (intersection)</td>
+                                <td>רחוב (חד-סטרי: מכוונת)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>רשת חברתית (Social network)</strong></td>
+                                <td>אדם (person)</td>
+                                <td>חברות (friendship)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>World Wide Web</strong></td>
+                                <td>דף אינטרנט (web page)</td>
+                                <td>קישור / hyperlink (מכוונת)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>רשת מחשבים (Computer network)</strong></td>
+                                <td>נתב (router)</td>
+                                <td>כבל (cable)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>קטלוג קורסים (Course catalogue)</strong></td>
+                                <td>קורס (course)</td>
+                                <td>דרישת קדם / prerequisite (מכוונת)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>פרויקט תוכנה (Software project)</strong></td>
+                                <td>מודול (module)</td>
+                                <td>תלות / dependency (מכוונת)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>הגדרה פורמלית של גרף \(G = (V, E)\):</strong></p>
+                    <ul>
+                        <li>\(V\) היא קבוצת הקודקודים (vertices / nodes).</li>
+                        <li>\(E \subseteq V \times V\) היא קבוצת הקשתות (edges).</li>
+                        <li><strong>גרף לא מכוון (Undirected):</strong> קשת \(\{u, v\}\) היא זוג לא סדור.</li>
+                        <li><strong>גרף מכוון (Directed / digraph):</strong> קשת \((u, v)\) היא זוג סדור, המסומן כ-\(u \to v\). קשת מהצורה \(z \to z\) נקראת לולאה עצמית (self-loop).</li>
+                        <li><strong>מוסכמת כתיב:</strong> בתוך סימון \(O(\cdot)\) כותבים \(V\) ו-\(E\) במקום \(|V|\) ו-\(|E|\), וגודל הקלט הוא \(V + E\).</li>
+                    </ul>
+
+                    <p><strong>דרגות (Degrees) ולמת לחיצת הידיים (Handshake Lemma):</strong></p>
+                    <ul>
+                        <li><strong>בגרף לא מכוון:</strong> הדרגה \(d(v)\) היא מספר השכנים של \(v\), ומתקיים \(\sum d(v) = 2|E|\).</li>
+                        <li><strong>בגרף מכוון:</strong> דרגת כניסה \(d_{\text{in}}(v)\) סופרת קשתות נכנסות, דרגת יציאה \(d_{\text{out}}(v)\) סופרת קשתות יוצאות, ומתקיים \(\sum d_{\text{in}}(v) = \sum d_{\text{out}}(v) = |E|\).</li>
+                        <li><strong>גרף מלא (Complete graph):</strong> גרף שבו כל זוג קודקודים מחובר בקשת.</li>
+                    </ul>
+
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>סוג גרף (Kind)</th>
+                                <th>מספר קשתות</th>
+                                <th>דוגמאות</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>דליל (Sparse)</strong></td>
+                                <td>\(|E| = O(|V|)\)</td>
+                                <td>מפת דרכים, עץ (tree)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>צפוף (Dense)</strong></td>
+                                <td>\(|E| = \Theta(|V|^2)\)</td>
+                                <td>טורניר (tournament)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>מלא (Complete)</strong></td>
+                                <td>\(|E| = \frac{|V|(|V|-1)}{2}\)</td>
+                                <td>\(K_n\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. מסלולים, מעגלים, קשירות ועצים (שקופיות 7–11)</h2>
+                    <span class="objective-tag">מבנה הגרף</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מסלולים ומעגלים (Paths &amp; Cycles):</strong></p>
+                    <ul>
+                        <li><strong>מסלול (Path):</strong> סדרה \(\langle v_0, v_1, \dots, v_p \rangle\) כך שלכל \(i\) מתקיים \((v_i, v_{i+1}) \in E\). אורך המסלול הוא \(p\) קשתות. ב<strong>מסלול פשוט (Simple path)</strong> אף קודקוד לא חוזר על עצמו.</li>
+                        <li><strong>מעגל (Cycle):</strong> מסלול שבו \(v_0 = v_p\). ב<strong>מעגל פשוט (Simple cycle)</strong> אף קודקוד אחר לא חוזר על עצמו.</li>
+                    </ul>
+
+                    <p><strong>תתי-גרפים וקשירות (Subgraphs &amp; Connectivity):</strong></p>
+                    <ul>
+                        <li><strong>תת-גרף (Subgraph):</strong> \(G' = (V', E')\) כך ש-\(V' \subseteq V\) ו-\(E' \subseteq E\). ב<strong>תת-גרף פורש (Spanning subgraph)</strong> מתקיים \(V' = V\) (כל הקודקודים, חלק מהקשתות).</li>
+                        <li><strong>גרף לא מכוון קשיר (Connected):</strong> קיים מסלול בין כל שני קודקודים בגרף.</li>
+                        <li><strong>גרף מכוון קשיר היטב (Strongly connected):</strong> קיים מסלול מכוון מכל קודקוד אל כל קודקוד אחר.</li>
+                        <li><strong>רכיבי קשירות (Connected components):</strong> תתי-הגרפים הקשירים המקסימליים של \(G\).</li>
+                    </ul>
+
+                    <p><strong>עצים (Trees) — חמש הגדרות שקולות:</strong></p>
+                    <ul>
+                        <li><strong>יער (Forest):</strong> גרף לא מכוון ללא מעגלים. <strong>עץ (Tree):</strong> יער קשיר.</li>
+                        <li>עבור גרף לא מכוון \(G = (V, E)\), חמשת התנאים הבאים שקולים זה לזה:
+                            <ol>
+                                <li>\(G\) קשיר ואין בו מעגלים.</li>
+                                <li>אין ב-\(G\) מעגלים ומתקיים \(|E| = |V| - 1\).</li>
+                                <li>\(G\) קשיר ומתקיים \(|E| = |V| - 1\).</li>
+                                <li>\(G\) קשיר, והסרת כל קשת ממנו מנתקת אותו.</li>
+                                <li>אין ב-\(G\) מעגלים, והוספת כל קשת חדשה יוצרת בו מעגל.</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_trees_container')">הצג תרגילים (שאלת הבנה: עצים פורשים)</button>
+                </div>
+
+                <div id="quiz_trees_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (שקופיות 10–11): לגרף לא מכוון וקשיר יש \(10\) קודקודים ו-\(15\) קשתות. כמה קשתות יש להסיר כדי להישאר עם עץ פורש? (A. 5 | B. 6 | C. 9 | D. 10)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_trees')">הצג פתרון</button>
+                        <div id="sol_quiz_trees" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: B — 6.</strong></p>
+                            <p>לכל עץ פורש על \(|V| = 10\) קודקודים יש בדיוק \(|V| - 1 = 9\) קשתות. לכן מספר הקשתות שצריך להסיר מתוך \(15\) הקשתות הקיימות הוא:</p>
+                            <div class="math-block">\[ 15 - 9 = 6 \]</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. ייצוגי גרפים בזיכרון והשוואת ביצועים (שקופיות 12–16)</h2>
+                    <span class="objective-tag">רשימות מול מטריצה</span>
+                </div>
+                <div class="theory-section">
+                    <p>האופן שבו גרף מאוחסן בזיכרון קובע את מהירות הריצה של כל אלגוריתם הפועל עליו:</p>
+                    <ul>
+                        <li><strong>רשימות שכנות (Adjacency lists):</strong> מערך של רשימות (רשימה אחת לכל קודקוד). בגרף לא מכוון כל קשת מופיעה פעמיים, ולכן האורך הכולל הוא \(2|E|\) והמקום בזיכרון הוא \(\Theta(V + E)\).</li>
+                        <li><strong>מטריצת שכנות (Adjacency matrix):</strong> מטריצה בגודל \(|V| \times |V|\) שבה \(A[i][j] = 1\) אם ורק אם \((i, j) \in E\). בגרף לא מכוון המטריצה סימטרית.</li>
+                    </ul>
+
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>פעולה (Operation)</th>
+                                <th>מטריצת שכנות (Adjacency matrix)</th>
+                                <th>רשימות שכנות (Adjacency lists)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>מקום בזיכרון (Space)</strong></td>
+                                <td>\(\Theta(V^2)\)</td>
+                                <td class="highlight-cell">\(\Theta(V + E)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>האם \((u, v)\) קשת?</strong></td>
+                                <td class="highlight-cell">\(O(1)\)</td>
+                                <td>\(O(\deg(u))\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>הוספת קשת (Add an edge)</strong></td>
+                                <td>\(O(1)\)</td>
+                                <td>\(O(1)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>מחיקת קשת (Delete an edge)</strong></td>
+                                <td class="highlight-cell">\(O(1)\)</td>
+                                <td>\(O(\deg(u))\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>מעבר על כל השכנים של \(u\)</strong></td>
+                                <td>\(\Theta(V)\)</td>
+                                <td class="highlight-cell">\(\Theta(\deg(u))\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>מעבר על כל הקשתות</strong></td>
+                                <td>\(\Theta(V^2)\)</td>
+                                <td class="highlight-cell">\(\Theta(V + E)\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>מסקנה:</strong> מאחר שגרפים בעולם האמיתי דלילים ואלגוריתמי חיפוש סורקים את כל הקשתות, <strong>רשימות שכנות הן ברירת המחדל</strong> בהמשך השיעור.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_rep_sample')">הצג דוגמת ייצוג של גרף (שקופית 13)</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_rep_container')">הצג תרגילים (שאלת הבנה: עלות ייצוג)</button>
+                </div>
+
+                <div id="ex_rep_sample" class="panel panel-example">
+                    <h4>דוגמה עבור גרף לא מכוון עם \(|V| = 4, |E| = 5\):</h4>
+                    <div class="code-block">Adj[1]: 2 -&gt; 3 -&gt; 4
+Adj[2]: 1 -&gt; 3
+Adj[3]: 1 -&gt; 2 -&gt; 4
+Adj[4]: 1 -&gt; 3</div>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>1</strong></td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+                            <tr><td><strong>2</strong></td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                            <tr><td><strong>3</strong></td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+                            <tr><td><strong>4</strong></td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="quiz_rep_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (שקופיות 15–16): הקוד הבא מדפיס כל קשת בגרף המאוחסן כמטריצת שכנות. מה זמן הריצה שלו?</div>
+                        <div class="code-block">for each u ∈ V:
+    for each v ∈ V:
+        if A[u][v] = 1: print (u, v)</div>
+                        <p>אפשרויות: A. \(\Theta(V)\) | B. \(\Theta(V + E)\) | C. \(\Theta(V^2)\) | D. \(\Theta(V \cdot E)\)</p>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_rep')">הצג פתרון</button>
+                        <div id="sol_quiz_rep" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: C — \(\Theta(V^2)\).</strong></p>
+                            <p>הלולאה הכפולה סורקת את כל \(V^2\) התאים במטריצה, גם אם יש מעט מאוד קשתות בגרף. עם רשימות שכנות אותה משימה לוקחת \(\Theta(V + E)\).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. חיפוש לרוחב — BFS ודוגמה פתורה (שקופיות 17–21)</h2>
+                    <span class="objective-tag">Breadth-First Search</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הרעיון המרכזי:</strong> האלגוריתם סורק את הגרף <strong>שכבה אחר שכבה</strong> מקודקוד מקור \(s\) באמצעות תור FIFO, ומוצא את המסלולים הקצרים ביותר (במונחי מספר קשתות) מ-\(s\) לכל הקודקודים הנגישים ממנו.</p>
+                    <ul>
+                        <li><strong>פלט לכל קודקוד \(v \in V\):</strong> המרחק \(d[v]\) (במספר קשתות) ומצביע האב \(\pi[v]\) על מסלול קצר ביותר מ-\(s\) אל \(v\).</li>
+                        <li><strong>שלושה צבעים למעקב:</strong> <strong>לבן (White)</strong> — טרם התגלה; <strong>אפור (Gray)</strong> — התגלה וממתין בתור; <strong>שחור (Black)</strong> — הושלם וכל שכניו נבדקו.</li>
+                        <li><strong>שמורת לולאה (Invariant):</strong> בכל רגע, התור \(Q\) מכיל בדיוק את כל הקודקודים הצבועים באפור.</li>
+                    </ul>
+
+                    <div class="code-block">BFS(G, s)
+ 1  for each u ∈ V - {s}
+ 2      color[u] ← WHITE;  d[u] ← ∞;  π[u] ← NIL
+ 3  color[s] ← GRAY;  d[s] ← 0;  π[s] ← NIL
+ 4  Q ← ∅;  ENQUEUE(Q, s)
+ 5  while Q ≠ ∅
+ 6      u ← DEQUEUE(Q)
+ 7      for each v ∈ Adj[u]
+ 8          if color[v] = WHITE
+ 9              color[v] ← GRAY
+10              d[v] ← d[u] + 1
+11              π[v] ← u
+12              ENQUEUE(Q, v)
+13      color[u] ← BLACK</div>
+
+                    <p><strong>ניתוח סיבוכיות זמן הריצה של BFS:</strong></p>
+                    <div class="math-block">
+                        \[ O(V) + O(V) + O(E) = O(V + E) \]
+                    </div>
+                    <ul>
+                        <li><strong>אתחול (שורות 1–4):</strong> עוברים על כל קודקוד פעם אחת — \(O(V)\).</li>
+                        <li><strong>פעולות תור:</strong> כל קודקוד נכנס ויוצא מהתור לכל היותר פעם אחת — \(O(V)\).</li>
+                        <li><strong>סריקת רשימות שכנות:</strong> כל רשימה `Adj[u]` נסרקת פעם אחת בלבד, וסכום אורכי הרשימות הוא \(\Theta(E)\) — \(O(E)\).</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_bfs_trace')">הצג טבלת מעקב מלאה להרצת BFS מ-A (שקופית 20)</button>
+                </div>
+
+                <div id="ex_bfs_trace" class="panel panel-example">
+                    <h4>מעקב אחרי תור BFS והמרחקים מ-A:</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>נשלף מהתור (Dequeue u)</th>
+                                <th>קודקודים שמתגלים (Discovers)</th>
+                                <th>התור לאחר השלב (Queue afterwards)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>(start)</td><td>A</td><td>\(\langle A \rangle\)</td></tr>
+                            <tr><td>A</td><td>B, F</td><td>\(\langle B, F \rangle\)</td></tr>
+                            <tr><td>B</td><td>C</td><td>\(\langle F, C \rangle\)</td></tr>
+                            <tr><td>F</td><td>E</td><td>\(\langle C, E \rangle\)</td></tr>
+                            <tr><td>C</td><td>H</td><td>\(\langle E, H \rangle\)</td></tr>
+                            <tr><td>E</td><td>—</td><td>\(\langle H \rangle\)</td></tr>
+                            <tr><td>H</td><td>I, J</td><td>\(\langle I, J \rangle\)</td></tr>
+                            <tr><td>I</td><td>—</td><td>\(\langle J \rangle\)</td></tr>
+                            <tr><td>J</td><td>—</td><td>\(\emptyset\)</td></tr>
+                        </tbody>
+                    </table>
+                    <p><strong>מרחקי השכבות שהתקבלו:</strong> \(d[A]=0\), \(d[B]=d[F]=1\), \(d[C]=d[E]=2\), \(d[H]=3\), \(d[I]=d[J]=4\). הקודקוד \(D\) אינו נגיש מ-\(A\) ולכן \(d[D]=\infty\).</p>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. נכונות BFS, עץ BFS והקדמה ל-DFS (שקופיות 22–27)</h2>
+                    <span class="objective-tag">הוכחת נכונות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>שלוש למות להוכחת נכונות BFS:</strong> נגדיר את \(\delta(s, v)\) כמספר המינימלי של קשתות במסלול מ-\(s\) אל \(v\) (\(\infty\) אם אין מסלול).</p>
+                    <ul>
+                        <li><strong>Lemma 1:</strong> לכל קשת \((u, v) \in E\) מתקיים \(\delta(s, v) \le \delta(s, u) + 1\).</li>
+                        <li><strong>Lemma 2:</strong> בסיום BFS, לכל \(v\) מתקיים \(d[v] \ge \delta(s, v)\).</li>
+                        <li><strong>Lemma 3:</strong> אם התור הוא \(Q = \langle v_1, \dots, v_r \rangle\), אז \(d[v_r] \le d[v_1] + 1\) ולכל \(i\) מתקיים \(d[v_i] \le d[v_{i+1}]\) (התור ממוין ומכיל לכל היותר שתי שכבות עוקבות).</li>
+                        <li><strong>מסקנה (Corollary):</strong> אם \(v_i\) מוכנס לתור לפני \(v_j\), אז ברגע הכנסת \(v_j\) מתקיים \(d[v_i] \le d[v_j]\).</li>
+                    </ul>
+
+                    <p><strong>משפט: בסיום BFS מתקיים \(d[v] = \delta(s, v)\) לכל \(v\) (הוכחה בשלילה):</strong></p>
+                    <ul>
+                        <li>נניח שקיים \(v\) עם \(d[v] \neq \delta(s, v)\), ונבחר כזה בעל \(\delta(s, v)\) מינימלי. לפי למה 2, \(d[v] > \delta(s, v)\), ולכן \(v\) נגיש ו-\(v \neq s\).</li>
+                        <li>יהי \(u\) הקודקוד לפני \(v\) על מסלול קצר ביותר מ-\(s\) אל \(v\). אז \(\delta(s, v) = \delta(s, u) + 1\), ובגלל המינימליות \(d[u] = \delta(s, u)\).</li>
+                        <li>לכן מתקבל אי-השוויון הסותר: \(d[v] > \delta(s, v) = \delta(s, u) + 1 = d[u] + 1\).</li>
+                        <li>בבדיקת שלושת המקרים לצבע של \(v\) ברגע שליפת \(u\): אם <strong>לבן</strong> — שורה 10 קובעת \(d[v] = d[u] + 1\); אם <strong>שחור</strong> — נשלף לפני \(u\) ולכן \(d[v] \le d[u]\); אם <strong>אפור</strong> — התגלה ע"י \(w\) שנשלף לפני \(u\) ולכן \(d[v] = d[w] + 1 \le d[u] + 1\). כל המקרים סותרים את אי-השוויון!</li>
+                    </ul>
+
+                    <p><strong>עץ חיפוש לרוחב (Predecessor Subgraph):</strong> מצביעי האב יוצרים את העץ \(G_\pi = (V_\pi, E_\pi)\) שבו \(V_\pi = \{v : \pi[v] \neq \text{NIL}\} \cup \{s\}\) ו-\(E_\pi = \{(\pi[v], v) : v \in V_\pi - \{s\}\}\).</p>
+                    <div class="code-block">PRINT-PATH(s, v)
+    if v ≠ s: PRINT-PATH(s, π[v])
+    print v</div>
+
+                    <p><strong>פתיחת חלק 4 — חיפוש לעומק (Depth-First Search — DFS, שקופית 27):</strong> העיקרון הוא להעמיק ככל האפשר לאורך מסלול, ורק כשאין שכנים חדשים לחזור אחורה (backtrack). חותמות הזמן (timestamps) חושפות את המבנה של הגרף.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_bfs_q_container')">הצג תרגילים (שאלת הבנה: התור ב-BFS)</button>
+                </div>
+
+                <div id="quiz_bfs_q_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (שקופיות 25–26): ברגע מסוים במהלך ריצת BFS, התור מחזיק מספר קודקודים. כמה ערכים שונים של מרחק \(d\) יכולים להיות להם? (A. בדיוק 1 | B. לכל היותר 2 | C. לכל היותר 3 | D. כל מספר)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_bfs_q')">הצג פתרון</button>
+                        <div id="sol_quiz_bfs_q" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: B — לכל היותר 2 (At most 2).</strong></p>
+                            <p>לפי למה 3, \(d[v_r] \le d[v_1] + 1\) והתור ממוין לפי \(d\), ולכן רק שתי שכבות עוקבות יכולות להימצא בתור בו-זמנית.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה במצב לילה (Dark Mode) המסונכרן עם פורטל הלימודים
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

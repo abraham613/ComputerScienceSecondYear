@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שיטות נומריות - שיעור: חסימת שגיאה, סדר דיוק ופולינום הרמיט</title>
+    
+    <!-- MathJax support -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1rem 1rem 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercise {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+            line-height: 1.6;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-q-bg);
+            border-color: var(--warning-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.92rem;
+            background-color: var(--card-bg);
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            vertical-align: middle;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        .diag-coeff {
+            background-color: rgba(231, 76, 60, 0.14);
+            border: 2px solid var(--danger-color) !important;
+            font-weight: 700;
+            color: var(--danger-color);
+        }
+
+        .new-point-cell {
+            background-color: rgba(52, 152, 219, 0.14);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .highlight-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 3px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .formula-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border: 1px dashed var(--accent-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .step-block {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .converge-cell {
+            color: #d35400;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>שיטות נומריות - סיכום שיעור</h1>
+        <h2>חסימת שגיאה בחלוקה אחידה, דיוק אלגברי, סדר השגיאה ופולינום הרמיט</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#subtopic-1">1. חסם שגיאת האינטרפולציה בחלוקה אחידה</a></li>
+                <li><a href="#subtopic-2">2. דיוק אלגברי וסדר השגיאה (סדר דיוק)</a></li>
+                <li><a href="#subtopic-3">3. תרגיל מסכם: חסימת שגיאה עבור $f(x)=\cos x$</a></li>
+                <li><a href="#subtopic-4">4. פולינום הרמיט: הגדרה ותהליך החישוב</a></li>
+                <li><a href="#subtopic-5">5. תרגיל מלא: בניית פולינום הרמיט ל-$f(x)=e^x$</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="subtopic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. חסם שגיאת האינטרפולציה בחלוקה אחידה</h2>
+                    <span class="objective-tag">יעד: שיפור החסם על המכפלה $\prod (x - x_i)$</span>
+                </div>
+                <div class="theory-section">
+                    <p><span dir="rtl">עבור חלוקה אחידה של הקטע $[0, 1]$ ל-$n$ תת-קטעים עם גודל צעד $h = \frac{1}{n}$, נקודות החלוקה הן $x_i = \frac{i}{n}$ עבור $i = 0, 1, \dots, n$ (כך ש-$x_0 = 0$ ו-$x_n = \frac{n}{n} = 1$).</span></p>
+
+                    <div class="formula-box">
+                        <strong><span dir="rtl">חסם משופר על המכפלה הפולינומיאלית:</span></strong>
+                        $$\max_{x \in [0, 1]} \left| \prod_{i=0}^{n} (x - x_i) \right| \le \frac{n!}{4} \, h^{n+1}$$
+                    </div>
+
+                    <p><strong><span dir="rtl">הרעיון המרכזי בהוכחת החסם:</span></strong></p>
+                    <ul>
+                        <li><span dir="rtl">בהינתן נקודה $x \in [x_j, x_{j+1}]$, מבודדים את <strong>שני הגורמים הקרובים ביותר ל-$x$</strong> (הקצוות של תת-הקטע שבו היא נמצאת).</span></li>
+                        <li><span dir="rtl">המקסימום של מכפלת המרחקים משני הקצוות מתקבל באמצע תת-הקטע:</span>
+                            $$\left| (x - x_j)(x - x_{j+1}) \right| \le \frac{h}{2} \cdot \frac{h}{2} = \frac{h^2}{4}$$
+                        </li>
+                        <li><span dir="rtl">את שאר $n-1$ הגורמים חוסמים לפי המרחק המקסימלי מהצמתים $x_{j-1}, x_{j-2}, \dots$ ו-$x_{j+2}, \dots$, מה שמניב סך הכול גורם של $n! \cdot h^{n-1}$.</span></li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <strong><span dir="rtl">דיוק מתמטי חשוב:</span></strong> <span dir="rtl">מכיוון ש-$x \in [x_j, x_{j+1}]$, מתקיים $x - x_j \ge 0$ ו-$x - x_{j+1} \le 0$, לכן המכפלה שלילית או אפס — ובחישובי שגיאה אנו לוקחים את הערך המוחלט שלה.</span>
+                    </div>
+
+                    <p><strong><span dir="rtl">דוגמת הצבה בחסם השגיאה $|E_n(x)|$:</span></strong></p>
+                    <p><span dir="rtl">אם הנגזרת ה-$(n+1)$ חסומה על ידי $3^{n+1} e^3$, נקבל:</span></p>
+                    <div class="formula-box">
+                        $$|E_n(x)| \le \frac{3^{n+1} e^3}{(n+1)!} \cdot \frac{n!}{4} \cdot h^{n+1} = \frac{3^{n+1} e^3}{4(n+1)} \, h^{n+1}$$
+                        <span dir="rtl">ועל ידי צמצום $\frac{n!}{(n+1)!} = \frac{1}{n+1}$ והצבת $h = \frac{1}{n}$:</span>
+                        $$|E_n(x)| \le \frac{3^{n+1} e^3}{4(n+1) n^{n+1}} = \frac{e^3}{4(n+1)} \left(\frac{3}{n}\right)^{n+1}$$
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="subtopic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. דיוק אלגברי וסדר השגיאה (סדר דיוק)</h2>
+                    <span class="objective-tag">יעד: הבחנה בין דיוק אלגברי לסדר דיוק</span>
+                </div>
+                <div class="theory-section">
+                    <div class="step-block">
+                        <h4><span dir="rtl">א. דיוק אלגברי</span></h4>
+                        <p><span dir="rtl">הדרגה הגבוהה ביותר של פולינום שעבורו האינטרפולציה <strong>מדויקת לחלוטין</strong> (כלומר $E_n(x) = 0$).</span></p>
+                        <ul>
+                            <li><span dir="rtl">מאחר ש-$P_n(x)$ מתלכד עם $f(x)$ ב-$n+1$ נקודות, עבור כל פולינום מדרגה לכל היותר $n$ מתקיים:</span>
+                                $$f^{(n+1)}(x) = 0$$
+                            </li>
+                            <li><span dir="rtl">לכן, באינטרפולציה פולינומיאלית עם $n+1$ צמתים, <strong>הדיוק האלגברי הוא $n$</strong>.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="step-block">
+                        <h4><span dir="rtl">ב. סדר דיוק / סדר השגיאה</span></h4>
+                        <p><span dir="rtl">אם ניתן לחסום את השגיאה בצורה:</span></p>
+                        <div class="formula-box">
+                            $$|E(x)| \le C h^p \quad \iff \quad |E(x)| = O(h^p)$$
+                        </div>
+                        <p><span dir="rtl">נאמר ש-$p$ הוא <strong>סדר השגיאה</strong> (או סדר הדיוק), ובנוסף מתקיים:</span></p>
+                        <div class="formula-box">
+                            $$\lim_{h \to 0} \frac{|E(x)|}{h^p} = C$$
+                        </div>
+                        <div class="highlight-box">
+                            <strong><span dir="rtl">במקרה שלנו (אינטרפולציה עם $n+1$ נקודות):</span></strong> <span dir="rtl">מאחר שגודל הצעד $h$ מופיע בחזקה $n+1$ בחסם השגיאה, <strong>סדר השגיאה הוא $n+1$</strong> (כלומר $O(h^{n+1})$).</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="subtopic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. תרגיל מסכם: חסימת שגיאה עבור $f(x)=\cos x$</h2>
+                    <span class="objective-tag">יעד: יישום החסם המשופר על $[0, \pi]$</span>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex3_cos')">הצג תרגיל מהשיעור (דוגמת 22/12)</button>
+                </div>
+
+                <div id="ex3_cos" class="panel panel-exercise">
+                    <p><span dir="rtl"><strong>תרגיל:</strong> תהי הפונקציה $f(x) = \cos x$ מוגדרת בקטע $[0, \pi]$, ויהי $P_n(x)$ פולינום אינטרפולציה של $f(x)$ המתלכד איתה בנקודות:</span></p>
+                    <div class="formula-box">
+                        $$0, \quad \frac{\pi}{n}, \quad \frac{2\pi}{n}, \quad \dots, \quad \frac{n\pi}{n}$$
+                    </div>
+                    <ol>
+                        <li><span dir="rtl">תנו ביטוי לשגיאה (באמצעות החסם שדיברנו עליו היום) כפונקציה של $n$.</span></li>
+                        <li><span dir="rtl">מהו הסדר האלגברי, ומהו סדר השגיאה?</span></li>
+                        <li><span dir="rtl">האם $\lim_{n \to \infty} E_n(x) = 0$?</span></li>
+                        <li><span dir="rtl">מצא $n$ שעבורו השגיאה תהיה לא יותר מ-$10^{-3}$.</span></li>
+                    </ol>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol3_cos')">הצג פתרון מלא (סעיף אחרי סעיף)</button>
+                    <div id="sol3_cos" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4><span dir="rtl">סעיף 1 – חסם לשגיאה כפונקציה של $n$:</span></h4>
+                            <ul>
+                                <li><span dir="rtl">גודל הצעד בקטע $[0, \pi]$ הוא $h = \frac{\pi - 0}{n} = \frac{\pi}{n}$.</span></li>
+                                <li><span dir="rtl">כל נגזרת של $\cos x$ היא $\pm\sin x$ או $\pm\cos x$, ולכן $\left|f^{(n+1)}(\xi)\right| \le 1$.</span></li>
+                                <li><span dir="rtl">נציב את החסם המשופר $\frac{n!}{4} h^{n+1}$ בנוסחת השגיאה הכללית:</span>
+                                    $$|E_n(x)| \le \frac{1}{(n+1)!} \cdot \frac{n!}{4} \left(\frac{\pi}{n}\right)^{n+1} = \frac{1}{4(n+1)} \left(\frac{\pi}{n}\right)^{n+1}$$
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">סעיף 2 – דיוק אלגברי וסדר השגיאה:</span></h4>
+                            <ul>
+                                <li><strong><span dir="rtl">הדיוק האלגברי:</span></strong> $n$ <span dir="rtl">(לכל פולינום ממעלה $\le n$ הנגזרת ה-$(n+1)$ מתאפסת).</span></li>
+                                <li><strong><span dir="rtl">סדר השגיאה:</span></strong> $n + 1$ <span dir="rtl">(כלומר $O(h^{n+1})$).</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">סעיף 3 – בדיקת התכנסות:</span></h4>
+                            <p><span dir="rtl"><strong>כן.</strong> מתקיים:</span></p>
+                            $$0 \le |E_n(x)| \le \frac{1}{4(n+1)} \left(\frac{\pi}{n}\right)^{n+1} \xrightarrow{n \to \infty} 0$$
+                            <p><span dir="rtl">לכן לפי משפט הסנדוויץ', $\lim_{n \to \infty} E_n(x) = 0$.</span></p>
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">סעיף 4 – מציאת $n$ עבור שגיאה לא יותר מ-$10^{-3}$:</span></h4>
+                            <p><span dir="rtl">נדרוש שיתקיים:</span></p>
+                            $$\frac{1}{4(n+1)} \left(\frac{\pi}{n}\right)^{n+1} \le 10^{-3} = 0.001$$
+                            <table class="num-table" dir="ltr">
+                                <thead>
+                                    <tr>
+                                        <th>$n$</th>
+                                        <th>$\frac{1}{4(n+1)} \left(\frac{\pi}{n}\right)^{n+1}$</th>
+                                        <th><span dir="rtl">תוצאה מקורבת</span></th>
+                                        <th><span dir="rtl">קטן מ-$0.001$?</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>$4$</td>
+                                        <td>$\frac{1}{20}(0.7854)^5$</td>
+                                        <td>$\approx 0.0149$</td>
+                                        <td><span dir="rtl">לא</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>$5$</td>
+                                        <td>$\frac{1}{24}(0.6283)^6$</td>
+                                        <td>$\approx 0.00256$</td>
+                                        <td><span dir="rtl">לא</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="converge-cell">$6$</td>
+                                        <td class="converge-cell">$\frac{1}{28}(0.5236)^7$</td>
+                                        <td class="converge-cell">$\approx 0.00038$</td>
+                                        <td class="converge-cell"><span dir="rtl">כן</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="highlight-box">
+                                <strong><span dir="rtl">תשובה סופית:</span></strong> <span dir="rtl">ה-$n$ המינימלי הנדרש הוא <strong>$n = 6$</strong> (כלומר $7$ נקודות דגימה).</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="subtopic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. פולינום הרמיט: הגדרה ותהליך החישוב</h2>
+                    <span class="objective-tag">יעד: אינטרפולציה המתחשבת גם בערכי נגזרות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong><span dir="rtl">הגדרה:</span></strong> <span dir="rtl">פולינום אינטרפולציה ל-$f(x)$ המתלכד גם עם $f'(x)$ נקרא <strong>פולינום הרמיט</strong>.</span></p>
+
+                    <div class="formula-box">
+                        <strong><span dir="rtl">טענה (מעלת פולינום הרמיט):</span></strong><br>
+                        <span dir="rtl">בהינתן $n+1$ נקודות אינטרפולציה עם $m+1$ נקודות מתוכן ($m \le n$) בהן נתון גם ערך הנגזרת של $f(x)$, אז פולינום האינטרפולציה הוא ממעלה לכל היותר:</span>
+                        $$n + 1 + m + 1 - 1 = n + m + 1$$
+                    </div>
+
+                    <p><strong><span dir="rtl">תהליך החישוב (הפרשים מחולקים לנקודות חוזרות):</span></strong></p>
+                    <ol>
+                        <li><span dir="rtl">מסדרים את נקודות האינטרפולציה בסדר עולה כך שנקודות חוזרות (שבהן נתונה גם הנגזרת) נמצאות זו אחר זו:</span>
+                            $$x_0 \le x_1 \le \dots \le x_{n+1+m}$$
+                        </li>
+                        <li><span dir="rtl">מרחיבים את הגדרת ההפרשים המחולקים עבור נקודות חוזרות:</span>
+                            <div class="formula-box">
+                                $$f[x_0, \dots, x_n] = \begin{cases} \dfrac{f[x_1, \dots, x_n] - f[x_0, \dots, x_{n-1}]}{x_n - x_0} & x_0 < x_n \\[10pt] \dfrac{f^{(n)}(x_0)}{n!} & x_0 = x_n \end{cases}$$
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="subtopic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. תרגיל מלא: בניית פולינום הרמיט ל-$f(x)=e^x$</h2>
+                    <span class="objective-tag">יעד: בניית טבלה עם נקודה חוזרת והרכבת הפולינום</span>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex5_hermite')">הצג תרגיל מהשיעור: פולינום הרמיט ל-$f(x) = e^x$</button>
+                </div>
+
+                <div id="ex5_hermite" class="panel panel-exercise">
+                    <p><span dir="rtl"><strong>תרגיל:</strong> מצא את פולינום הרמיט של $f(x) = e^x$ העובר בנקודות $(0, 1)$, $(1, e)$, $(2, e^2)$, וגם מתלכד עם $f'(x)$ בנקודה $(1, e)$.</span></p>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol5_hermite')">הצג פתרון מלא (טבלה + הרכבת הפולינום)</button>
+                    <div id="sol5_hermite" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4><span dir="rtl">שלב 1 – קביעת המעלה וסידור הנקודות:</span></h4>
+                            <p><span dir="rtl">יש $3$ נקודות אינטרפולציה ונקודה אחת שבה נתונה גם הנגזרת (סך הכול $4$ תנאים), לכן פולינום הרמיט הוא לכל היותר <strong>פולינום ממעלה $3$</strong>.</span></p>
+                            <ul>
+                                <li>$x_0 = 0 \implies f[x_0] = f(0) = e^0 = 1$</li>
+                                <li>$x_1 = 1 \implies f[x_1] = f(1) = e$</li>
+                                <li>$x_2 = 1 \implies f[x_2] = f(1) = e$</li>
+                                <li>$x_3 = 2 \implies f[x_3] = f(2) = e^2$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">שלב 2 – טבלת ההפרשים המחולקים (האלכסון העליון מודגש באדום):</span></h4>
+                            <table class="num-table" dir="ltr">
+                                <thead>
+                                    <tr>
+                                        <th>$x_i$</th>
+                                        <th>$f[x_i]$</th>
+                                        <th>$f[x_i, x_j]$</th>
+                                        <th>$f[x_i, x_j, x_k]$</th>
+                                        <th>$f[x_0, x_1, x_2, x_3]$</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>$x_0 = 0$</td>
+                                        <td class="diag-coeff">$1$</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="diag-coeff">$\dfrac{e - 1}{1 - 0} = e - 1$</td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>$x_1 = 1$</td>
+                                        <td>$e$</td>
+                                        <td></td>
+                                        <td class="diag-coeff">$1$</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td>$\dfrac{f'(1)}{1!} = e$</td>
+                                        <td></td>
+                                        <td class="diag-coeff">$\dfrac{e^2 - 2e - 1}{2 - 0}$</td>
+                                    </tr>
+                                    <tr>
+                                        <td>$x_2 = 1$</td>
+                                        <td>$e$</td>
+                                        <td></td>
+                                        <td>$e^2 - 2e$</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td>$\dfrac{e^2 - e}{2 - 1} = e^2 - e$</td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>$x_3 = 2$</td>
+                                        <td>$e^2$</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p><strong><span dir="rtl">פירוט חישובי ההפרשים מסדר $2$:</span></strong></p>
+                            <ul>
+                                <li>$$f[x_0, x_1, x_2] = \frac{f[x_1, x_2] - f[x_0, x_1]}{x_2 - x_0} = \frac{e - (e - 1)}{1 - 0} = 1$$</li>
+                                <li>$$f[x_1, x_2, x_3] = \frac{f[x_2, x_3] - f[x_1, x_2]}{x_3 - x_1} = \frac{(e^2 - e) - e}{2 - 1} = e^2 - 2e$$</li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">שלב 3 – הרכבת פולינום הרמיט $P_3(x)$:</span></h4>
+                            $$P_3(x) = f[x_0] + f[x_0, x_1](x - x_0) + f[x_0, x_1, x_2](x - x_0)(x - x_1) + f[x_0, x_1, x_2, x_3](x - x_0)(x - x_1)(x - x_2)$$
+                            $$P_3(x) = 1 + (e - 1)(x - 0) + 1(x - 0)(x - 1) + \frac{e^2 - 2e - 1}{2}(x - 0)(x - 1)^2$$
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

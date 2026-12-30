@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הסתברות כללית - שיעור 9: התפלגות אחידה רציפה והתפלגות מעריכית</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        table.styled-table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.95rem;
+            width: 100%;
+            max-width: 750px;
+            text-align: center;
+            direction: ltr;
+        }
+
+        table.styled-table th, table.styled-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+        }
+
+        table.styled-table th {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .formula-box {
+            border: 1px solid var(--accent-color);
+            background-color: var(--item-bg);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        .sketch-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 14px 0;
+        }
+
+        .sketch-wrapper svg {
+            max-width: 420px;
+            width: 100%;
+            height: auto;
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>הסתברות כללית - שיעור 9</h1>
+        <h2>התפלגות אחידה רציפה \(U_c(a,b)\), התפלגות מעריכית \(\mathrm{Exp}(\lambda)\), ותכונת חוסר הזיכרון</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. התפלגות אחידה רציפה \(U_c(a,b)\)</a></li>
+                <li><a href="#topic-2">2. תרגיל כיתה: התפלגות אחידה \(U_c(0,2)\)</a></li>
+                <li><a href="#topic-3">3. התפלגות מעריכית \(\mathrm{Exp}(\lambda)\)</a></li>
+                <li><a href="#topic-4">4. שאלה 13: התפלגות מעריכית \(\mathrm{Exp}(0.5)\)</a></li>
+                <li><a href="#topic-5">5. הוכחת תכונת חוסר הזיכרון</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: התפלגות אחידה רציפה -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. התפלגות אחידה רציפה \(X \sim U_c(a,b)\)</h2>
+                    <span class="objective-tag">הגדרות והוכחות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה:</strong> נאמר ש-\(X\) מתפלג התפלגות אחידה רציפה בקטע \((a,b)\), ונסמן \(X \sim U_c(a,b)\), אם פונקציית הצפיפות שלו היא קבועה על הקטע ואפס מחוצה לו:</p>
+                    <div class="math-block">
+                        \[ f(x) = \begin{cases} \frac{1}{b-a}, & a \le x \le b \\ 0, & \text{otherwise} \end{cases} \]
+                    </div>
+
+                    <ul>
+                        <li><strong>אי-שליליות:</strong> \(f(x) \ge 0\) לכל \(x\).</li>
+                        <li><strong>תכונת הנרמול:</strong> שטח המלבן הוא בסיס כפול גובה:
+                            <div class="math-block">\[ \int_{-\infty}^{\infty} f(x)\,dx = (b-a) \cdot \frac{1}{b-a} = 1 \]</div>
+                        </li>
+                    </ul>
+
+                    <div class="sketch-wrapper">
+                        <svg viewBox="0 0 420 180" aria-label="גרף פונקציית צפיפות של התפלגות אחידה רציפה">
+                            <line x1="30" y1="145" x2="395" y2="145" stroke="#7f8c8d" stroke-width="1.5" />
+                            <line x1="80" y1="165" x2="80" y2="15" stroke="#7f8c8d" stroke-width="1.5" />
+                            <line x1="150" y1="145" x2="150" y2="65" stroke="#e74c3c" stroke-width="2.5" />
+                            <line x1="150" y1="65" x2="290" y2="65" stroke="#e74c3c" stroke-width="2.5" />
+                            <line x1="290" y1="65" x2="290" y2="145" stroke="#e74c3c" stroke-width="2.5" />
+                            <rect x="150" y="65" width="140" height="80" fill="#e74c3c" fill-opacity="0.12" />
+                            <text x="145" y="163" fill="#333" font-size="13" font-weight="bold">a</text>
+                            <text x="285" y="163" fill="#333" font-size="13" font-weight="bold">b</text>
+                            <text x="385" y="163" fill="#7f8c8d" font-size="13" font-weight="bold">x</text>
+                            <text x="32" y="70" fill="#e74c3c" font-size="13" font-weight="bold">1/(b-a)</text>
+                        </svg>
+                    </div>
+
+                    <div class="formula-box">
+                        <p><strong>פונקציית ההתפלגות המצטברת \(F_X(t)\):</strong></p>
+                        <div class="math-block">
+                            \[ F_X(t) = P(X \le t) = \int_{-\infty}^{t} f(x)\,dx = \begin{cases} 0, & t \le a \\ \frac{t-a}{b-a}, & a < t < b \\ 1, & t \ge b \end{cases} \]
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 14px; font-size: 1.05rem; color: var(--accent-color);">תוחלת ושונות (עם הוכחה מלאה):</h3>
+                    <ul>
+                        <li><strong>תוחלת \(E(X)\):</strong>
+                            <div class="math-block">
+                                \[ E(X) = \int_{a}^{b} x \cdot \frac{1}{b-a}\,dx = \frac{1}{b-a} \cdot \left[\frac{x^2}{2}\right]_{a}^{b} = \frac{b^2 - a^2}{2(b-a)} = \frac{(b-a)(b+a)}{2(b-a)} = \frac{a+b}{2} \]
+                            </div>
+                        </li>
+                        <li><strong>המומנט השני \(E(X^2)\):</strong>
+                            <div class="math-block">
+                                \[ E(X^2) = \int_{a}^{b} x^2 \cdot \frac{1}{b-a}\,dx = \frac{1}{3(b-a)}(b^3 - a^3) = \frac{(b-a)(b^2 + ab + a^2)}{3(b-a)} = \frac{b^2 + ab + a^2}{3} \]
+                            </div>
+                        </li>
+                        <li><strong>שונות \(V(X)\):</strong>
+                            <div class="math-block">
+                                \[ V(X) = E(X^2) - E^2(X) = \frac{b^2 + ab + a^2}{3} - \frac{(a+b)^2}{4} = \frac{4(b^2+ab+a^2) - 3(a^2+2ab+b^2)}{12} = \frac{(a-b)^2}{12} \]
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 2: תרגיל כיתה התפלגות אחידה -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. דוגמה מהכיתה: התפלגות אחידה \(X \sim U_c(0,2)\)</h2>
+                    <span class="objective-tag">תרגול מודרך</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>שאלה:</strong> נתון משתנה מקרי רציף בעל התפלגות אחידה בקטע \((0,2)\), כלומר \(X \sim U_c(0,2)\).</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_uniform')">הצג תרגילים וסעיפים</button>
+                </div>
+
+                <div id="ex_uniform" class="panel panel-exercises open">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. חשב את \(E(X)\) ואת \(V(X)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_u_a')">הצג פתרון</button>
+                        <div id="sol_u_a" class="panel panel-solution">
+                            <p>נציב \(a = 0\) ו-\(b = 2\) בנוסחאות ההתפלגות האחידה:</p>
+                            <div class="math-block">
+                                \[ E(X) = \frac{a+b}{2} = \frac{0+2}{2} = 1 \]
+                                \[ V(X) = \frac{(b-a)^2}{12} = \frac{(2-0)^2}{12} = \frac{4}{12} \approx 0.33 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. חשב את \(E(3X^2 + 2X^3 - 3)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_u_b')">הצג פתרון</button>
+                        <div id="sol_u_b" class="panel panel-solution">
+                            <p>פונקציית הצפיפות היא \(f(x) = \frac{1}{2-0} = 0.5\) עבור \(0 \le x \le 2\), ו-\(0\) אחרת. נשתמש בנוסחה \(E(g(X)) = \int_{-\infty}^{\infty} g(x)f(x)\,dx\):</p>
+                            <div class="math-block">
+                                \[ E(3X^2 + 2X^3 - 3) = 0.5 \int_{0}^{2} (3x^2 + 2x^3 - 3)\,dx = 0.5 \left[x^3 + 0.5x^4 - 3x\right]_{0}^{2} \]
+                                \[ = 0.5 \Big((2^3 + 0.5 \cdot 2^4 - 3 \cdot 2) - 0\Big) = 0.5(8 + 8 - 6) = 5 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ג. חשב את ההסתברות המותנית \(P(X > 0.5 \mid X < 1)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_u_c')">הצג פתרון</button>
+                        <div id="sol_u_c" class="panel panel-solution">
+                            <p>פונקציית ההתפלגות המצטברת עבור \(U_c(0,2)\) היא \(F(t) = \frac{t}{2}\) בקטע \(0 < t < 2\):</p>
+                            <div class="math-block">
+                                \[ P(X > 0.5 \mid X < 1) = \frac{P(0.5 < X < 1)}{P(X < 1)} = \frac{F(1) - F(0.5)}{F(1)} \]
+                                \[ = \frac{0.5 - 0.25}{0.5} = 0.5 \]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3: התפלגות מעריכית -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. התפלגות מעריכית \(X \sim \mathrm{Exp}(\lambda)\)</h2>
+                    <span class="objective-tag">הגדרות ונוסחאות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה:</strong> נסמן \(X \sim \mathrm{Exp}(\lambda)\) (עבור \(\lambda > 0\)) אם פונקציית הצפיפות שלו היא:</p>
+                    <div class="math-block">
+                        \[ f(x) = \begin{cases} \lambda \cdot e^{-\lambda x}, & x \ge 0 \\ 0, & x < 0 \end{cases} \]
+                    </div>
+
+                    <ul>
+                        <li><strong>בדיקת נרמול:</strong>
+                            <div class="math-block">
+                                \[ \int_{0}^{\infty} \lambda e^{-\lambda x}\,dx = \lambda \left[\frac{e^{-\lambda x}}{-\lambda}\right]_{0}^{\infty} = -\left(e^{-\infty} - e^{0}\right) = -(0 - 1) = 1 \]
+                            </div>
+                        </li>
+                        <li><strong>פונקציית ההתפלגות המצטברת \(F_X(t)\):</strong>
+                            <div class="math-block">
+                                \[ F_X(t) = \begin{cases} 0, & t \le 0 \\ 1 - e^{-\lambda t}, & t > 0 \end{cases} \]
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="formula-box">
+                        <p><strong>סיכום מדדים עבור \(X \sim \mathrm{Exp}(\lambda)\):</strong></p>
+                        <div class="math-block">
+                            \[ E(X) = \frac{1}{\lambda}, \qquad E(X^2) = \frac{2}{\lambda^2}, \qquad V(X) = \frac{2}{\lambda^2} - \frac{1}{\lambda^2} = \frac{1}{\lambda^2} \]
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: שאלה 13 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. שאלה 13: תרגיל התפלגות מעריכית \(X \sim \mathrm{Exp}(0.5)\)</h2>
+                    <span class="objective-tag">תרגול מודרך</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>נתון:</strong> \(X \sim \mathrm{Exp}(0.5)\), כלומר \(\lambda = 0.5\).</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_exp_13')">הצג תרגילים וסעיפים (א'–ה')</button>
+                </div>
+
+                <div id="ex_exp_13" class="panel panel-exercises open">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. מצא את פונקציית ההתפלגות \(F(t)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_e_a')">הצג פתרון</button>
+                        <div id="sol_e_a" class="panel panel-solution">
+                            <p>נציב \(\lambda = 0.5\) בנוסחה הכללית:</p>
+                            <div class="math-block">
+                                \[ F(t) = \begin{cases} 0, & t \le 0 \\ 1 - e^{-0.5t}, & t > 0 \end{cases} \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. חשב את \(P(X > 3)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_e_b')">הצג פתרון</button>
+                        <div id="sol_e_b" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ P(X > 3) = 1 - F(3) = 1 - \left(1 - e^{-0.5 \cdot 3}\right) = e^{-1.5} \approx 0.22 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ג. חשב את \(P(1 < X < 2)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_e_c')">הצג פתרון</button>
+                        <div id="sol_e_c" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ P(1 < X < 2) = F(2) - F(1) = \left(1 - e^{-1}\right) - \left(1 - e^{-0.5}\right) = -e^{-1} + e^{-0.5} \approx 0.23 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ד. חשב את \(P(X > 5 \mid X > 2)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_e_d')">הצג פתרון</button>
+                        <div id="sol_e_d" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ P(X > 5 \mid X > 2) = \frac{P(X > 5)}{P(X > 2)} = \frac{1 - F(5)}{1 - F(2)} = \frac{e^{-0.5 \cdot 5}}{e^{-0.5 \cdot 2}} = e^{-0.5(5-2)} = e^{-1.5} = P(X > 3) \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ה. חשב את התוחלת \(E(X)\), השונות \(V(X)\) וסטיית התקן \(\sigma(X)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_e_e')">הצג פתרון</button>
+                        <div id="sol_e_e" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ E(X) = \frac{1}{0.5} = 2, \qquad V(X) = \frac{1}{0.5^2} = 4, \qquad \sigma(X) = \sqrt{4} = 2 \]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5: הוכחת תכונת חוסר הזיכרון -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. תכונת חוסר הזיכרון של התפלגות מעריכית</h2>
+                    <span class="objective-tag">משפט והוכחה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>משפט:</strong> אם \(X \sim \mathrm{Exp}(\lambda)\) ונתונים \(t_1, t_2 > 0\), אזי מתקיים:</p>
+                    <div class="math-block">
+                        \[ P(X > t_1 + t_2 \mid X > t_1) = P(X > t_2) \]
+                    </div>
+
+                    <p style="margin-top: 10px;"><strong>הוכחה:</strong></p>
+                    <div class="math-block">
+                        \[ P(X > t_1 + t_2 \mid X > t_1) = \frac{P(X > t_1 + t_2)}{P(X > t_1)} = \frac{1 - F(t_1 + t_2)}{1 - F(t_1)} \]
+                        \[ = \frac{1 - \left(1 - e^{-\lambda(t_1 + t_2)}\right)}{1 - \left(1 - e^{-\lambda t_1}\right)} = \frac{e^{-\lambda(t_1 + t_2)}}{e^{-\lambda t_1}} = e^{-\lambda t_1 - \lambda t_2 + \lambda t_1} = e^{-\lambda t_2} = P(X > t_2) \]
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבנה המחשב - סיכום מקיף (הרצאה 6: בניית מעבד חד-מחזורי MIPS - Fetch, R-format, I-format, Load/Store ו-Branch)</title>
+    <!-- MathJax Support for LaTeX equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 290px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtopics-nav li.section-divider {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            background-color: rgba(127, 140, 141, 0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92rem;
+            margin: 10px 0;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .code-block {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: rgba(127, 140, 141, 0.15);
+            padding: 2px 5px;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>מבנה המחשב - סיכום מקיף</h1>
+        <h2>הרצאה מס' 6: בניית מעבד חד-מחזורי (Single-cycle MIPS) — Fetch, R-format, I-format, Load/Store ו-Branch</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li class="section-divider">חלק א': שלב ה-Fetch ורכיבי היסוד</li>
+                <li><a href="#topic-1">1. חזרה: פקודת R-format וזיכרון פקודות נפרד</a></li>
+                <li><a href="#topic-2">2. רכיבי הבסיס ל-Fetch: אוגר PC ומחבר 32 ביט</a></li>
+                <li><a href="#topic-3">3. שליפת פקודות רצופות (Straight-line Fetch) ושילוב במעבד</a></li>
+
+                <li class="section-divider">חלק ב': יעד #1 — מנוע החישוב לפקודות R-format</li>
+                <li><a href="#topic-4">4. מבנה בלוק הרגיסטרים (Register File) וייחודו של R0</a></li>
+                <li><a href="#topic-5">5. חיבור שדות פקודת R-format ומנוע החישוב</a></li>
+                <li><a href="#topic-6">6. איחוד Fetch ו-R-format ועדכון מצב המעבד</a></li>
+
+                <li class="section-divider">חלק ג': יעד #2 — פקודות I-format ומיזוג מסלולים</li>
+                <li><a href="#topic-7">7. פקודות I-format ALU והרחבת שדה immediate</a></li>
+                <li><a href="#topic-8">8. מיזוג מסלולי הנתונים (R-format ו-I-format) באמצעות MUX</a></li>
+
+                <li class="section-divider">חלק ד': פקודות זיכרון — Load (lw) ו-Store (sw)</li>
+                <li><a href="#topic-9">9. תשתית זיכרון הנתונים (Data Memory) והפרדת ה-CPU</a></li>
+                <li><a href="#topic-10">10. מעבר הנתונים בפקודת קריאה מהזיכרון — Load (lw)</a></li>
+                <li><a href="#topic-11">11. מעבר הנתונים בפקודת כתיבה לזיכרון — Store (sw)</a></li>
+
+                <li class="section-divider">חלק ה': קפיצות מותנות — Conditional Branches (beq)</li>
+                <li><a href="#topic-12">12. מבנה פקודת Branch והזזה שמאלה ב-2 סיביות</a></li>
+                <li><a href="#topic-13">13. רכיבי החומרה להוספת Branch (Adder, Shift, Zero)</a></li>
+                <li><a href="#topic-14">14. מעבר הנתונים המשולב לפקודות Fetch ו-Branch</a></li>
+
+                <li class="section-divider">חלק ו': תרגול ובקרה עצמית מהשיעור</li>
+                <li><a href="#topic-15">15. שאלות חזרה וניתוח מסלולי נתונים</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- ================= חלק א' ================= -->
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. חזרה: פקודת R-format וזיכרון פקודות נפרד</h2>
+                    <span class="objective-tag">שקופיות 9-10</span>
+                </div>
+                <div class="theory-section">
+                    <p>מעבד MIPS חד-מחזורי (Single-cycle) מבצע את כל שלבי הפקודה בתוך מחזור שעון יחיד וארוך. כדי לאפשר גישה לפקודות ולנתונים באותו מחזור שעון, משתמשים ב<strong>זיכרון (מטמון) נפרד לפקודות ולנתונים</strong> (<code>Instruction Memory</code> ו-<code>Data Memory</code>):</p>
+                    <ul>
+                        <li><strong>זיכרון הפקודות (Read-Only Instruction Memory):</strong> מקבל בכניסת הכתובת (<code>Addr</code>) כתובת יציבה ברוחב 32 סיביות, ולאחר זמן השהיה קצר מוציא בפלט (<code>Data</code>) את מילת הפקודה ברוחב 32 סיביות. טעינת התוכנית לזיכרון אינה חלק ממחזור הביצוע השוטף.</li>
+                        <li><strong>רצף השלבים בפקודת R-format:</strong>
+                            <ol>
+                                <li><strong>Instruction Fetch:</strong> הבאת הפקודה הבאה מזיכרון הפקודות לפי ה-<code>PC</code>.</li>
+                                <li><strong>Instruction Decode:</strong> פענוח שדות הפקודה (<code>opcode</code>, <code>rs</code>, <code>rt</code>, <code>rd</code>, <code>shamt</code>, <code>funct</code>) והוצאת מספרי המשתנים.</li>
+                                <li><strong>Operand Fetch:</strong> שליפת ערכי הרגיסטרים (אופרנדים) מקובץ הרגיסטרים.</li>
+                                <li><strong>Execute:</strong> ביצוע הפעולה האריתמטית או הלוגית ב-<code>ALU</code>.</li>
+                                <li><strong>Result Store:</strong> אחסון הסכום/תוצאה ברגיסטר היעד.</li>
+                                <li><strong>Next Instruction:</strong> התארגנות להבאת הפקודה הבאה בתוכנית.</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex1')">הצג דוגמא: מעקב שלב-אחר-שלב אחר ADD $8, $9, $10</button>
+                </div>
+                <div id="ex1" class="panel panel-example">
+                    <p>עבור הפקודה <code>ADD $8, $9, $10</code> (סמנטיקה: \(\$8 = \$9 + \$10\), קוד מכונה הקסדצימלי: <code>0x012A4020</code>):</p>
+                    <ol style="padding-right: 20px; margin-top: 6px;">
+                        <li><strong>Fetch:</strong> שולפים את <code>0x012A4020</code> מכתובת ה-<code>PC</code> בזיכרון הפקודות.</li>
+                        <li><strong>Decode:</strong> מפענחים את השדות ומזהים שמדובר בפעולת <code>ADD</code> על <code>$8, $9, $10</code>.</li>
+                        <li><strong>Operand Fetch:</strong> שולפים את הערכים מתוך הרגיסטרים <code>$9</code> ו-<code>$10</code>.</li>
+                        <li><strong>Execute:</strong> מחברים את הערך של <code>$9</code> עם הערך של <code>$10</code>.</li>
+                        <li><strong>Result Store:</strong> מאחסנים את הסכום שהתקבל בתוך רגיסטר היעד <code>$8</code>.</li>
+                        <li><strong>Next Instruction:</strong> מכינים את ה-<code>PC</code> לשליפת ההוראה הבאה אחרי ה-<code>ADD</code> בתוכנית.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. רכיבי הבסיס ל-Fetch: אוגר PC ומחבר 32 ביט</h2>
+                    <span class="objective-tag">שקופיות 11, 13-14</span>
+                </div>
+                <div class="theory-section">
+                    <p>לצורך מימוש שלב ה-<strong>Fetch</strong> (הבאת הפקודה) נדרשים ארבעה מרכיבים בסיסיים: זיכרון פקודות (<code>Instruction Memory</code>), רגיסטר לשמירת הכתובת (<code>PC</code>), מחבר (<code>Adder</code>) לחישוב הכתובת הבאה, ובורר (<code>MUX</code>) לבחירה בין כתובת רצופה לכתובת קפיצה:</p>
+                    <ul>
+                        <li><strong>אוגר PC (Program Counter):</strong> בנוי ממערך של <strong>32 פליפ-פלופים מסוג D</strong> (<code>D-FF</code>) המחוברים לאות שעון משותף (<code>Clk</code>). הוא מקבל כניסת <code>Din</code> (32 ביט) ומוציא ביציאה <code>Dout</code> (32 ביט) את כתובת הזיכרון שאליה יש ללכת ב-<code>Instruction Memory</code>.</li>
+                        <li><strong>מחבר 32 ביט צירופי (Combinational 32-bit Adder):</strong> רכיב ללא זיכרון פנימי המקבל שתי כניסות של 32 סיביות (<code>A</code> ו-<code>B</code>) ומוציא את סכומן \(A + B\) לאחר השהיית התפשטות קצרה (בסדר גודל של \(\sim 1\text{ ns}\)).</li>
+                        <li><strong>יחידה אריתמטית-לוגית (ALU):</strong> פועלת בדומה למחבר הצירופי, אך מקבלת גם אות בקרה <code>op</code> הקובע איזו פעולה לבצע מבין מגוון פונקציות (<code>A op B</code>), ובנוסף מוציאה אות בקרה חד-סיבית <strong><code>Zero</code></strong> (העולה ל-<code>1</code> כאשר תוצאת הפעולה היא אפס, לצורך השוואות לוגיות).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2')">הצג דוגמא: השוואה בין Adder פשוט ל-ALU מלא</button>
+                </div>
+                <div id="ex2" class="panel panel-example">
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>מאפיין</th>
+                                <th>32-bit Adder</th>
+                                <th>32-bit ALU</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>סוג המעגל</strong></td>
+                                <td>צירופי (Combinational)</td>
+                                <td>צירופי (Combinational)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>כניסות נתונים</strong></td>
+                                <td><code>A</code> (32 ביט), <code>B</code> (32 ביט)</td>
+                                <td><code>A</code> (32 ביט), <code>B</code> (32 ביט)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>כניסת בקרה</strong></td>
+                                <td>אין (מבצע חיבור <code>+</code> בלבד)</td>
+                                <td><code>op</code> (בורר פעולה מהבקר)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>יציאות</strong></td>
+                                <td>תוצאת החיבור (32 ביט)</td>
+                                <td><code>A op B</code> (32 ביט) + דגל <code>Zero</code> (1 ביט)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. שליפת פקודות רצופות (Straight-line Fetch) ושילוב במעבד</h2>
+                    <span class="objective-tag">שקופיות 12, 16-21</span>
+                </div>
+                <div class="theory-section">
+                    <p>בשליפה רצופה (ללא קפיצות), בכל פעימת שעון (<code>CLK</code>) יוצאת הכתובת מה-<code>PC</code> אל זיכרון הפקודות (<code>Instr Mem</code>), ובמקביל נכנסת למחבר 32 ביט יחד עם הקבוע <code>0x4</code> (<code>4</code> בהקסדצימלי) כדי לעדכן את ה-<code>PC</code> לכתובת הפקודה הבאה:</p>
+                    <div class="math-block">
+                        $$\text{PC}_{\text{next}} = \text{PC} + 4$$
+                    </div>
+                    <ul>
+                        <li><strong>מדוע קופצים ב-4 בכל קריאה?</strong> ב-MIPS גודל כל פקודה הוא מילה אחת של 32 סיביות, השווה ל-\(\frac{32}{8} = 4\) בתים. לכן כתובות של פקודות עוקבות מתחלקות ב-4 ומסתיימות תמיד בשתי הסיביות <code>00</code>.</li>
+                        <li><strong>התנהגות לאורך מחזורי השעון:</strong>
+                            <ul>
+                                <li>במחזור 1: <code>Addr = PC</code> &larr; יוצאת הפקודה <code>IMem[PC]</code>.</li>
+                                <li>במחזור 2: <code>Addr = PC + 4</code> &larr; יוצאת הפקודה <code>IMem[PC + 4]</code>.</li>
+                                <li>במחזור 3: <code>Addr = PC + 8</code> &larr; יוצאת הפקודה <code>IMem[PC + 8]</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>השילוב במעבד החד-מחזורי (שקופיות 17–21):</strong> תוצאת המחבר העליון (<code>PC + 4</code>) חוזרת אל כניסת ה-<code>PC</code> (דרך המרבב העליון), נקלטת בו בעליית השעון, ומועברת שוב אל <code>Read address</code> של <code>Instruction Memory</code> לצורך שליפת הפקודה הבאה במחזור העוקב.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex3')">הצג דוגמא: תרשים חיבורי שלב ה-Fetch</button>
+                </div>
+                <div id="ex3" class="panel panel-example">
+                    <div class="code-block">
+         ┌───────────┐
+   ┌────►│   Adder   │◄──── 0x4 (+4)
+   │     │    (+)    │
+   │     └─────┬─────┘
+   │           │ (PC + 4)
+   │     ┌─────▼─────┐     ┌──────────────┐
+   ├─────┤ D   PC   Q├────►│ Addr   Instr │
+   │     │    Clk    │     │        Mem   │
+   │     └───────────┘     │         Data ├────► IMem[PC] (32-bit)
+   │                       └──────────────┘
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= חלק ב' ================= -->
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. מבנה בלוק הרגיסטרים (Register File) וייחודו של R0</h2>
+                    <span class="objective-tag">שקופיות 22-24</span>
+                </div>
+                <div class="theory-section">
+                    <p>לאחר השלמת שלב ה-<code>Fetch</code>, היעד הראשון (<strong>Goal #1</strong>) הוא בניית מעבד לפקודות <strong>R-format</strong>. לשם כך אנו זקוקים לבלוק הרגיסטרים (<code>RegFile</code>), המכיל <strong>32 רגיסטרים</strong> בני 32 סיביות כל אחד (<code>R0</code> עד <code>R31</code>) ותומך בשתי קריאות במקביל וכתיבה אחת (<code>Two read ports, one write port</code>):</p>
+                    <ul>
+                        <li><strong>ממשק הבלוק <code>RegFile</code>:</strong>
+                            <ul>
+                                <li><code>rs1</code>, <code>rs2</code> (5 ביט כל אחד): בוררים איזה רגיסטר ראשון ואיזה רגיסטר שני לקרוא.</li>
+                                <li><code>rd1</code>, <code>rd2</code> (32 ביט כל אחד): יציאות הנתונים של שני הרגיסטרים שנבחרו (ממומשות בעזרת שני <code>MUX</code>-ים גדולים של \(32 \times 32\)).</li>
+                                <li><code>ws</code> (<code>write select</code>, 5 ביט): בורר באמצעות <code>DEMUX</code> לאיזה רגיסטר מתוך ה-32 רוצים לכתוב.</li>
+                                <li><code>wd</code> (<code>write data</code>, 32 ביט): הנתון שרוצים לכתוב אל הרגיסטר הנבחר ב-<code>ws</code>.</li>
+                                <li><code>WE</code> (<code>write enable</code>, 1 ביט): אות אפשרור כתיבה; אם <code>WE = 1</code>, הכתיבה מתבצעת בעליית השעון (<code>clk</code>) הבאה.</li>
+                            </ul>
+                        </li>
+                        <li><strong>מדוע רגיסטר <code>R0</code> מיוחד?</strong> הרגיסטר הראשון <code>R0</code> (<code>$zero</code>) הוא קבוע השווה תמיד ל-<code>0</code>. במימוש החומרה הוא היחיד שאינו מחובר לבקרות הכתיבה (<code>WE</code>) וליציאת ה-<code>DEMUX</code>, כך שערכו אינו ניתן לשינוי לעולם.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex4')">הצג דוגמא: מימוש פנימי של RegFile עם DEMUX ו-MUX</button>
+                </div>
+                <div id="ex4" class="panel panel-example">
+                    <p><strong>1. מסלול הכתיבה (שמאל):</strong> האות <code>WE</code> נכנס ל-<code>DEMUX</code> הנשלט ע"י <code>sel(ws)</code> (5 ביט). בהתאם למספר האוגר, מופעלת רגל ה-<code>EN</code> (Enable) של האוגר הספציפי (למעט <code>R0</code> שאין לו כניסת כתיבה), ובעליית <code>clk</code> נדגם לתוכו הערך מהאפיק <code>wd</code> (32 ביט).</p>
+                    <p style="margin-top: 6px;"><strong>2. מסלול הקריאה (ימין):</strong> יציאות ה-<code>Q</code> של כל 32 הרגיסטרים מחוברות במקביל לשני מרבבים (<code>MUX</code>). הבורר העליון <code>sel(rs1)</code> מוציא את הערך הנבחר ל-<code>rd1</code>, והבורר התחתון <code>sel(rs2)</code> מוציא את הערך הנבחר ל-<code>rd2</code>.</p>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. חיבור שדות פקודת R-format ומנוע החישוב</h2>
+                    <span class="objective-tag">שקופיות 25-27</span>
+                </div>
+                <div class="theory-section">
+                    <p>כאשר פקודת <strong>R-format</strong> יוצאת מ-<code>Instruction Memory</code> (32 סיביות), הביטים שלה מתפצלים בין קובץ הרגיסטרים לבין יחידת הבקרה הלוגית (<code>Logic</code>):</p>
+                    <ul>
+                        <li><code>rs</code> (ביטים <code>25:21</code>, רוחב 5 ביט) &larr; מתחבר ל-<code>rs1</code> (רגיסטר קריאה ראשון).</li>
+                        <li><code>rt</code> (ביטים <code>20:16</code>, רוחב 5 ביט) &larr; מתחבר ל-<code>rs2</code> (רגיסטר קריאה שני).</li>
+                        <li><code>rd</code> (ביטים <code>15:11</code>, רוחב 5 ביט) &larr; מתחבר ל-<code>ws</code> (רגיסטר היעד לכתיבה).</li>
+                        <li><code>opcode</code> (ביטים <code>31:26</code>) &larr; מועבר לבלוק <code>Logic</code> שאחראי על הפעלת אות ה-<code>WE</code> של כתיבה לרגיסטר.</li>
+                        <li><code>funct</code> (ביטים <code>5:0</code>) &larr; מועבר לבלוק <code>Logic</code> / <code>ALU-OP</code> לקביעת סוג הפעולה האריתמטית/לוגית שתתבצע ב-<code>ALU</code>.</li>
+                        <li><strong>מנוע החישוב (Computing Engine):</strong> היציאות <code>rd1</code> ו-<code>rd2</code> מוזנות לכניסות <code>A</code> ו-<code>B</code> של ה-<code>ALU</code>, ותוצאת ה-<code>ALU</code> (32 ביט) מוזנת חזרה אל כניסת <code>wd</code> של <code>RegFile</code>.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex5')">הצג דוגמא: זרימת הנתונים ב-ADD $8, $9, $10 במנוע החישוב</button>
+                </div>
+                <div id="ex5" class="panel panel-example">
+                    <ul>
+                        <li>השדה <code>rs = 9</code> נכנס ל-<code>rs1</code>, והשדה <code>rt = 10</code> נכנס ל-<code>rs2</code>.</li>
+                        <li>השדה <code>rd = 8</code> נכנס ל-<code>ws</code>, ובלוק <code>Logic</code> מזהה לפי <code>opcode = 0</code> ו-<code>funct = add</code> שיש לבצע חיבור ולהפעיל כתיבה (<code>WE = 1</code>).</li>
+                        <li>הערכים מתוך <code>$9</code> ו-<code>$10</code> יוצאים מ-<code>rd1</code> ו-<code>rd2</code> אל ה-<code>ALU</code>, מחוברים יחד, והסכום חוזר דרך אפיק המשוב התחתון אל <code>wd</code> ונשמר ב-<code>$8</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. איחוד Fetch ו-R-format ועדכון מצב המעבד</h2>
+                    <span class="objective-tag">שקופיות 28-35</span>
+                </div>
+                <div class="theory-section">
+                    <p>חיבור שלב ה-<code>Fetch</code> עם מנוע החישוב יוצר את <strong>המעבד החד-מחזורי הראשון (R-type only CPU)</strong> (מוצג בגרסת ההרצאה בשקופיות 28–30 ובגרסת הספר בשקופיות 31–35):</p>
+                    <ul>
+                        <li><strong>זרימה מלאה:</strong> יציאת <code>Instr Mem</code> מתפצלת אל <code>rs1</code>, <code>rs2</code>, <code>ws</code> ואל <code>Logic</code>; בלוק <code>Logic</code> מפיק את אותות <code>op</code> ל-<code>ALU</code> ו-<code>WE</code> ל-<code>RegFile</code>; פלט ה-<code>ALU</code> חוזר לכניסת <code>Write data</code> (<code>wd</code>) של יחידת הרגיסטרים.</li>
+                        <li><strong>עקרון "Update state and repeat" (שקופית 30):</strong> כל הרכיבים הצירופים (מחבר, זיכרון פקודות, בלוק לוגי, <code>ALU</code>) רק מחשבים אותות במהלך המחזור. רכיבי הזיכרון היחידים שמשנים את מצב המערכת בסוף המחזור הם <strong><code>PC</code></strong> ו-<strong><code>RegFile</code></strong> — הם מתעדכנים בו-זמנית עם פעימת השעון, והתהליך חוזר על עצמו עבור הפקודה הבאה.</li>
+                        <li><strong>מבט הספר (שקופיות 31–35):</strong> מציג את בלוק <code>Registers</code> כמשתתף בשני שלבים: בשלב ה-<code>Decode</code> (קריאת האוגרים) ובשלב ה-<code>Write back</code> (כתיבת תוצאת ה-<code>ALU</code> חזרה אל <code>Write Data</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ג' ================= -->
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. פקודות I-format ALU והרחבת שדה immediate</h2>
+                    <span class="objective-tag">שקופיות 36-38</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>יעד מס' 2 (Goal #2)</strong> הוא תמיכה בפקודות אריתמטיות/לוגיות מסוג <strong>I-format</strong> (כגון <code>ORI $8, $9, 64</code>, שמשמעותה \(\$8 = \$9 \mid 64\)). בהשוואה לפקודות <code>R-type</code>, חלים שני שינויים מהותיים:</p>
+                    <ol>
+                        <li><strong>מיקום רגיסטר היעד:</strong> בפקודות <code>R-type</code> רגיסטר היעד לכתיבה היה <code>rd</code> (ביטים <code>15:11</code>), ואילו בפקודות <code>I-type</code> רגיסטר היעד הוא <strong><code>rt</code></strong> (ביטים <code>20:16</code>).</li>
+                        <li><strong>הרחבת ה-<code>immediate</code> מ-16 ל-32 סיביות:</strong> שדה הקבוע הוא בן 16 ביט (ביטים <code>15:0</code>) ויש להרחיבו ל-32 ביט לפני כניסתו ל-<code>ALU</code> באמצעות יחידת <code>Ext</code> (הנשלטת ע"י אות הבקרה <code>ExtOp</code>):
+                            <ul>
+                                <li><strong>Zero-extend (מריחת אפסים):</strong> משלים את 16 הסיביות העליונות ב-<code>0</code> (משמש בפקודות לוגיות כמו <code>ori</code>, <code>andi</code>).</li>
+                                <li><strong>Sign-extend (הרחבת סימן / משלים ל-2):</strong> משכפל את סיבית הסימן (ביט 15) אל כל 16 הסיביות העליונות (מריחת <code>0</code>-ים לחיובי ו-<code>1</code>-ים לשלילי; משמש בפקודות אריתמטיות כמו <code>addi</code> ובחישוב היסטים).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex7')">הצג דוגמא: השוואת Zero-extend מול Sign-extend על 0x8000</button>
+                </div>
+                <div id="ex7" class="panel panel-example">
+                    <p>נתון ערך קבוע בן 16 סיביות: \(\text{0x8000} = 1000\_0000\_0000\_0000_2\) (הביט העליון הוא <code>1</code>):</p>
+                    <div class="math-block">
+                        $$\text{Zero-extend}(\text{0x8000}) = \text{0x00008000}$$
+                        $$\text{Sign-extend}(\text{0x8000}) = \text{0xFFFF8000}$$
+                    </div>
+                    <p>לדוגמה, בפקודה <code>ORI $8, $9, 64</code> מתבצעת הרחבת אפסים ל-<code>64</code>, מבוצע <code>OR</code> ביט-ביט בין תוכן <code>$9</code> לבין <code>64</code>, והתוצאה נשמרת ב-<code>$8</code> (שהוא שדה <code>rt</code>).</p>
+                </div>
+            </section>
+
+            <!-- נושא 8 -->
+            <section id="topic-8" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">8. מיזוג מסלולי הנתונים (R-format ו-I-format) באמצעות MUX</h2>
+                    <span class="objective-tag">שקופיות 39-40</span>
+                </div>
+                <div class="theory-section">
+                    <p>כאשר מניחים את מנוע החישוב של <code>R-format</code> מעל מנוע החישוב של <code>I-format</code> (שקופית 39), רואים שהרכיבים המרכזיים זהים פרט לשתי נקודות פיצול. כדי למזג את שני המסלולים למעבד אחד, מוסיפים <strong>שני מרבבים (MUX)</strong>:</p>
+                    <ul>
+                        <li><strong>מרבב <code>RegDst</code> (בורר רגיסטר היעד לפני כניסת <code>ws</code>):</strong> בוחר בין <code>rt</code> (עבור פקודות <code>I-type</code>) לבין <code>rd</code> (עבור פקודות <code>R-type</code>).</li>
+                        <li><strong>מרבב <code>ALUsrc</code> (בורר האופרנד השני לפני כניסה B של ה-<code>ALU</code>):</strong> בוחר בין יציאת <code>rd2</code> של קובץ הרגיסטרים (עבור פקודות <code>R-type</code>) לבין היציאה המורחבת ל-32 ביט של יחידת <code>Ext</code> (עבור פקודות <code>I-type</code>).</li>
+                        <li><strong>אותות בקרה משלימים:</strong> אות <code>ExtOp</code> קובע ליחידת <code>Ext</code> האם לבצע הרחבת אפסים או הרחבת סימן, ואות <code>ALUctr</code> קובע את הפעולה (<code>op</code>) ב-<code>ALU</code>.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex8')">הצג דוגמא: טבלת ערכי הבוררים עבור ADD מול ORI</button>
+                </div>
+                <div id="ex8" class="panel panel-example">
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>פקודה</th>
+                                <th>פורמט</th>
+                                <th>בחירת <code>RegDst</code> (אל <code>ws</code>)</th>
+                                <th>בחירת <code>ALUsrc</code> (אל כניסה B ב-ALU)</th>
+                                <th>פעולת <code>ExtOp</code></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>ADD $8, $9, $10</code></td>
+                                <td>R-format</td>
+                                <td><code>rd</code> (<code>$8</code>)</td>
+                                <td><code>rd2</code> (ערך <code>$10</code>)</td>
+                                <td>לא רלוונטי (Don't Care)</td>
+                            </tr>
+                            <tr>
+                                <td><code>ORI $8, $9, 64</code></td>
+                                <td>I-format</td>
+                                <td><code>rt</code> (<code>$8</code>)</td>
+                                <td><code>Ext(immediate)</code> (<code>64</code>)</td>
+                                <td>Zero-extend</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= חלק ד' ================= -->
+
+            <!-- נושא 9 -->
+            <section id="topic-9" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">9. תשתית זיכרון הנתונים (Data Memory) והפרדת ה-CPU</h2>
+                    <span class="objective-tag">שקופיות 41-42, 44</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי לתמוך בפקודות קריאה ושמירה בזיכרון (<code>lw</code> ו-<code>sw</code>), מוסיפים למערכת את בלוק <strong>זיכרון הנתונים (<code>Data Memory</code>)</strong> לצד יחידת <code>Sign extend</code> (המרחיבה את ההיסט בן 16 הסיביות ל-32 סיביות):</p>
+                    <ul>
+                        <li><strong>ממשק <code>Data Memory</code>:</strong>
+                            <ul>
+                                <li>כניסות כתובת: <code>Read address</code> / <code>Write address</code> (או <code>Addr</code> מאוחד ברוחב 32 ביט).</li>
+                                <li>כניסת נתונים: <code>Write data</code> / <code>Din</code> (32 ביט — המידע שייכתב לזיכרון).</li>
+                                <li>יציאת נתונים: <code>Read data</code> / <code>Dout</code> (32 ביט — המידע שנקרא מהזיכרון).</li>
+                                <li>אותות בקרה: רגל אפשרור קריאה (<code>MemRead</code> / <code>Read</code>) ורגל אפשרור כתיבה (<code>MemWrite</code> / <code>WE</code>).</li>
+                            </ul>
+                        </li>
+                        <li><strong>תזמון הקריאה מול הכתיבה בזיכרון:</strong> קריאה מ-<code>Data Memory</code> מחזירה את התוכן באופן מיידי (צירופי), ואילו כתיבה אליו מתוזמנת עם השעון — <code>Din</code> מתקבל תמיד, אך הכתיבה בפועל מתבצעת בעליית השעון רק אם <code>WE = 1</code>.</li>
+                        <li><strong>מיקום ה-CPU (שקופית 44):</strong> מבחינה מערכתית, ליבת המעבד (<code>CPU</code>) יושבת במרכז ומתקשרת חיצונית עם שני הזיכרונות: <code>Instruction Memory</code> (להבאת פקודות) ו-<code>Data Memory</code> (לקריאת/כתיבת נתונים).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 10 -->
+            <section id="topic-10" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">10. מעבר הנתונים בפקודת קריאה מהזיכרון — Load (lw)</h2>
+                    <span class="objective-tag">שקופיות 42, 45-52</span>
+                </div>
+                <div class="theory-section">
+                    <p>בפקודת טעינה <code>lw rt, offset(rs)</code> המעבד קורא מילה של 32 סיביות מזיכרון הנתונים ושומר אותה ברגיסטר <code>rt</code>. מהלך הנתונים לאורך המסלול:</p>
+                    <ol>
+                        <li><strong>פיצול הפקודה:</strong> שדה <code>rs</code> (ביטים <code>25:21</code>) נכנס ל-<code>Read register 1</code>; שדה <code>rt</code> (ביטים <code>20:16</code>) נכנס ל-<code>Write register</code> (דרך מרבב היעד); ושדה ההיסט <code>offset</code> (ביטים <code>15:0</code>) נכנס ליחידת <code>sign extend</code> להרחבה ל-32 סיביות.</li>
+                        <li><strong>חישוב כתובת הזיכרון:</strong> ה-<code>ALU</code> מחבר את כתובת הבסיס (<code>Read data 1</code>) עם ההיסט המורחב ל-32 סיביות, ומוציא את הכתובת הסופית (<code>0-31</code>).</li>
+                        <li><strong>קריאה מזיכרון הנתונים:</strong> הכתובת נכנסת ל-<code>Read address</code> של <code>Data Memory</code>, רגל אפשרור הקריאה עולה ל-<code>1</code>, והערך הנמצא בכתובת יוצא מיד דרך רגל <code>Read data</code>.</li>
+                        <li><strong>כתיבה חזרה לרגיסטר היעד:</strong> הערך שיצא מ-<code>Read data</code> עובר דרך מרבב היציאה (הבורר בין תוצאת <code>lw</code> מהזיכרון לבין תוצאת חישוב ישירה מה-<code>ALU</code>) ומגיע לכניסת <code>Write data</code> ביחידת הרגיסטרים, שם הוא נכתב לרגיסטר היעד <code>rt</code>.</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex10')">הצג דוגמא: מעקב אחר הביטים והערכים בפקודה lw $t0, 12($s1)</button>
+                </div>
+                <div id="ex10" class="panel panel-example">
+                    <p>נניח שב-<code>$s1</code> שמורה כתובת הבסיס <code>1000</code>, ובזיכרון בכתובת <code>1012</code> שמור הערך <code>x = 42</code>:</p>
+                    <ul>
+                        <li><strong>ביטים <code>25:21</code> (<code>rs = $s1</code>):</strong> נקראת הכתובת <code>1000</code> מ-<code>Read data 1</code>.</li>
+                        <li><strong>ביטים <code>15:0</code> (<code>offset = 12</code>):</strong> מורחב ב-<code>sign extend</code> ל-32 סיביות (<code>12</code>).</li>
+                        <li><strong>ביטים <code>20:16</code> (<code>rt = $t0</code>):</strong> מנותבים ל-<code>Write register</code>.</li>
+                        <li><strong>ב-<code>ALU</code> ובזיכרון:</strong> מחושבת הכתובת \(1000 + 12 = 1012\) (<code>0-31</code>), נכנסת ל-<code>Read address</code>, ומוציאה מ-<code>Read data</code> את הערך <code>42</code> אל <code>Write data</code> של <code>$t0</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 11 -->
+            <section id="topic-11" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">11. מעבר הנתונים בפקודת כתיבה לזיכרון — Store (sw)</h2>
+                    <span class="objective-tag">שקופיות 42, 58-63</span>
+                </div>
+                <div class="theory-section">
+                    <p>בפקודת שמירה <code>sw rt, offset(rs)</code> המעבד מעתיק את התוכן של רגיסטר המקור <code>rt</code> אל תא בזיכרון הנתונים. מהלך הנתונים לאורך המסלול:</p>
+                    <ol>
+                        <li><strong>פיצול הפקודה:</strong>
+                            <ul>
+                                <li>שדה <code>rs</code> (כתובת הבסיס) נכנס ל-<code>Read register 1</code>.</li>
+                                <li>שדה <code>rt</code> (ביטים <code>20:16</code>, רגיסטר המקור שאת תוכנו שומרים) נכנס ל-<code>Read register 2</code>.</li>
+                                <li>שדה ההיסט (ביטים <code>15:0</code>) נכנס ליחידת <code>sign extend</code> להרחבה ל-32 סיביות.</li>
+                            </ul>
+                        </li>
+                        <li><strong>חישוב כתובת הכתיבה:</strong> ה-<code>ALU</code> מחבר את כתובת הבסיס עם ההיסט המורחב, ומעביר את הכתובת בת 32 הסיביות (<code>0-31</code>) אל כניסת <code>Write address</code> של <code>Data Memory</code>.</li>
+                        <li><strong>העברת המידע לכתיבה ובקרה:</strong>
+                            <ul>
+                                <li>המידע שברגיסטר המקור יוצא מרגל <code>Read data 2</code> ביחידת הרגיסטרים ומוזן ישירות אל כניסת <code>Write data</code> (<code>Din</code>) בזיכרון הראשי.</li>
+                                <li>רגל אפשרור הכתיבה של זיכרון הנתונים (<code>WE</code> / <code>MemWrite</code>) עולה ל-<code>1</code>, ואילו בקרת הכתיבה לקובץ הרגיסטרים (<code>RegWrite</code>) היא <code>0</code> (לא כותבים דבר לרגיסטרים).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex11')">הצג דוגמא: הבדלים מרכזיים בין lw ל-sw במסלול הנתונים</button>
+                </div>
+                <div id="ex11" class="panel panel-example">
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>פרמטר</th>
+                                <th>Load Word (<code>lw</code>)</th>
+                                <th>Store Word (<code>sw</code>)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>תפקיד שדה <code>rt</code> (ביטים <code>16-20</code>)</strong></td>
+                                <td>רגיסטר <strong>יעד</strong> (נכנס ל-<code>Write register</code>)</td>
+                                <td>רגיסטר <strong>מקור</strong> (נכנס ל-<code>Read register 2</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>שימוש ביציאת <code>Read data 2</code></strong></td>
+                                <td>לא בשימוש</td>
+                                <td>מזינה את <code>Write data</code> של <code>Data Memory</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>בקרת זיכרון נתונים</strong></td>
+                                <td><code>MemRead = 1</code>, <code>MemWrite = 0</code></td>
+                                <td><code>MemRead = 0</code>, <code>MemWrite = 1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>בקרת כתיבה לרגיסטרים</strong></td>
+                                <td><code>RegWrite = 1</code> (מ-<code>Read data</code> של הזיכרון)</td>
+                                <td><code>RegWrite = 0</code> (אין כתיבה לאוגרים)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= חלק ה' ================= -->
+
+            <!-- נושא 12 -->
+            <section id="topic-12" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">12. מבנה פקודת Branch והזזה שמאלה ב-2 סיביות</h2>
+                    <span class="objective-tag">שקופית 64</span>
+                </div>
+                <div class="theory-section">
+                    <p>פקודת קפיצה מותנית (כגון <code>BEQ rs, rt, immediate</code>, בפורמט <strong>I-type</strong>) משווה בין ערכי שני רגיסטרים ומקפיצה או מקדמת את ה-<code>PC</code> בהתאם לתוצאה:</p>
+                    <ul>
+                        <li><strong>התנהגות הקפיצה:</strong>
+                            <ul>
+                                <li>אם \(\text{rs} \neq \text{rt}\) (התנאי לא מתקיים): המעבד ממשיך כרגיל לפקודה הבאה, \(\text{PC} = \text{PC} + 4\).</li>
+                                <li>אם \(\text{rs} == \text{rt}\) (התנאי מתקיים): המעבד קופץ לכתובת יחסית ל-<code>PC + 4</code>:
+                                    <div class="math-block">
+                                        $$\text{PC}_{\text{target}} = (\text{PC} + 4) + \big(\text{sign-extend}(\text{immediate}_{16}) \times 4\big)$$
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                        <li><strong>מדוע מכפילים את ה-<code>immediate</code> ב-4 (<code>Shift left 2</code>)?</strong> שדה ה-<code>immediate</code> מקודד את מרחק הקפיצה <strong>במילים (Words)</strong> ולא בבתים (Bytes), כדי להגדיל פי 4 את טווח הקפיצה האפשרי. מכיוון שכל מילה היא 4 בתים, הזזה שמאלה ב-2 סיביות (<code>Shift left 2</code>) ממירה את ההיסט ממילים לבתים.</li>
+                        <li><strong>מדוע משתמשים ב-<code>sign extend</code>?</strong> מכיוון שלעיתים נרצה לבצע קפיצה אחורה (למשל חזרה לתחילת לולאה), ולכן ההיסט יכול להיות מספר שלילי בשיטת משלים ל-2.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex12')">הצג דוגמא: חישוב כתובת היעד בפקודה BEQ $1, $2, 12</button>
+                </div>
+                <div id="ex12" class="panel panel-example">
+                    <p>נתונה הפקודה <code>BEQ $1, $2, 12</code>:</p>
+                    <ul>
+                        <li>אם \(\$1 \neq \$2\): מתעדכן \(\text{PC} = \text{PC} + 4\).</li>
+                        <li>אם \(\$1 == \$2\): השדה <code>immediate = 12</code> מציין קפיצה של 12 מילים קדימה מ-<code>PC + 4</code>. בבתים מדובר ב-\(12 \times 4 = 48\) בתים, ולכן:
+                            <div class="math-block">
+                                $$\text{PC} = \text{PC} + 4 + 48$$
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 13 -->
+            <section id="topic-13" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">13. רכיבי החומרה להוספת Branch (Adder, Shift, Zero)</h2>
+                    <span class="objective-tag">שקופיות 65, 74-75</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי לממש קפיצה מותנית בתוך מחזור שעון יחיד, מוסיפים למסלול הנתונים שלושה אלמנטים עיקריים:</p>
+                    <ol>
+                        <li><strong>יחידת <code>Shift left 2</code> ומחבר ייעודי (<code>Branch Adder</code>):</strong>
+                            <ul>
+                                <li>ההיסט בן 16 הסיביות (ביטים <code>0-15</code>) עובר <code>Sign Extend</code> ל-32 סיביות ולאחר מכן <code>Shift left 2</code> (הכפלה ב-4).</li>
+                                <li>מחבר ייעודי (<code>Adder</code> שני) מחבר את <code>PC + 4</code> (משלב ה-Fetch) עם ההיסט המוזז, ומוציא את כתובת היעד <strong><code>Branch Target</code></strong>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>רגל <code>Zero</code> מה-<code>ALU</code> הראשי:</strong> ה-<code>ALU</code> מקבל את ערכי שני הרגיסטרים (<code>Read data 1</code> ו-<code>Read data 2</code>) ומבצע ביניהם חיסור. אם הם שווים, תוצאת החיסור היא <code>0</code> ורגל היציאה <strong><code>Zero</code></strong> עולה ל-<code>1</code> ונשלחת ליחידת הבקרה.</li>
+                        <li><strong>מרבב (<code>MUX</code>) לבחירת ה-<code>PC</code> הבא:</strong> בורר בין <code>PC + 4</code> (כניסה <code>0</code>) לבין <code>Branch Target</code> (כניסה <code>1</code>). אות הבקרה של מרבב זה הוא תוצאת שער <strong><code>AND</code></strong> בין אות הבקרה <code>Branch</code> (האם זו פקודת branch?) לבין יציאת <code>Zero</code> מה-<code>ALU</code> (האם ההשוואה הצליחה?).</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex13')">הצג דוגמא: תנאי הבחירה במרבב ה-PC העליון (שער AND)</button>
+                </div>
+                <div id="ex13" class="panel panel-example">
+                    <div class="math-block">
+                        $$\text{PCSrc} = \text{Branch} \land \text{Zero}$$
+                    </div>
+                    <ul>
+                        <li><strong>פקודה שאינה Branch (<code>R-type</code>, <code>lw</code>, <code>sw</code>):</strong> אות <code>Branch = 0</code> &larr; תוצאת ה-<code>AND</code> היא <code>0</code> (גם אם במקרה יצא <code>Zero = 1</code> ב-<code>ALU</code>!), ולכן נבחר <code>PC + 4</code>.</li>
+                        <li><strong>פקודת <code>beq</code> כשהאוגרים שונים:</strong> <code>Branch = 1</code> אך <code>Zero = 0</code> &larr; תוצאת ה-<code>AND</code> היא <code>0</code>, ולכן ממשיכים ל-<code>PC + 4</code>.</li>
+                        <li><strong>פקודת <code>beq</code> כשהאוגרים שווים:</strong> <code>Branch = 1</code> וגם <code>Zero = 1</code> &larr; תוצאת ה-<code>AND</code> היא <code>1</code>, ולכן המרבב מעביר את <code>Branch Target</code> אל ה-<code>PC</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 14 -->
+            <section id="topic-14" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">14. מעבר הנתונים המשולב לפקודות Fetch ו-Branch</h2>
+                    <span class="objective-tag">שקופיות 66-73</span>
+                </div>
+                <div class="theory-section">
+                    <p>בשקופיות 66–73 מוצג התרשים המלא המשלב את מנגנון ה-<code>Fetch</code>, ה-<code>Datapath</code> המרכזי ומנגנון ה-<code>Branch</code>, תוך הבחנה בין שני מצבי זרימה אל אוגר ה-<code>PC</code>:</p>
+                    <ul>
+                        <li><strong>מצב 1 — ללא קפיצה (כניסה <code>0</code> במרבב העליון, שקופיות 68–70):</strong> כאשר מדובר בפקודת <code>R-type</code>, פקודת זיכרון (<code>lw</code>/<code>sw</code>) או <code>Branch</code> שתנאו לא התקיים, קו הבקרה שולח <code>0</code> למרבב העליון ותוצאת ה-<code>Adder</code> הראשון (<code>PC + 4</code>, המסומנת כ-<code>x + 4</code>) נשלחת חזרה אל ה-<code>PC</code>.</li>
+                        <li><strong>מצב 2 — ביצוע קפיצה (כניסה <code>1</code> במרבב העליון, שקופיות 71–73):</strong> כאשר מדובר בפקודת <code>Branch</code> ותנאי ההשוואה מתקיים (<code>Zero = 1</code>), קו הבקרה שולח <code>1</code> למרבב העליון, ותוצאת ה-<code>Adder</code> השני (<code>Branch target</code>) נשלחת דרך קו המשוב החיצוני אל כניסת ה-<code>PC</code>.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex14')">הצג דוגמא: סיכום שני המחברים (Adders) בתרשים המשולב</button>
+                </div>
+                <div id="ex14" class="panel panel-example">
+                    <ul>
+                        <li><strong>המחבר הראשון (<code>Adder 1</code>, שמאל למעלה):</strong> מקבל את <code>PC</code> ואת הקבוע <code>4</code>, ומחשב תמיד את הכתובת הסדרתית <code>PC + 4</code> (כניסה <code>0</code> של מרבב ה-<code>PC</code>).</li>
+                        <li><strong>המחבר השני (<code>Adder 2</code>, ימין למעלה):</strong> מקבל את <code>PC + 4</code> ואת <code>Shift_left_2(Sign_extend(Instruction[15:0]))</code>, ומחשב במקביל את כתובת הקפיצה <code>Branch target</code> (כניסה <code>1</code> של מרבב ה-<code>PC</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ו' ================= -->
+
+            <!-- נושא 15 -->
+            <section id="topic-15" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">15. שאלות חזרה וניתוח מסלולי נתונים</h2>
+                    <span class="objective-tag">תרגול מסכם</span>
+                </div>
+                <div class="theory-section">
+                    <p>בדוק את הבנתך בעזרת שלוש שאלות יישומיות המבוססות על הרכיבים ומסלולי הנתונים שנלמדו בשיעור:</p>
+                    <ol>
+                        <li><strong>שאלה 1 (הרחבת קבועים):</strong> נתונה פקודה המעבירה את ההיסט הקסדצימלי <code>0xFFF8</code> (בשיטת משלים ל-2) ליחידת <code>Sign Extend</code> של 16 ל-32 סיביות, ולאחר מכן ליחידת <code>Shift left 2</code> (עבור פקודת <code>beq</code>). מהו הערך העשרוני והבינארי/הקסדצימלי שיתקבל ביציאת ה-<code>Shift left 2</code>?</li>
+                        <li><strong>שאלה 2 (תקלה בבורר <code>RegDst</code>):</strong> נניח שכתוצאה מתקלה בחומרה, קו הבקרה של הבורר <code>RegDst</code> תקוע תמיד על הערך שבוחר את השדה <code>rd</code> (ביטים <code>15:11</code>). אילו מבין הפקודות הבאות ייפגעו כתוצאה מכך: <code>add</code>, <code>ori</code>, <code>lw</code>, <code>sw</code>, <code>beq</code>?</li>
+                        <li><strong>שאלה 3 (ניתוח זרימה ב-<code>sw</code>):</strong> בפקודה <code>sw $t2, 20($s0)</code>, אילו ערכים מוזנים לכניסות ה-<code>ALU</code>, ומה קורה ליציאת ה-<code>ALU</code> ולחיווי <code>Zero</code>?</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-solution" onclick="togglePanel('sol15')">הצג פתרונות מלאים לשאלות החזרה</button>
+                </div>
+                <div id="sol15" class="panel panel-solution">
+                    <p><strong>פתרון שאלה 1:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 10px;">
+                        <li>הערך <code>0xFFF8</code> ב-16 סיביות משלים ל-2 מייצג את המספר השלילי \(-8\) (שכן \(\text{0xFFFF} = -1\), ו-\(\text{0xFFF8} = -1 - 7 = -8\)).</li>
+                        <li>לאחר <strong><code>Sign Extend</code></strong> ל-32 סיביות מתקבל: <code>0xFFFFFFF8</code> (עדיין \(-8\)).</li>
+                        <li>לאחר <strong><code>Shift left 2</code></strong> (כפל ב-4) מתקבל: \(-8 \times 4 = -32\) בבתים (ובהקסדצימלי: <code>0xFFFFFFE0</code>). כלומר הקפיצה היא 32 בתים (8 פקודות) אחורה מ-<code>PC + 4</code>.</li>
+                    </ul>
+
+                    <p><strong>פתרון שאלה 2:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 10px;">
+                        <li>הבורר <code>RegDst</code> קובע איזה שדה מהפקודה ייכנס לרגל הכתיבה <code>Write register</code> (<code>ws</code>) של קובץ הרגיסטרים.</li>
+                        <li><strong><code>add</code> (R-type):</strong> לא תיפגע, כי היא ממילא כותבת אל <code>rd</code>.</li>
+                        <li><strong><code>sw</code> ו-<code>beq</code>:</strong> לא ייפגעו, כי הן כלל אינן כותבות לקובץ הרגיסטרים (<code>RegWrite = 0</code>).</li>
+                        <li><strong><code>ori</code> ו-<code>lw</code> (I-type):</strong> <strong>ייפגעו!</strong> שתיהן אמורות לכתוב את התוצאה לרגיסטר <code>rt</code> (ביטים <code>20:16</code>), אך בגלל התקלה הן יכתבו בטעות לרגיסטר שמספרו מתאים לביטים <code>15:11</code> (שעבורן הם חלק משדה ה-<code>immediate</code>).</li>
+                    </ul>
+
+                    <p><strong>פתרון שאלה 3:</strong></p>
+                    <ul style="padding-right: 20px;">
+                        <li>לכניסה הראשונה של ה-<code>ALU</code> נכנס ערך כתובת הבסיס מתוך <code>$s0</code> (דרך <code>Read data 1</code>).</li>
+                        <li>לכניסה השנייה נכנס הקבוע <code>20</code> לאחר הרחבת סימן ל-32 סיביות (דרך בורר <code>ALUsrc</code>).</li>
+                        <li>ה-<code>ALU</code> מבצע חיבור ומוציא את הכתובת \(\text{\$s0} + 20\) אל כניסת <code>Write address</code> של <code>Data Memory</code>. דגל <code>Zero</code> אמנם מחושב כרגיל (ידלק אם הכתובת יצאה <code>0</code>), אך יחידת הבקרה מתעלמת ממנו כי אות <code>Branch = 0</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.toggle('open');
+            }
+        }
+    </script>
+</body>
+</html>

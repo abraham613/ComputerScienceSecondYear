@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הסתברות כללית - משתנים אקראיים דו-ממדיים, מתאם ותלות</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        table.styled-table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.95rem;
+            width: 100%;
+            max-width: 750px;
+            text-align: center;
+            direction: ltr;
+        }
+
+        table.styled-table th, table.styled-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+        }
+
+        table.styled-table th {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .formula-box {
+            border: 1px solid var(--accent-color);
+            background-color: var(--item-bg);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>הסתברות כללית - דוגמאות לחישוב \(R(X,Y)\)</h1>
+        <h2>משתנים אקראיים דו-ממדיים, התפלגות משותפת ושולית, אי-תלות, שונות משותפת ומתאם</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. שאלה 5: נתונים והצגת הבעיה</a></li>
+                <li><a href="#topic-2">2. חישוב ההתפלגות המשותפת והשוליות</a></li>
+                <li><a href="#topic-3">3. אי-תלות והסתברויות מותנות</a></li>
+                <li><a href="#topic-4">4. חישוב מקדם המתאם \(R(X,Y)\)</a></li>
+                <li><a href="#topic-5">5. משתנים בלתי מתואמים מול אי-תלות</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: הצגת שאלה 5 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. שאלה 5: נתונים ומרחב המדגם</h2>
+                    <span class="objective-tag">הגדרת השאלה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>שאלה 5:</strong> מטילים קובייה הוגנת פעמיים. נגדיר שני משתנים מקריים:</p>
+                    <ul>
+                        <li>\(X\): <span dir="rtl">התוצאה הגדולה מבין שתי ההטלות</span> (\(X = \max(i,j)\)).</li>
+                        <li>\(Y\): <span dir="rtl">מספר ההטלות שבהן הייתה תוצאה זוגית</span>.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>מרחב המדגם \(\Omega\):</strong></p>
+                    <div class="math-block">
+                        \[ |\Omega| = 36, \qquad \Omega = \{(1,1), (1,2), \dots, (1,6), (2,1), \dots, (6,6)\} \]
+                    </div>
+                    <p><strong>תומכים אפשריים:</strong></p>
+                    <div class="math-block">
+                        \[ X \in \{1, 2, 3, 4, 5, 6\}, \qquad Y \in \{0, 1, 2\} \]
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_q5')">הצג תרגילים וסעיפים (א'–ד')</button>
+                </div>
+
+                <div id="ex_q5" class="panel panel-exercises open">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">א. מהי ההתפלגות המשותפת של \((X,Y)\) ומהן ההתפלגויות השוליות?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_q5_a')">הצג פתרון</button>
+                        <div id="sol_q5_a" class="panel panel-solution">
+                            <p><span dir="rtl">הטבלה המלאה והפירוט של כל תא מופיעים בסעיף 2 להלן.</span></p>
+                            <table class="styled-table">
+                                <thead>
+                                    <tr>
+                                        <th>\(Y \setminus X\)</th>
+                                        <th>1</th>
+                                        <th>2</th>
+                                        <th>3</th>
+                                        <th>4</th>
+                                        <th>5</th>
+                                        <th>6</th>
+                                        <th>\(P_Y\)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th>0</th>
+                                        <td>\(\frac{1}{36}\)</td>
+                                        <td>0</td>
+                                        <td>\(\frac{3}{36}\)</td>
+                                        <td>0</td>
+                                        <td>\(\frac{5}{36}\)</td>
+                                        <td>0</td>
+                                        <td><strong>\(\frac{9}{36}\)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>1</th>
+                                        <td>0</td>
+                                        <td>\(\frac{2}{36}\)</td>
+                                        <td>\(\frac{2}{36}\)</td>
+                                        <td>\(\frac{4}{36}\)</td>
+                                        <td>\(\frac{4}{36}\)</td>
+                                        <td>\(\frac{6}{36}\)</td>
+                                        <td><strong>\(\frac{18}{36}\)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>2</th>
+                                        <td>0</td>
+                                        <td>\(\frac{1}{36}\)</td>
+                                        <td>0</td>
+                                        <td>\(\frac{3}{36}\)</td>
+                                        <td>0</td>
+                                        <td>\(\frac{5}{36}\)</td>
+                                        <td><strong>\(\frac{9}{36}\)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <th>\(P_X\)</th>
+                                        <td><strong>\(\frac{1}{36}\)</strong></td>
+                                        <td><strong>\(\frac{3}{36}\)</strong></td>
+                                        <td><strong>\(\frac{5}{36}\)</strong></td>
+                                        <td><strong>\(\frac{7}{36}\)</strong></td>
+                                        <td><strong>\(\frac{9}{36}\)</strong></td>
+                                        <td><strong>\(\frac{11}{36}\)</strong></td>
+                                        <td><strong>1</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ב. האם \(X\) ו-\(Y\) בלתי תלויים?</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_q5_b')">הצג פתרון</button>
+                        <div id="sol_q5_b" class="panel panel-solution">
+                            <p><span dir="rtl">כדי ש-\(X\) ו-\(Y\) יהיו בלתי תלויים צריך להתקיים</span> \(P(X=x_i, Y=y_j) = P(X=x_i)\cdot P(Y=y_j)\) <span dir="rtl">עבור כל משבצת.</span></p>
+                            <p><span dir="rtl">נבדוק את המשבצת</span> \((X=2, Y=0)\):</p>
+                            <div class="math-block">
+                                \[ P(X=2, Y=0) = 0 \neq P(X=2)\cdot P(Y=0) = \frac{3}{36}\cdot \frac{9}{36} \]
+                            </div>
+                            <p><strong><span dir="rtl">מסקנה:</span></strong> \(X\) <span dir="rtl">ו-</span>\(Y\) <strong><span dir="rtl">משתנים תלויים</span></strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ג. חשב: \(P(Y=1 \mid X=2)\) וגם \(P(X=2 \mid Y=1)\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_q5_c')">הצג פתרון</button>
+                        <div id="sol_q5_c" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ P(Y=1 \mid X=2) = \frac{P(Y=1, X=2)}{P(X=2)} = \frac{2/36}{3/36} = \frac{2}{3} \approx 0.67 \]
+                                \[ P(X=2 \mid Y=1) = \frac{P(X=2, Y=1)}{P(Y=1)} = \frac{2/36}{18/36} = \frac{1}{9} \approx 0.11 \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">ד. חשב את \(R(X,Y)\) ואת עוצמת הקשר \(R^2\)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_q5_d')">הצג פתרון</button>
+                        <div id="sol_q5_d" class="panel panel-solution">
+                            <div class="math-block">
+                                \[ R(X,Y) = \frac{\mathrm{Cov}(X,Y)}{\sigma(X)\cdot \sigma(Y)} = \frac{0.25}{1.41 \cdot 0.71} = 0.249 \]
+                                \[ R^2 = 0.249^2 = 0.06 \]
+                            </div>
+                            <p><span dir="rtl">הפירוט המלא של שלבי החישוב נמצא בסעיף 4 להלן.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2: פירוט חישובי הטבלה -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. פירוט חישוב התאים בטבלת ההתפלגות המשותפת</h2>
+                    <span class="objective-tag">סעיף א'</span>
+                </div>
+                <div class="theory-section">
+                    <p><span dir="rtl">להלן פירוט המאורעות וההסתברויות לכל ערך של</span> \(X\) <span dir="rtl">ו-</span>\(Y\):</p>
+                    <ul>
+                        <li><strong>\(X = 1\):</strong> \(P(X=1, Y=0) = \frac{1}{36}\) <span dir="rtl">(עבור</span> \(\{(1,1)\}\)<span dir="rtl">).</span></li>
+                        <li><strong>\(X = 2\):</strong> \(P(X=2, Y=0) = 0\), <span dir="rtl">עבור</span> \(Y=1\): \(\{(1,2),(2,1)\} \implies \frac{2}{36}\), <span dir="rtl">עבור</span> \(Y=2\): \(\{(2,2)\} \implies \frac{1}{36}\).</li>
+                        <li><strong>\(X = 3\):</strong>
+                            <div class="math-block">
+                                \[ P(X=3, Y=0) = P\{(3,1),(1,3),(3,3)\} = \frac{3}{36} \]
+                                \[ P(X=3, Y=1) = P\{(3,2),(2,3)\} = \frac{2}{36}, \qquad P(X=3, Y=2) = 0 \]
+                            </div>
+                        </li>
+                        <li><strong>\(X = 4\):</strong>
+                            <div class="math-block">
+                                \[ P(X=4, Y=0) = 0, \qquad P(X=4, Y=1) = P\{(4,3),(3,4),(4,1),(1,4)\} = \frac{4}{36} \]
+                                \[ P(X=4, Y=2) = P\{(4,2),(2,4),(4,4)\} = \frac{3}{36} \]
+                            </div>
+                        </li>
+                        <li><strong>\(X = 5\):</strong>
+                            <div class="math-block">
+                                \[ P(X=5, Y=0) = P\{(5,3),(5,1),(3,5),(1,5),(5,5)\} = \frac{5}{36} \]
+                                \[ P(X=5, Y=1) = P\{(5,2),(5,4),(2,5),(4,5)\} = \frac{4}{36}, \qquad P(X=5, Y=2) = 0 \]
+                            </div>
+                        </li>
+                        <li><strong>\(X = 6\):</strong>
+                            <div class="math-block">
+                                \[ P(X=6, Y=0) = 0 \]
+                                \[ P(X=6, Y=1) = P\{(6,1),(6,3),(6,5),(1,6),(3,6),(5,6)\} = \frac{6}{36} \]
+                                \[ P(X=6, Y=2) = P\{(6,2),(6,4),(6,6),(2,6),(4,6)\} = \frac{5}{36} \]
+                            </div>
+                        </li>
+                    </ul>
+
+                    <h3 style="margin-top: 14px; font-size: 1.05rem; color: var(--accent-color);">התפלגות שולית של \(X\):</h3>
+                    <table class="styled-table">
+                        <thead>
+                            <tr><th>\(X\)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>\(P\)</th><td>\(\frac{1}{36}\)</td><td>\(\frac{3}{36}\)</td><td>\(\frac{5}{36}\)</td><td>\(\frac{7}{36}\)</td><td>\(\frac{9}{36}\)</td><td>\(\frac{11}{36}\)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 14px; font-size: 1.05rem; color: var(--accent-color);">התפלגות שולית של \(Y\):</h3>
+                    <table class="styled-table" style="max-width: 400px;">
+                        <thead>
+                            <tr><th>\(Y\)</th><th>0</th><th>1</th><th>2</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th>\(P\)</th><td>\(\frac{1}{4}\)</td><td>\(\frac{1}{2}\)</td><td>\(\frac{1}{4}\)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 3: תלות והסתברות מותנית -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. בדיקת אי-תלות וחישוב הסתברויות מותנות</h2>
+                    <span class="objective-tag">סעיפים ב'–ג'</span>
+                </div>
+                <div class="theory-section">
+                    <div class="formula-box">
+                        <p><strong><span dir="rtl">תנאי לאי-תלות:</span></strong></p>
+                        <div class="math-block">
+                            \[ P(X=x_i, Y=y_j) = P(X=x_i) \cdot P(Y=y_j) \]
+                        </div>
+                        <p><span dir="rtl">כאמור, עבור המשבצת</span> \((X=2, Y=0)\) <span dir="rtl">מתקיים</span> \(0 \neq \frac{3}{36}\cdot\frac{9}{36}\)<span dir="rtl">, לכן</span> \(X\) <span dir="rtl">ו-</span>\(Y\) <span dir="rtl">משתנים תלויים.</span></p>
+                    </div>
+                    <p style="margin-top: 10px;"><strong><span dir="rtl">הסתברות מותנית:</span></strong></p>
+                    <div class="math-block">
+                        \[ P(Y=1 \mid X=2) = \frac{P(Y=1, X=2)}{P(X=2)} = \frac{2/36}{3/36} = \frac{2}{3} = 0.67 \]
+                        \[ P(X=2 \mid Y=1) = \frac{P(X=2, Y=1)}{P(Y=1)} = \frac{2/36}{18/36} = \frac{1}{9} = 0.11 \]
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: חישוב מקדם המתאם -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. חישוב מקדם המתאם \(R(X,Y)\)</h2>
+                    <span class="objective-tag">סעיף ד'</span>
+                </div>
+                <div class="theory-section">
+                    <div class="formula-box">
+                        <div class="math-block">
+                            \[ R(X,Y) = \frac{\mathrm{Cov}(X,Y)}{\sigma(X) \cdot \sigma(Y)} \]
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 12px; font-size: 1.05rem; color: var(--accent-color);">שלב א': נמצא את \(\sigma(X)\)</h3>
+                    <div class="math-block">
+                        \[ E(X) = \sum x_i p_i = \frac{1}{36}(1\cdot 1 + 2\cdot 3 + 3\cdot 5 + 4\cdot 7 + 5\cdot 9 + 6\cdot 11) = 4.47 \]
+                        \[ E(X^2) = \sum x_i^2 p_i = \frac{1}{36}(1^2\cdot 1 + 2^2\cdot 3 + 3^2\cdot 5 + 4^2\cdot 7 + 5^2\cdot 9 + 6^2\cdot 11) = 21.97 \]
+                        \[ V(X) = E(X^2) - E^2(X) = 21.97 - 4.47^2 = 1.97 \]
+                        \[ \sigma(X) = \sqrt{1.97} = 1.41 \]
+                    </div>
+
+                    <h3 style="margin-top: 12px; font-size: 1.05rem; color: var(--accent-color);">שלב ב': נמצא את \(\sigma(Y)\)</h3>
+                    <div class="math-block">
+                        \[ E(Y) = 1 \]
+                        \[ E(Y^2) = \frac{1}{2} + 1 = 1.5 \]
+                        \[ V(Y) = 1.5 - 1^2 = 0.5 \]
+                        \[ \sigma(Y) = \sqrt{0.5} = 0.71 \]
+                    </div>
+
+                    <h3 style="margin-top: 12px; font-size: 1.05rem; color: var(--accent-color);">שלב ג': נמצא את \(\mathrm{Cov}(X,Y)\)</h3>
+                    <div class="math-block">
+                        \[ \mathrm{Cov}(X,Y) = E(X\cdot Y) - E(X)\cdot E(Y) = E(X\cdot Y) - 4.47 \cdot 1 = E(X\cdot Y) - 4.47 \]
+                        \[ E(XY) = \sum x_i y_j \cdot P(X=x_i, Y=y_j) \]
+                        \[ = \frac{1}{36}\Big(1\cdot 2\cdot 2 + 1\cdot 3\cdot 2 + 1\cdot 4\cdot 4 + 1\cdot 5\cdot 4 + 1\cdot 6\cdot 6 + 2\cdot 2\cdot 1 + 2\cdot 4\cdot 3 + 2\cdot 6\cdot 5\Big) = 4.72 \]
+                        \[ \mathrm{Cov}(X,Y) = 4.72 - 4.47 = 0.25 \]
+                    </div>
+
+                    <h3 style="margin-top: 12px; font-size: 1.05rem; color: var(--accent-color);">שלב ד': מקדם המתאם ועוצמת הקשר</h3>
+                    <div class="math-block">
+                        \[ R(X,Y) = \frac{0.25}{1.41 \cdot 0.71} = 0.249 \]
+                        \[ R^2 = 0.249^2 = 0.06 \]
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5: משתנים בלתי מתואמים מול אי-תלות -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. משתנים בלתי מתואמים מול אי-תלות</h2>
+                    <span class="objective-tag">הגדרות ודוגמה נגדית</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה:</strong> משתנים \(X\) ו-\(Y\) נקראים <strong>בלתי מתואמים</strong> אם \(\mathrm{Cov}(X,Y) = 0\).</p>
+                    <p style="margin-top: 6px;"><strong>הערה:</strong> דרישה של אי-תלות היא חזקה יותר מאשר דרישה של בלתי מתואמים.</p>
+
+                    <div class="interactive-buttons" style="margin-top: 12px;">
+                        <button class="btn btn-example" onclick="togglePanel('ex_uncorr')">הצג דוגמה נגדית מהכיתה</button>
+                    </div>
+
+                    <div id="ex_uncorr" class="panel panel-example open">
+                        <p><strong><span dir="rtl">דוגמה:</span></strong> <span dir="rtl">יהי</span> \(X\) <span dir="rtl">עם ההתפלגות:</span></p>
+                        <table class="styled-table" style="max-width: 300px;">
+                            <thead>
+                                <tr><th>\(X\)</th><th>\(-1\)</th><th>\(1\)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>\(P\)</th><td>\(\frac{1}{2}\)</td><td>\(\frac{1}{2}\)</td></tr>
+                            </tbody>
+                        </table>
+
+                        <p><span dir="rtl">נגדיר</span> \(Y = X^2\)<span dir="rtl">. לכן ההתפלגות של</span> \(Y\) <span dir="rtl">היא:</span></p>
+                        <table class="styled-table" style="max-width: 220px;">
+                            <thead>
+                                <tr><th>\(Y\)</th><th>\(1\)</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>\(P\)</th><td>\(1\)</td></tr>
+                            </tbody>
+                        </table>
+
+                        <p style="margin-top: 10px;"><strong><span dir="rtl">חישוב:</span></strong></p>
+                        <div class="math-block">
+                            \[ E(X) = 0, \qquad E(Y) = 1 \]
+                            \[ E(X\cdot Y) = E(X\cdot X^2) = E(X^3) = (-1)^3 \cdot \frac{1}{2} + 1^3 \cdot \frac{1}{2} = 0 \]
+                            \[ \mathrm{Cov}(X,Y) = E(X\cdot Y) - E(X)\cdot E(Y) = 0 - 0 \cdot 1 = 0 \]
+                        </div>
+                        <p><strong><span dir="rtl">מסקנה:</span></strong> \(X\) <span dir="rtl">ו-</span>\(Y\) <strong><span dir="rtl">בלתי מתואמים</span></strong><span dir="rtl">, אך</span> \(X\) <span dir="rtl">ו-</span>\(Y\) <strong><span dir="rtl">תלויים</span></strong> <span dir="rtl">(מאחר ש-</span>\(Y = X^2\)<span dir="rtl">).</span></p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

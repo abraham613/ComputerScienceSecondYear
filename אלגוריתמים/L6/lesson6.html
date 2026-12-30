@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אלגוריתמים 1 - תכנות דינמי (Dynamic Programming)</title>
+    <!-- MathJax לתצוגה מתמטית נקייה ומקצועית -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-sol-item {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 6px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .highlight-cell {
+            background-color: rgba(46, 204, 113, 0.22);
+            font-weight: 700;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .sub-question-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: #272822;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>אלגוריתמים 1 - תכנות דינמי (Dynamic Programming)</h1>
+        <h2>הרעיון המרכזי, טבלאות חד-ממדיות (Rod Cutting, Coin Change), שתי סדרות (LCS) ובעיית התרמיל (0/1 Knapsack)</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. הרעיון המרכזי, פיבונאצ'י והמתכון הקבוע</a></li>
+                <li><a href="#topic-2">2. חיתוך מוט (Rod Cutting)</a></li>
+                <li><a href="#topic-3">3. פריטת מטבעות (Coin Change)</a></li>
+                <li><a href="#topic-4">4. תת-סדרה משותפת מקסימלית (LCS)</a></li>
+                <li><a href="#topic-5">5. הוכחת נכונות: "גזור והדבק" (Cut and Paste)</a></li>
+                <li><a href="#topic-6">6. בעיית התרמיל 0/1 (0/1 Knapsack)</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. הרעיון המרכזי, פיבונאצ'י והמתכון הקבוע (שקופיות 1–7)</h2>
+                    <span class="objective-tag">יסודות תכנון דינמי</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>העיקרון המנחה של תכנון דינמי (Dynamic Programming):</strong></p>
+                    <ul>
+                        <li><em>"Solve each subproblem once, store the answer, reuse it"</em> — לפתור כל תת-בעיה <strong>פעם אחת בלבד</strong>, לשמור את התשובה בטבלה/מערך, ולהשתמש בה שוב בעת הצורך במקום לחשב מחדש.</li>
+                        <li><strong>שני תנאים הכרחיים לשימוש בתכנון דינמי:</strong>
+                            <ol>
+                                <li><strong>מבנה תת-אופטימלי (Optimal Substructure):</strong> פתרון אופטימלי לבעיה הגדולה מורכב מפתרונות אופטימליים לתתי-הבעיות שלה.</li>
+                                <li><strong>תתי-בעיות חופפות (Overlapping Subproblems):</strong> יש מעט תתי-בעיות שונות, אך נתקלים בהן שוב ושוב (בניגוד ל"הפרד ומשול" שבו תתי-הבעיות בלתי תלויות, ולגישה "חמדנית" שמתחייבת לבחירה מקומית אחת ללא חרטה).</li>
+                            </ol>
+                        </li>
+                    </ul>
+
+                    <p><strong>דוגמת יסוד — סדרת פיבונאצ'י (\(Fib(n)\)):</strong></p>
+                    <ul>
+                        <li><strong>רקורסיה רגילה (Plain Recursion):</strong> נוסחת זמן הריצה היא \(T(n) = T(n-1) + T(n-2) + \Theta(1)\), ופתרונה הוא אקספוננציאלי \(T(n) = \Theta(\phi^n)\) כאשר \(\phi \approx 1.618\). בחישוב \(Fib(5)\), למשל, \(Fib(3)\) מחושב פעמיים, \(Fib(2)\) מחושב \(3\) פעמים ו-\(Fib(1)\) מחושב \(5\) פעמים.</li>
+                        <li><strong>שני פתרונות בתכנון דינמי (מכווצים את הזמן ל-\(O(n)\)):</strong>
+                            <ol>
+                                <li><strong>Top-down (Memoization):</strong> יורדים ברקורסיה מלמעלה למטה, אך בודקים תחילה אם `memo[n]` כבר מחושב ושמור בזיכרון.</li>
+                                <li><strong>Bottom-up (מילוי טבלה):</strong> מתחילים ממקרי הבסיס `f[0]=0, f[1]=1` וממלאים מערך בלולאה מלמטה למעלה.</li>
+                            </ol>
+                        </li>
+                    </ul>
+
+                    <div class="code-block">// גישה 1: Top-down עם Memoization
+MemoFib(n)
+    if memo[n] is defined
+        return memo[n]
+    if n &lt;= 1
+        f = n
+    else
+        f = MemoFib(n-1) + MemoFib(n-2)
+    memo[n] = f
+    return f
+
+// גישה 2: Bottom-up (מילוי טבלה בלולאה) - O(n)
+Fib(n)
+    f[0] = 0
+    f[1] = 1
+    for i = 2 to n
+        f[i] = f[i-1] + f[i-2]
+    return f[n]</div>
+
+                    <p><strong>המתכון הקבוע לכל בעיית תכנון דינמי (SRTBOT):</strong></p>
+                    <ol>
+                        <li><strong>Define the subproblems:</strong> להגדיר במדויק מה מייצג כל תא בטבלה.</li>
+                        <li><strong>Write the recurrence:</strong> לנחש את הבחירה האחרונה, לנסות את כל האופציות, ולקחת את המינימום/מקסימום/סכום (יחד עם מקרי בסיס).</li>
+                        <li><strong>Fill the table bottom-up:</strong> למלא את התאים בסדר טופולוגי שבו כל תא שתלויים בו כבר מוכן מראש.</li>
+                        <li><strong>Recover the solution:</strong> לשחזר לאחור מהתא הסופי את הבחירות עצמן.</li>
+                    </ol>
+                    <div class="math-block">
+                        \[ \text{Running time} = (\text{number of subproblems}) \times (\text{work per subproblem}) \]
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_1_container')">הצג תרגילים (Quick Quiz 1)</button>
+                </div>
+
+                <div id="quiz_1_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (Quiz 1 - שקופית 7): כמה קריאות בסך הכול מבצעת פונקציית הרקורסיה הרגילה `Fib` כדי לחשב את `Fib(6)`? (אפשרויות: A. 13 | B. 15 | C. 25 | D. 64)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_1')">הצג פתרון</button>
+                        <div id="sol_quiz_1" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: C — 25 קריאות.</strong></p>
+                            <p>נוסחת הנסיגה למספר הקריאות היא \(\text{calls}(n) = 1 + \text{calls}(n-1) + \text{calls}(n-2)\) עם \(\text{calls}(0) = \text{calls}(1) = 1\):</p>
+                            <ul>
+                                <li>\(\text{calls}(0) = 1, \quad \text{calls}(1) = 1\)</li>
+                                <li>\(\text{calls}(2) = 1 + 1 + 1 = 3\)</li>
+                                <li>\(\text{calls}(3) = 1 + 3 + 1 = 5\)</li>
+                                <li>\(\text{calls}(4) = 1 + 5 + 3 = 9\)</li>
+                                <li>\(\text{calls}(5) = 1 + 9 + 5 = 15\)</li>
+                                <li>\(\text{calls}(6) = 1 + 15 + 9 = \mathbf{25}\)</li>
+                            </ul>
+                            <p>לעומת זאת, בשיטת <strong>Bottom-up</strong> נדרשות <strong>5 פעולות חיבור בלבד</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. טבלאות חד-ממדיות: חיתוך מוט — Rod Cutting (שקופיות 8–9)</h2>
+                    <span class="objective-tag">טבלה חד-ממדית</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong></p>
+                    <ul>
+                        <li><strong>קלט:</strong> מוט באורך \(n\) ומחירון \(p_i\) לכל אורך שלם \(1 \le i \le n\).</li>
+                        <li><strong>פלט:</strong> ההכנסה המקסימלית שניתן להפיק מחיתוך המוט ומכירת החתיכות (החיתוכים עצמם בחינם).</li>
+                        <li><strong>למה כוח גס נכשל?</strong> בין \(n\) יחידות אורך יש \(n-1\) נקודות חיתוך אפשריות, ולכן קיימות \(2^{n-1}\) דרכים לחתוך את המוט (זמן אקספוננציאלי).</li>
+                    </ul>
+                    <p><strong>הגדרת תת-הבעיות ונוסחת הנסיגה:</strong></p>
+                    <ul>
+                        <li>נגדיר את \(r[j]\) כהכנסה המקסימלית עבור מוט באורך \(j\), ואת \(s[j]\) כאורך החתיכה הראשונה האופטימלית (לצורך שחזור הפתרון).</li>
+                        <li>בוחרים את אורך החתיכה הראשונה \(i\) (נמכרת במחיר \(p_i\)), ומשתמשים בפתרון שכבר שמור בטבלה עבור השארית \(j-i\):</li>
+                    </ul>
+                    <div class="math-block">
+                        \[
+                        \begin{aligned}
+                        r[0] &= 0 \\
+                        r[j] &= \max_{1 \le i \le j} \left( p_i + r[j-i] \right)
+                        \end{aligned}
+                        \]
+                    </div>
+                    <p><strong>סיבוכיות:</strong> זמן ריצה \(\Theta(n^2)\) (יש \(n\) תתי-בעיות ובכל אחת עד \(n\) בדיקות), וסיבוכיות מקום \(\Theta(n)\).</p>
+
+                    <div class="code-block">CutRod(p, n)
+    r[0] = 0
+    for j = 1 to n
+        q = -∞
+        for i = 1 to j
+            if p[i] + r[j-i] &gt; q
+                q = p[i] + r[j-i]
+                s[j] = i
+        r[j] = q
+    return r, s</div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_rod_cutting')">הצג טבלת מחירים ופתרון מלא (שקופיות 8–9)</button>
+                </div>
+
+                <div id="ex_rod_cutting" class="panel panel-example">
+                    <h4>טבלת המחירון והפתרון האופטימלי \(r[j]\) ו-\(s[j]\) עבור \(n = 1 \dots 10\):</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>אורך \(j\)</th>
+                                <th>0</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th class="highlight-cell">4</th>
+                                <th>5</th>
+                                <th>6</th>
+                                <th>7</th>
+                                <th>8</th>
+                                <th>9</th>
+                                <th>10</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>מחיר \(p_j\)</strong></td>
+                                <td>—</td>
+                                <td>1</td>
+                                <td>5</td>
+                                <td>8</td>
+                                <td class="highlight-cell">9</td>
+                                <td>10</td>
+                                <td>17</td>
+                                <td>17</td>
+                                <td>20</td>
+                                <td>24</td>
+                                <td>30</td>
+                            </tr>
+                            <tr>
+                                <td><strong>רווח מקסימלי \(r[j]\)</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>5</td>
+                                <td>8</td>
+                                <td class="highlight-cell">10</td>
+                                <td>13</td>
+                                <td>17</td>
+                                <td>18</td>
+                                <td>22</td>
+                                <td>25</td>
+                                <td>30</td>
+                            </tr>
+                            <tr>
+                                <td><strong>חתיכה ראשונה \(s[j]\)</strong></td>
+                                <td>—</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>3</td>
+                                <td class="highlight-cell">2</td>
+                                <td>2</td>
+                                <td>6</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>3</td>
+                                <td>10</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>בדיקת כל החיתוכים האפשריים עבור \(n = 4\):</strong></p>
+                    <ul>
+                        <li>ללא חיתוך (\(4\)): הכנסה \(9\).</li>
+                        <li>חיתוך ל-\(3 + 1\): הכנסה \(8 + 1 = 9\).</li>
+                        <li><strong>חיתוך ל-\(2 + 2\): הכנסה \(5 + 5 = \mathbf{10}\) (אופטימלי! מתקבל מהטבלה: \(s[4]=2\), נותר \(4-2=2\), ו-\(s[2]=2\)).</strong></li>
+                        <li>חיתוך ל-\(2 + 1 + 1\): הכנסה \(5 + 1 + 1 = 7\).</li>
+                        <li>חיתוך ל-\(1 + 1 + 1 + 1\): הכנסה \(1 + 1 + 1 + 1 = 4\).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. טבלאות חד-ממדיות: פריטת מטבעות — Coin Change (שקופיות 10–11)</h2>
+                    <span class="objective-tag">כישלון חמדני ו-DP</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong> נתונים \(k\) סוגי מטבעות וסכום יעד \(n\). יש לשלם את הסכום \(n\) תוך שימוש ב<strong>כמה שפחות מטבעות</strong>.</p>
+                    <ul>
+                        <li><strong>למה גישה חמדנית (Greedy) נכשלת?</strong> עבור מטבעות \(\{1, 3, 4\}\) וסכום \(6\), האלגוריתם החמדן בוחר במטבע הגדול ביותר \(4\) ומשלים עם \(1 + 1\) (סה"כ <strong>3 מטבעות</strong>), בעוד שהפתרון האופטימלי הוא \(3 + 3\) (<strong>2 מטבעות בלבד</strong>).</li>
+                        <li><strong>הגדרת תת-הבעיה ונוסחת הנסיגה:</strong> נגדיר את \(c[x]\) כמספר המטבעות המינימלי הדרוש לתשלום סכום \(x\):</li>
+                    </ul>
+                    <div class="math-block">
+                        \[
+                        \begin{aligned}
+                        c[0] &= 0 \\
+                        c[x] &= 1 + \min_{d \le x} c[x - d]
+                        \end{aligned}
+                        \]
+                    </div>
+                    <p><strong>סיבוכיות זמן:</strong> \(\Theta(n \cdot k)\), כאשר \(n\) הוא הסכום לתשלום (מספר התאים בטבלה) ו-\(k\) הוא מספר סוגי המטבעות.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_coin_change')">הצג דוגמת טבלה לסכום 6 (שקופית 10)</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_2_container')">הצג תרגילים (Quick Quiz 2)</button>
+                </div>
+
+                <div id="ex_coin_change" class="panel panel-example">
+                    <h4>מילוי הטבלה עבור מטבעות \(\{1, 3, 4\}\) וסכום \(x = 0 \dots 6\):</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>סכום \(x\)</th>
+                                <th>0</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th class="highlight-cell">3</th>
+                                <th>4</th>
+                                <th>5</th>
+                                <th class="highlight-cell">6</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>מינימום מטבעות \(c[x]\)</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td class="highlight-cell">1</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td class="highlight-cell">2</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="math-block">
+                        \[ c[6] = 1 + \min\big(c[6-1], c[6-3], c[6-4]\big) = 1 + \min\big(c[5], c[3], c[2]\big) = 1 + \min(2, 1, 2) = 1 + 1 = 2 \]
+                    </div>
+                </div>
+
+                <div id="quiz_2_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (Quiz 2 - שקופית 11): נתונים מטבעות \(\{1, 5, 6, 9\}\). מהו המספר המינימלי של מטבעות הדרוש כדי לשלם \(11\)? (A. 2 מטבעות | B. 3 מטבעות | C. 4 מטבעות | D. חמדן אופטימלי כאן)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_2')">הצג פתרון</button>
+                        <div id="sol_quiz_2" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: A — 2 מטבעות (2 coins).</strong></p>
+                            <p>השילוב האופטימלי הוא \(5 + 6 = 11\) (2 מטבעות). אלגוריתם חמדן היה בוחר קודם ב-\(9\) ומשלים עם \(1 + 1\), מה שהיה נותן \(3\) מטבעות.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. שתי סדרות: תת-סדרה משותפת מקסימלית — LCS (שקופיות 12–14)</h2>
+                    <span class="objective-tag">טבלה דו-ממדית</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong></p>
+                    <ul>
+                        <li><strong>תת-סדרה (Subsequence):</strong> סדרה השומרת על הסדר היחסי של האותיות מסדרת המקור, אך רשאית לדלג על חלק מהן (אינה חייבת להיות רציפה).</li>
+                        <li><strong>המטרה:</strong> בהינתן שתי סדרות \(X\) (באורך \(m\)) ו-\(Y\) (באורך \(n\)), למצוא את הסדרה הארוכה ביותר שהיא תת-סדרה של שתיהן (שימושים: כלי `diff` והשוואת רצפי DNA).</li>
+                    </ul>
+                    <p><strong>נוסחת הנסיגה:</strong> נגדיר את \(c[i, j]\) כאורך ה-LCS של \(i\) התווים הראשונים של \(X\) ושל \(j\) התווים הראשונים של \(Y\):</p>
+                    <div class="math-block">
+                        \[
+                        c[i, j] = \begin{cases}
+                        0 & : i = 0 \text{ או } j = 0 \\
+                        c[i-1, j-1] + 1 & : x_i = y_j \quad \text{(תואה תא םירמוש — תוהז תונורחאה תויתואה)} \\
+                        \max\big(c[i-1, j], \; c[i, j-1]\big) & : x_i \neq y_j \quad \text{(ןהמ תחא לע םירתוומ — תונוש)}
+                        \end{cases}
+                        \]
+                    </div>
+                    <ul>
+                        <li><strong>מילוי ושחזור הפתרון:</strong> ממלאים את הטבלה שורה אחר שורה (כל תא תלוי רק בשכן שמעליו, משמאלו ובאלכסון שמעל-משמאל). התשובה הסופית נמצאת בפינה הימנית-תחתונה \(c[m, n]\). לשחזור הסדרה עצמה הולכים אחורה מהפינה: <strong>צעד אלכסוני בעת התאמה מוסיף אות לפתרון</strong>.</li>
+                        <li><strong>סיבוכיות:</strong> \(\Theta(m \cdot n)\) זמן ומקום (במקום \(2^m\) תתי-סדרות בכוח גס).</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_lcs_table')">הצג טבלת LCS המלאה מהשיעור (שקופיות 12–13)</button>
+                    <button class="btn btn-exercises" onclick="togglePanel('quiz_3_container')">הצג תרגילים (Quick Quiz 3)</button>
+                </div>
+
+                <div id="ex_lcs_table" class="panel panel-example">
+                    <h4>טבלת LCS עבור \(X = \text{ABCBDAB}\) ו-\(Y = \text{BDCABA}\):</h4>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>\(X \setminus Y\)</th>
+                                <th>\(\varepsilon\)</th>
+                                <th>B</th>
+                                <th>D</th>
+                                <th>C</th>
+                                <th>A</th>
+                                <th>B</th>
+                                <th>A</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>\(\varepsilon\)</strong></td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>A</strong></td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td><strong>B</strong></td>
+                                <td>0</td>
+                                <td class="highlight-cell">1 (B)</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td><strong>C</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td class="highlight-cell">2 (C)</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td><strong>B</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td class="highlight-cell">3 (B)</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td><strong>D</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>3</td>
+                                <td>3</td>
+                            </tr>
+                            <tr>
+                                <td><strong>A</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>3</td>
+                                <td>3</td>
+                                <td class="highlight-cell">4 (A)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>B</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>2</td>
+                                <td>2</td>
+                                <td>3</td>
+                                <td>4</td>
+                                <td class="highlight-cell">4</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>התשובה הסופית היא \(c[7, 6] = \mathbf{4}\), ושחזור האותיות מהצעדים האלכסוניים (מסומנים בירוק) נותן \(\text{LCS} = \mathbf{BCBA}\).</p>
+                </div>
+
+                <div id="quiz_3_container" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">שאלה (Quiz 3 - שקופית 14): מהו האורך של תת-הסדרה המשותפת המקסימלית (LCS) של שתי המילים \(X = \text{SPRING}\) ו-\(Y = \text{PRISON}\)? (A. 2 | B. 3 | C. 4 | D. 5)</div>
+                        <button class="btn btn-sol-item" onclick="togglePanel('sol_quiz_3')">הצג פתרון</button>
+                        <div id="sol_quiz_3" class="panel panel-solution">
+                            <p><strong>תשובה נכונה: C — 4.</strong></p>
+                            <p>הסדרה <strong>`PRIN`</strong> מופיעה בשתי המילים באותו סדר (ב-`SPRING` מדלגים על S ו-G; ב-`PRISON` מדלגים על S ו-O), ואין תת-סדרה משותפת באורך \(5\).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. הוכחת נכונות: טכניקת "גזור והדבק" — Cut and Paste (שקופית 15)</h2>
+                    <span class="objective-tag">הוכחת אופטימליות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הטענה (Claim):</strong> אם התווים האחרונים של שתי הסדרות זהים (\(x_m = y_n\)), אזי LCS של \(X\) ו-\(Y\) מתקבלת מ-LCS של שתי הרישות (\(X_{m-1}\) ו-\(Y_{n-1}\)) בתוספת התו האחרון הזה.</p>
+                    <p><strong>מהלך ההוכחה בשלילה (3 שלבים):</strong></p>
+                    <ol>
+                        <li><strong>הנחה (Assume):</strong> נניח ש-\(Z\) היא LCS אמיתית של \(X\) ו-\(Y\). אם נסיר מ-\(Z\) את התו האחרון שלה, החלק שנותר הוא תת-סדרה משותפת של שתי הרישות \(X_{m-1}\) ו-\(Y_{n-1}\).</li>
+                        <li><strong>הנחת השלילה (Suppose it is not the best):</strong> נניח בשלילה שהחלק שנותר אינו אופטימלי עבור הרישות — כלומר, קיימת לרישות תת-סדרה משותפת \(Z'\) שהיא <strong>ארוכה יותר</strong>.</li>
+                        <li><strong>הדבקה וסתירה (Paste):</strong> "נדביק" בסוף של \(Z'\) את התו האחרון המשותף (\(x_m = y_n\)). קיבלנו תת-סדרה משותפת של \(X\) ו-\(Y\) שארוכה יותר מ-\(Z\) — <strong>סתירה</strong> לכך ש-\(Z\) הייתה מקסימלית!</li>
+                    </ol>
+                    <p><strong>הכלל לכל הוכחה בתכנון דינמי:</strong> אם חלק מתוך פתרון אופטימלי לא היה אופטימלי עבור תת-הבעיה שלו, היינו יכולים להחליף ("לגזור ולהדביק") אותו בחלק טוב יותר ולשפר את הפתרון השלם.</p>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. בעיית התרמיל 0/1 — 0/1 Knapsack (שקופיות 19–20)</h2>
+                    <span class="objective-tag">זמן פסאודו-פולינומי</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרת הבעיה:</strong></p>
+                    <ul>
+                        <li>נתונים \(n\) פריטים; לכל פריט \(i\) יש משקל \(w_i\) וערך \(v_i\), ולתרמיל יש קיבולת משקל מקסימלית \(W\).</li>
+                        <li><strong>המטרה:</strong> לבחור תת-קבוצה של פריטים שסכום משקליהם \(\le W\) וסכום ערכיהם מקסימלי. כל פריט נלקח <strong>בשלמותו (1)</strong> או <strong>לא נלקח כלל (0)</strong>.</li>
+                        <li><strong>למה חמדן נכשל?</strong> בגרסה השברית (Fractional Knapsack) גישה חמדנית לפי יחס \(\frac{v_i}{w_i}\) עובדת, אך בגרסת 0/1 היא נכשלת וחייבים תכנון דינמי.</li>
+                    </ul>
+
+                    <p><strong>בניית הטבלה ונוסחת הנסיגה:</strong> נגדיר את \(K[i, c]\) כערך המקסימלי מתוך \(i\) הפריטים הראשונים בקיבולת \(c\) (שורה לכל פריט, עמודה לכל קיבולת):</p>
+                    <div class="math-block">
+                        \[
+                        \begin{aligned}
+                        K[0, c] &= 0 \\
+                        K[i, c] &= \begin{cases}
+                        K[i-1, c] & : w_i &gt; c \quad \text{(ריאשהל םיבייח — ידמ דבכ טירפה)} \\
+                        \max\Big( K[i-1, c], \; v_i + K[i-1, c - w_i] \Big) & : w_i \le c \quad \text{(תחקל ריאשהל ןיב םומיסקמ)}
+                        \end{cases}
+                        \end{aligned}
+                        \]
+                    </div>
+                    <ul>
+                        <li><strong>שחזור הפתרון (Walk back):</strong> מתחילים מהפינה הימנית-תחתונה \(K[n, W]\). אם הערך בתא שונה מהערך בשורה שמעליו \(K[i-1, c]\), סימן שפריט \(i\) נלקח (ואז זזים שמאלה בעמודות לפי \(c - w_i\)).</li>
+                        <li><strong>סיבוכיות וזמן פסאודו-פולינומי:</strong> \(\Theta(n \cdot W)\) זמן ומקום. מאחר ש-\(W\) הוא מספר בקלט המיוצג בעזרת \(\log W\) ביטים בלבד, הזמן הוא פולינומי בערך של \(W\) אך אקספוננציאלי באורך הייצוג הבינארי של הקלט (<strong>Pseudo-polynomial</strong>).</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_knapsack_table')">הצג טבלת Knapsack המלאה מהשיעור (שקופיות 19–20)</button>
+                </div>
+
+                <div id="ex_knapsack_table" class="panel panel-example">
+                    <h4>דוגמה מהשיעור עבור קיבולת תרמיל \(W = 7\) ו-4 פריטים:</h4>
+                    <ul>
+                        <li><strong>פריט 1:</strong> \(w_1 = 1, v_1 = 1\) (יחס \(1.00\))</li>
+                        <li><strong>פריט 2:</strong> \(w_2 = 3, v_2 = 4\) (יחס \(1.33\))</li>
+                        <li><strong>פריט 3:</strong> \(w_3 = 4, v_3 = 5\) (יחס \(1.25\))</li>
+                        <li><strong>פריט 4:</strong> \(w_4 = 5, v_4 = 7\) (יחס \(1.40\))</li>
+                    </ul>
+                    <p><strong>השוואה:</strong> חמדן לפי \(\frac{v}{w}\) בוחר בפריט 4 + פריט 1 (משקל \(6\), ערך \(8\)). הפתרון האופטימלי בוחר ב<strong>פריטים 2 ו-3</strong> (משקל \(3 + 4 = 7\), ערך <strong>\(9\)</strong>).</p>
+
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>\(i \setminus c\)</th>
+                                <th>0</th>
+                                <th>1</th>
+                                <th>2</th>
+                                <th>3</th>
+                                <th>4</th>
+                                <th>5</th>
+                                <th>6</th>
+                                <th>7</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>0</strong></td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>1 (\(w=1, v=1\))</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2 (\(w=3, v=4\))</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td class="highlight-cell">4</td>
+                                <td>5</td>
+                                <td>5</td>
+                                <td>5</td>
+                                <td>5</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3 (\(w=4, v=5\))</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>4</td>
+                                <td>5</td>
+                                <td>6</td>
+                                <td>6</td>
+                                <td class="highlight-cell">9</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4 (\(w=5, v=7\))</strong></td>
+                                <td>0</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>4</td>
+                                <td>5</td>
+                                <td>7</td>
+                                <td>8</td>
+                                <td class="highlight-cell">9</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>מעקב שחזור מהתא הסופי \(K[4, 7] = 9\):</strong> הערך \(9\) שווה לתא שמעליו \(K[3, 7] = 9\) \(\implies\) פריט 4 לא נלקח. התא \(K[3, 7] = 9\) שונה מ-\(K[2, 7] = 5\) \(\implies\) <strong>פריט 3 נלקח</strong> (יורדים לקיבולת \(7 - 4 = 3\)). התא \(K[2, 3] = 4\) שונה מ-\(K[1, 3] = 1\) \(\implies\) <strong>פריט 2 נלקח</strong> (יורדים לקיבולת \(3 - 3 = 0\)).</p>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה במצב לילה (Dark Mode) המסונכרן עם פורטל הלימודים
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

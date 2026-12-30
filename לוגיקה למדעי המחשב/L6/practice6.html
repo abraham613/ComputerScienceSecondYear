@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב – מערכת הילברט: נכונות אקסיומות, טרנזיטיביות, החלפת קדימויות וחוק הזהות המורחב</title>
+    
+    <!-- תמיכה ב-MathJax לכתיב מתמטי תקני -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --table-header-bg: #eef2f7;
+            --tree-bg: #fafafa;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --table-header-bg: #252b33;
+            --tree-bg: #161b22;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 50px 0;
+            line-height: 1.65;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.35;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-right: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+
+        .note-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .danger-box {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-right: 4px solid var(--danger-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .success-box {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-right: 4px solid var(--success-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .truth-table {
+            width: 100%;
+            max-width: 820px;
+            border-collapse: collapse;
+            margin: 15px auto;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .truth-table th, .truth-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+        }
+
+        .truth-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .proof-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        .proof-table th, .proof-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            vertical-align: middle;
+        }
+
+        .proof-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .proof-formula {
+            direction: ltr;
+            text-align: left;
+            font-size: 1.02rem;
+            white-space: nowrap;
+        }
+
+        .proof-rule {
+            direction: ltr;
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent-color);
+            white-space: nowrap;
+        }
+
+        .tree-box {
+            background-color: var(--tree-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px 14px;
+            margin: 14px 0;
+            direction: ltr;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .tree-node-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: top;
+            margin: 0 8px;
+        }
+
+        .tree-node {
+            background-color: var(--card-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.98rem;
+        }
+
+        .tree-children {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            position: relative;
+            padding-top: 22px;
+            margin-top: 8px;
+            border-top: 2px dashed var(--accent-color);
+        }
+
+        .tree-children::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 10px;
+            background-color: var(--accent-color);
+        }
+
+        .tree-step-down {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 6px 0;
+        }
+
+        .tree-arrow {
+            color: var(--accent-color);
+            font-weight: bold;
+            margin: 4px 0;
+        }
+
+        .leaf-closed {
+            display: inline-block;
+            background-color: rgba(231, 76, 60, 0.18);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            direction: rtl;
+            margin-top: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exercise {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.3rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .step-block {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 6px;
+            display: block;
+            font-size: 1.03rem;
+        }
+
+        .formula-display {
+            text-align: center;
+            margin: 12px 0;
+            padding: 10px;
+            background-color: rgba(128, 128, 128, 0.06);
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב – סיכום שיעור</h1>
+        <h2>נכונות אקסיומות הילברט (עץ סמנטי), חוק הטרנזיטיביות, חוק החלפת קדימויות וחוק הזהות המורחב</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט צף (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. אקסיומות מערכת הילברט וכללי יסוד</a></li>
+                <li><a href="#topic-2">2. הוכחת נכונות אקסיומה 1 בעץ סמנטי</a></li>
+                <li><a href="#topic-3">3. הוכחת נכונות אקסיומה 2 בעץ סמנטי</a></li>
+                <li><a href="#topic-4">4. הוכחת נכונות אקסיומה 3 בעץ סמנטי</a></li>
+                <li><a href="#topic-5">5. הוכחת חוק הטרנזיטיביות ללא דדוקציה</a></li>
+                <li><a href="#topic-6">6. חוק החלפת קדימויות ושימוש ב-tran</a></li>
+                <li><a href="#topic-7">7. טבלת טענות והוכחת חוק הזהות המורחב</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: אקסיומות מערכת הילברט ועקרון הנכונות -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. אקסיומות מערכת הילברט ועקרון הוכחת הנכונות (Soundness)</h2>
+                    <span class="objective-tag">מושגי יסוד</span>
+                </div>
+                <div class="theory-section">
+                    <p>מערכת ההיסק של <strong>הילברט (Hilbert System)</strong> מבוססת על שלוש תבניות אקסיומה בלבד ועל כלל היסק יחיד — <strong>Modus Ponens ($\text{MP}$)</strong>.</p>
+
+                    <div class="highlight-box">
+                        <strong>שלוש האקסיומות של מערכת הילברט:</strong>
+                        <ul>
+                            <li><strong>אקסיומה 1 (`axiom 1`):</strong> $A \to (B \to A)$ &nbsp; (אמת נגררת מכל פסוק / החדרת הנחה לרישא)</li>
+                            <li><strong>אקסיומה 2 (`axiom 2`):</strong> $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$ &nbsp; (הפצת הגרירה)</li>
+                            <li><strong>אקסיומה 3 (`axiom 3`):</strong> $(\neg B \to \neg A) \to (A \to B)$ &nbsp; (חוק הקונטרה-פוזיציה)</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>כיצד מוכיחים שאקסיומות הילברט נכונות (טאוטולוגיות) באמצעות עץ סמנטי?</strong></p>
+                    <ol>
+                        <li>מניחים <strong>בדרך השלילה</strong> שהאקסיומה אינה טאוטולוגיה, כלומר מציבים שלילה ($\neg$) בראש הנוסחה.</li>
+                        <li>מפתחים את העץ הסמנטי לפי כללי הפירוק:
+                            <ul>
+                                <li><strong>כלל $\alpha$ (פירוק שלילת גרירה $\neg(X \to Y)$):</strong> ממשיכים באותו ענף עם $X,\; \neg Y$.</li>
+                                <li><strong>כלל $\beta$ (פירוק גרירה חיובית $X \to Y$):</strong> מתפצלים לשני ענפים — ענף שמאלי עם $\neg X$ וענף ימני עם $Y$.</li>
+                            </ul>
+                        </li>
+                        <li>מוודאים ש<strong>כל הענפים נסגרים בסתירה ($\otimes$)</strong>. מכיוון ששלילת האקסיומה היא סתירה, האקסיומה עצמה היא <strong>טאוטולוגיה</strong>.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 2: הוכחת נכונות אקסיומה 1 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. הוכחת נכונות אקסיומה 1 באמצעות עץ סמנטי</h2>
+                    <span class="objective-tag">נכונות אקסיומה 1</span>
+                </div>
+                <div class="theory-section">
+                    <p>נוכיח כי תבנית האקסיומה הראשונה של הילברט היא טאוטולוגיה על ידי שלילתה ובניית עץ סמנטי.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-ax1')">הצג את הטענה להוכחה</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-ax1')">הצג הוכחה מלאה בעץ סמנטי</button>
+                    </div>
+
+                    <div id="ex-ax1" class="panel panel-exercise">
+                        <h4>טענה להוכחה (Axiom 1):</h4>
+                        <p>הוכחו באמצעות עץ סמנטי כי הנוסחה הבאה היא טאוטולוגיה:</p>
+                        <div class="formula-display">
+                            $$A \to (B \to A)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-ax1" class="panel panel-solution">
+                        <h4>פתרון: הוכחה בעץ סמנטי עבור אקסיומה 1</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: שלילת הנוסחה ופירוק רציף (כללי $\alpha$)</span>
+                            <ol>
+                                <li><strong>שורש העץ (הנחת השלילה):</strong> $\neg(A \to (B \to A))$.</li>
+                                <li><strong>פירוק שלילת הגרירה הראשית:</strong> הרישא $A$ נכנסת חיובית, והסיפא $(B \to A)$ מקבלת שלילה:
+                                    $$A,\quad \neg(B \to A)$$
+                                </li>
+                                <li><strong>פירוק שלילת הגרירה הפנימית $\neg(B \to A)$:</strong> מקבלים $B$ ו-$\neg A$ באותו ענף:
+                                    $$A,\quad B,\quad \neg A$$
+                                </li>
+                                <li><strong>סגירת הענף:</strong> בענף מופיעים בו-זמנית <strong>$A$</strong> ו-<strong>$\neg A$</strong> — סתירה ($\otimes$).</li>
+                            </ol>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: תרשים העץ הסמנטי</span>
+                            <div class="tree-box">
+                                <div class="tree-node-wrap">
+                                    <div class="tree-step-down">
+                                        <div class="tree-node">$\neg(A \to (B \to A))$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$A,\; \neg(B \to A)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$\mathbf{A},\; B,\; \mathbf{\neg A}$</div>
+                                    </div>
+                                    <div class="leaf-closed">$\otimes$ סתירה ($A$ ו-$\neg A$)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>מסקנה:</strong> יוצא ש-$\neg(A \to (B \to A))$ היא סתירה, ולכן $A \to (B \to A)$ היא <strong>טאוטולוגיה</strong>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3: הוכחת נכונות אקסיומה 2 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. הוכחת נכונות אקסיומה 2 באמצעות עץ סמנטי</h2>
+                    <span class="objective-tag">נכונות אקסיומה 2</span>
+                </div>
+                <div class="theory-section">
+                    <p>נוכיח כי אקסיומת הפצת הגרירה של הילברט היא טאוטולוגיה באמצעות פירוק שלילתה וסגירת כל ארבעת הענפים המתקבלים.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-ax2')">הצג את הטענה להוכחה</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-ax2')">הצג הוכחה מלאה בעץ סמנטי</button>
+                    </div>
+
+                    <div id="ex-ax2" class="panel panel-exercise">
+                        <h4>טענה להוכחה (Axiom 2):</h4>
+                        <p>הוכחו באמצעות עץ סמנטי כי הנוסחה הבאה היא טאוטולוגיה:</p>
+                        <div class="formula-display">
+                            $$(A \to (B \to C)) \to ((A \to B) \to (A \to C))$$
+                        </div>
+                    </div>
+
+                    <div id="sol-ax2" class="panel panel-solution">
+                        <h4>פתרון: הוכחה בעץ סמנטי עבור אקסיומה 2</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: שלילת הנוסחה ושרשרת פירוקי $\alpha$ ראשוניים</span>
+                            <ol>
+                                <li><strong>שורש העץ:</strong> $\neg\big((A \to (B \to C)) \to ((A \to B) \to (A \to C))\big)$.</li>
+                                <li><strong>פירוק 1 (שלילת גרירה ראשית):</strong> $(A \to (B \to C)),\; \neg\big((A \to B) \to (A \to C)\big)$.</li>
+                                <li><strong>פירוק 2 (שלילת גרירה פנימית):</strong> $(A \to (B \to C)),\; (A \to B),\; \neg(A \to C)$.</li>
+                                <li><strong>פירוק 3 (שלילת הגרירה האחרונה):</strong> $(A \to (B \to C)),\; (A \to B),\; A,\; \neg C$.</li>
+                            </ol>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: פיצולי הגרירות החיוביות (כללי $\beta$) וסגירת הענפים</span>
+                            <ul>
+                                <li><strong>פיצול ראשון על $A \to (B \to C)$:</strong>
+                                    <ul>
+                                        <li><strong>ענף שמאל:</strong> מקבל $\neg A$ יחד עם $(A \to B),\; A,\; \neg C$. מופיעים בו $\neg A$ ו-$A$ $\leftarrow$ <strong>סתירה ($\otimes$)</strong>.</li>
+                                        <li><strong>ענף ימין:</strong> מקבל $(B \to C)$ יחד עם $(A \to B),\; A,\; \neg C$.</li>
+                                    </ul>
+                                </li>
+                                <li><strong>פיצול שני בענף הימני על $(B \to C)$:</strong>
+                                    <ul>
+                                        <li><strong>ענף ימין-ימין:</strong> מקבל $C$ יחד עם $(A \to B),\; A,\; \neg C$. מופיעים בו $C$ ו-$\neg C$ $\leftarrow$ <strong>סתירה ($\otimes$)</strong>.</li>
+                                        <li><strong>ענף ימין-שמאל:</strong> מקבל $\neg B$ יחד עם $(A \to B),\; A,\; \neg C$.</li>
+                                    </ul>
+                                </li>
+                                <li><strong>פיצול שלישי על $(A \to B)$ (בענף שנותר פתוח):</strong>
+                                    <ul>
+                                        <li><strong>שמאל:</strong> $\neg B,\; \neg A,\; A,\; \neg C$ $\leftarrow$ סתירה בין $\neg A$ ל-$A$ ($\otimes$).</li>
+                                        <li><strong>ימין:</strong> $\neg B,\; B,\; A,\; \neg C$ $\leftarrow$ סתירה בין $\neg B$ ל-$B$ ($\otimes$).</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 3: תרשים העץ הסמנטי המלא</span>
+                            <div class="tree-box">
+                                <div class="tree-node-wrap">
+                                    <div class="tree-step-down">
+                                        <div class="tree-node">$\neg\big((A \to (B \to C)) \to ((A \to B) \to (A \to C))\big)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$(A \to (B \to C)),\; \neg\big((A \to B) \to (A \to C)\big)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$(A \to (B \to C)),\; (A \to B),\; \neg(A \to C)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$(A \to (B \to C)),\; (A \to B),\; A,\; \neg C$</div>
+                                    </div>
+                                    <div class="tree-children">
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-node">$\mathbf{\neg A},\; (A \to B),\; \mathbf{A},\; \neg C$</div>
+                                            <div class="leaf-closed">$\otimes$ סתירה ($A, \neg A$)</div>
+                                        </div>
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-node">$(B \to C),\; (A \to B),\; A,\; \neg C$</div>
+                                            <div class="tree-children">
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node">$\neg B,\; (A \to B),\; A,\; \neg C$</div>
+                                                    <div class="tree-children">
+                                                        <div class="tree-node-wrap">
+                                                            <div class="tree-node">$\neg B,\; \mathbf{\neg A,\; A},\; \neg C$</div>
+                                                            <div class="leaf-closed">$\otimes$ סתירה ($A, \neg A$)</div>
+                                                        </div>
+                                                        <div class="tree-node-wrap">
+                                                            <div class="tree-node">$\mathbf{\neg B,\; B},\; A,\; \neg C$</div>
+                                                            <div class="leaf-closed">$\otimes$ סתירה ($B, \neg B$)</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="tree-node-wrap">
+                                                    <div class="tree-node">$\mathbf{C},\; (A \to B),\; A,\; \mathbf{\neg C}$</div>
+                                                    <div class="leaf-closed">$\otimes$ סתירה ($C, \neg C$)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>מסקנה:</strong> כל העלים נסגרו ב-$\otimes$. שלילת האקסיומה היא סתירה, ולכן $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$ היא <strong>טאוטולוגיה</strong>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: הוכחת נכונות אקסיומה 3 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. הוכחת נכונות אקסיומה 3 באמצעות עץ סמנטי</h2>
+                    <span class="objective-tag">נכונות אקסיומה 3</span>
+                </div>
+                <div class="theory-section">
+                    <p>נוכיח כי אקסיומת הקונטרה-פוזיציה של הילברט היא טאוטולוגיה באמצעות עץ סמנטי.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-ax3')">הצג את הטענה להוכחה</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-ax3')">הצג הוכחה מלאה בעץ סמנטי</button>
+                    </div>
+
+                    <div id="ex-ax3" class="panel panel-exercise">
+                        <h4>טענה להוכחה (Axiom 3):</h4>
+                        <p>הוכחו באמצעות עץ סמנטי כי הנוסחה הבאה היא טאוטולוגיה:</p>
+                        <div class="formula-display">
+                            $$(\neg B \to \neg A) \to (A \to B)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-ax3" class="panel panel-solution">
+                        <h4>פתרון: הוכחה בעץ סמנטי עבור אקסיומה 3</h4>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 1: שלילת הנוסחה ופירוקי $\alpha$ ו-$\beta$</span>
+                            <ol>
+                                <li><strong>שורש העץ:</strong> $\neg\big((\neg B \to \neg A) \to (A \to B)\big)$.</li>
+                                <li><strong>פירוק שלילת הגרירה הראשית:</strong> $(\neg B \to \neg A),\; \neg(A \to B)$.</li>
+                                <li><strong>פירוק שלילת הגרירה הפנימית $\neg(A \to B)$:</strong> $(\neg B \to \neg A),\; A,\; \neg B$.</li>
+                                <li><strong>פיצול הגרירה החיובית $(\neg B \to \neg A)$ (כלל $\beta$):</strong>
+                                    <ul>
+                                        <li><strong>ענף שמאל (שלילת הרישא $\neg(\neg B) \equiv B$):</strong> מקבל $B,\; A,\; \neg B$ $\leftarrow$ סתירה בין $B$ ל-$\neg B$ ($\otimes$).</li>
+                                        <li><strong>ענף ימין (הסיפא $\neg A$):</strong> מקבל $\neg A,\; A,\; \neg B$ $\leftarrow$ סתירה בין $\neg A$ ל-$A$ ($\otimes$).</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="step-block">
+                            <span class="step-title">שלב 2: תרשים העץ הסמנטי</span>
+                            <div class="tree-box">
+                                <div class="tree-node-wrap">
+                                    <div class="tree-step-down">
+                                        <div class="tree-node">$\neg\big((\neg B \to \neg A) \to (A \to B)\big)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$(\neg B \to \neg A),\; \neg(A \to B)$</div>
+                                        <div class="tree-arrow">$\downarrow$</div>
+                                        <div class="tree-node">$(\neg B \to \neg A),\; A,\; \neg B$</div>
+                                    </div>
+                                    <div class="tree-children">
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-node">$\mathbf{B},\; A,\; \mathbf{\neg B}$</div>
+                                            <div class="leaf-closed">$\otimes$ סתירה ($B$ ו-$\neg B$)</div>
+                                        </div>
+                                        <div class="tree-node-wrap">
+                                            <div class="tree-node">$\mathbf{\neg A,\; A},\; \neg B$</div>
+                                            <div class="leaf-closed">$\otimes$ סתירה ($A$ ו-$\neg A$)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="success-box">
+                            <strong>מסקנה:</strong> שני הענפים נסגרו ב-$\otimes$, ולכן $(\neg B \to \neg A) \to (A \to B)$ היא <strong>טאוטולוגיה</strong>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5: הוכחת חוק הטרנזיטיביות ללא דדוקציה -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. הוכחת חוק הטרנזיטיביות ללא דדוקציה (`tran`)</h2>
+                    <span class="objective-tag">היסק במערכת הילברט</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>חוק הטרנזיטיביות</strong> קובע שאם נתונות שתי גרירות המתחברות בשרשרת ($A \to B$ ו-$B \to C$), ניתן להסיק את הגרירה הישירה $A \to C$.</p>
+                    <p>בהוכחה זו אנו בונים גזירה ישירה מתוך האקסיומות וכלל $\text{MP}$ בלבד, <strong>ללא שימוש במשפט הדדוקציה</strong>. לאחר הוכחתו, כלל זה משמש כקיצור דרך מוכן בשם <code>tran</code>.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-tran')">הצג את טענת הטרנזיטיביות</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-tran')">הצג הוכחה פורמלית מלאה (7 שורות)</button>
+                    </div>
+
+                    <div id="ex-tran" class="panel panel-exercise">
+                        <h4>טענה להוכחה – חוק הטרנזיטיביות:</h4>
+                        <p>הוכחו במערכת הילברט (ללא משפט הדדוקציה):</p>
+                        <div class="formula-display">
+                            $$\{A \to B,\; B \to C\} \vdash A \to C$$
+                        </div>
+                    </div>
+
+                    <div id="sol-tran" class="panel panel-solution">
+                        <h4>פתרון: הוכחת חוק הטרנזיטיביות ללא דדוקציה</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 420px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 110px; text-align: center;">נימוק</th>
+                                    <th>הסבר והצבות באקסיומות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash A \to B$</td>
+                                    <td class="proof-rule">נתון</td>
+                                    <td>מופיע בקבוצת ההנחות $\Gamma$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash B \to C$</td>
+                                    <td class="proof-rule">נתון</td>
+                                    <td>מופיע בקבוצת ההנחות $\Gamma$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash (B \to C) \to (A \to (B \to C))$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה לתבנית $A_{\text{ax}} \to (B_{\text{ax}} \to A_{\text{ax}})$: מציבים $A_{\text{ax}} = (B \to C)$ ו-$B_{\text{ax}} = A$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash A \to (B \to C)$</td>
+                                    <td class="proof-rule">$\text{MP}_{2,3}$</td>
+                                    <td>הפעלת Modus Ponens על שורה 2 ($B \to C$) ושורה 3.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash (A \to (B \to C)) \to ((A \to B) \to (A \to C))$</td>
+                                    <td class="proof-rule">$\text{axiom 2}$</td>
+                                    <td>אקסיומה 2 בצורתה הסטנדרטית.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">6</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash (A \to B) \to (A \to C)$</td>
+                                    <td class="proof-rule">$\text{MP}_{4,5}$</td>
+                                    <td>הפעלת Modus Ponens על שורה 4 ושורה 5.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">7</td>
+                                    <td class="proof-formula">$\{A \to B,\; B \to C\} \vdash A \to C$</td>
+                                    <td class="proof-rule">$\text{MP}_{1,6}$</td>
+                                    <td>הפעלת Modus Ponens על שורה 1 ($A \to B$) ושורה 6. <strong>מ.ש.ל.</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6: חוק החלפת קדימויות -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. חוק החלפת קדימויות (Antecedent Swap) והבנת כלל `tran`</h2>
+                    <span class="objective-tag">כלל היסק נגזר</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>חוק החלפת קדימויות</strong> מאפשר להחליף את הסדר של שתי הנחות בגרירה מקוננת: אם נתון $A \to (B \to C)$, ניתן להסיק $B \to (A \to C)$.</p>
+
+                    <div class="note-box">
+                        <strong>הבהרה חשובה — איך עובד הקיצור <code>tran</code> (Transitivity)?</strong><br>
+                        <code>tran</code> אינו אקסיומה חדשה, אלא <strong>כלל קיצור דרך (מאקרו)</strong> המבוסס על המשפט שהוכחנו בסעיף הקודם:
+                        <div class="formula-display">
+                            
+                            <div class="formula-display" dir="rtl">
+                                <span dir="rtl">אם יש</span> $X \to Y$
+                                <span dir="rtl">וגם</span> $Y \to Z$
+                                $\xrightarrow{\;\text{tran}\;}$
+                                $X \to Z$
+                            </div>
+
+                        </div>
+                        במקום לחזור בכל פעם על 4 שורות של <code>axiom 1</code>, <code>axiom 2</code> ופעמיים <code>MP</code>, מזהים את חוליית הקישור המשותפת $Y$ ומחברים ישירות את התחלת הגרירה הראשונה ($X$) לסוף הגרירה השנייה ($Z$).
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-swap')">הצג את טענת החלפת הקדימויות</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-swap')">הצג הוכחה פורמלית מלאה (5 שורות)</button>
+                    </div>
+
+                    <div id="ex-swap" class="panel panel-exercise">
+                        <h4>טענה להוכחה – חוק החלפת קדימויות:</h4>
+                        <p>הוכחו במערכת הילברט (באמצעות אקסיומות 1 ו-2, $\text{MP}$ וכלל <code>tran</code>):</p>
+                        <div class="formula-display">
+                            $$\{A \to (B \to C)\} \vdash B \to (A \to C)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-swap" class="panel panel-solution">
+                        <h4>פתרון: הוכחת חוק החלפת קדימויות</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 420px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 110px; text-align: center;">נימוק</th>
+                                    <th>הסבר והצבות באקסיומות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\{A \to (B \to C)\} \vdash A \to (B \to C)$</td>
+                                    <td class="proof-rule">נתון</td>
+                                    <td>ההנחה היחידה הנתונה משמאל ל-$\vdash$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\{A \to (B \to C)\} \vdash (A \to (B \to C)) \to ((A \to B) \to (A \to C))$</td>
+                                    <td class="proof-rule">$\text{axiom 2}$</td>
+                                    <td>אקסיומה 2 בצורתה הסטנדרטית.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\{A \to (B \to C)\} \vdash (A \to B) \to (A \to C)$</td>
+                                    <td class="proof-rule">$\text{MP}_{1,2}$</td>
+                                    <td>הפעלת Modus Ponens על שורה 1 ושורה 2.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\{A \to (B \to C)\} \vdash B \to (A \to B)$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה באקסיומה 1 ($A_{\text{ax}} \to (B_{\text{ax}} \to A_{\text{ax}})$) תוך החלפת התפקידים: $A_{\text{ax}} = B$ ו-$B_{\text{ax}} = A$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\{A \to (B \to C)\} \vdash B \to (A \to C)$</td>
+                                    <td class="proof-rule">$\text{tran}_{4,3}$</td>
+                                    <td>טרנזיטיביות על שורה 4 ($B \to (A \to B)$) ושורה 3 ($(A \to B) \to (A \to C)$): הביטוי $(A \to B)$ הוא חוליית הקישור, ומתקבל $B \to (A \to C)$. <strong>מ.ש.ל.</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 7: טבלת 8 הטענות וחוק הזהות המורחב -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. רשימת 8 הטענות להוכחה והוכחת חוק הזהות המורחב (סעיף 1)</h2>
+                    <span class="objective-tag">תרגול פורמלי</span>
+                </div>
+                <div class="theory-section">
+                    <p>בחלק זה הוצגה טבלת 8 משפטים בסיסיים במערכת הילברט (הניתנים להוכחה ללא הנחות, $\vdash \varphi$), והוכחנו את הטענה הראשונה: <strong>חוק הזהות המורחב</strong>.</p>
+
+                    <table class="truth-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>שם הטענה / תיאור</th>
+                                <th style="direction: ltr; text-align: left;">הטענה להוכחה</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1</strong></td>
+                                <td>חוק הזהות המורחב (החדרת קבוע לרישא)</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash q \to (p \to p)$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2</strong></td>
+                                <td>החדרת פסוק תנאי לרישא</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash q \to ((p \to q) \to (p \to q))$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3</strong></td>
+                                <td>היסק שרשרת / טרנזיטיביות הגרירה</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash (q \to r) \to ((p \to q) \to (p \to r))$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4</strong></td>
+                                <td>טרנזיטיביות הגרירה (גרסה חלופית)</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash (p \to q) \to ((q \to r) \to (p \to r))$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5</strong></td>
+                                <td>הפיכת סדר תנאים (חילוף הנחות)</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash (p \to (q \to r)) \to (q \to (p \to r))$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>6</strong></td>
+                                <td>שרשור פסוקים אטומיים</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash p \to ((p \to q) \to q)$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>7</strong></td>
+                                <td>חוק דנס סקוטוס (מסתירה נובע הכול)</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash \neg p \to (p \to q)$</td>
+                            </tr>
+                            <tr>
+                                <td><strong>8</strong></td>
+                                <td>ביסול שלילה כפולה (כיוון ראשון)</td>
+                                <td style="direction: ltr; text-align: left;">$\vdash \neg\neg p \to p$</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-id-ext')">הצג את תרגיל 1 (חוק הזהות המורחב)</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-id-ext')">הצג הוכחה פורמלית מלאה (7 שורות)</button>
+                    </div>
+
+                    <div id="ex-id-ext" class="panel panel-exercise">
+                        <h4>תרגיל 1 מהטבלה – חוק הזהות המורחב:</h4>
+                        <p>הוכחו במערכת הילברט (ללא הנחות) כי הפסוק הבא ניתן לגזירה:</p>
+                        <div class="formula-display">
+                            $$\vdash q \to (p \to p)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-id-ext" class="panel panel-solution">
+                        <h4>פתרון תרגיל 1: הוכחת $\vdash q \to (p \to p)$</h4>
+                        <p><strong>אסטרטגיית ההוכחה:</strong> בשורות 1–5 מוכיחים תחילה את חוק הזהות הבסיסי $\vdash p \to p$, ובשורות 6–7 מפעילים את אקסיומה 1 ו-$\text{MP}$ כדי להוסיף את הרישא $q \to \dots$.</p>
+                        
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 420px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 110px; text-align: center;">נימוק</th>
+                                    <th>פירוט ההצבה באקסיומה</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash p \to ((p \to p) \to p)$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה ב-$A \to (B \to A)$: מציבים $A = p$ ו-$B = (p \to p)$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\vdash (p \to ((p \to p) \to p)) \to ((p \to (p \to p)) \to (p \to p))$</td>
+                                    <td class="proof-rule">$\text{axiom 2}$</td>
+                                    <td>הצבה באקסיומה 2: מציבים $A = p$, $B = (p \to p)$, ו-$C = p$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\vdash p \to (p \to p)$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה ב-$A \to (B \to A)$: מציבים $A = p$ ו-$B = p$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\vdash (p \to (p \to p)) \to (p \to p)$</td>
+                                    <td class="proof-rule">$\text{MP}_{1,2}$</td>
+                                    <td>גזירה משורה 1 ושורה 2.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\vdash p \to p$</td>
+                                    <td class="proof-rule">$\text{MP}_{3,4}$</td>
+                                    <td>גזירה משורה 3 ושורה 4 (הושג חוק הזהות הבסיסי).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">6</td>
+                                    <td class="proof-formula">$\vdash (p \to p) \to (q \to (p \to p))$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה ב-$A \to (B \to A)$: מציבים $A = (p \to p)$ ו-$B = q$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">7</td>
+                                    <td class="proof-formula">$\vdash q \to (p \to p)$</td>
+                                    <td class="proof-rule">$\text{MP}_{5,6}$</td>
+                                    <td>גזירה משורה 5 ושורה 6. <strong>מ.ש.ל.</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        // תמיכה בסנכרון ערכת נושא מול חלון אב (אם קיים)
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        // פתיחה וסגירה של חלוניות תרגילים ופתרונות
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

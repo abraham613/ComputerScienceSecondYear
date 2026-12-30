@@ -487,12 +487,65 @@
                 </div>
                 <div id="ex5_example" class="panel panel-example">
                     <h4>תרגיל: $f(x) = x^3 - x - 2 = 0$ בקטע $[1,2]$ עד $|f(c)| < 0.05$</h4>
-                    <ul>
-                        <li><strong>איטרציה 1:</strong> $a_0=1, b_0=2 \implies c_0 = \frac{1(4) - 2(-2)}{4 - (-2)} = \frac{8}{6} \approx 1.3333$. <br>$f(c_0) = -0.9630 \implies |f| > 0.05$, מחליפים את $a$.</li>
-                        <li><strong>איטרציה 2:</strong> $a_1=1.3333, b_1=2 \implies c_1 = \frac{1.3333(4) - 2(-0.9630)}{4 - (-0.9630)} \approx 1.4627$. <br>$f(c_1) = -0.3346 \implies |f| > 0.05$, מחליפים את $a$.</li>
-                        <li><strong>איטרציה 3:</strong> $a_2=1.4627, b_2=2 \implies c_2 = \frac{1.4627(4) - 2(-0.3346)}{4 - (-0.3346)} \approx 1.5042$. <br>$f(c_2) = -0.1008 \implies |f| > 0.05$, מחליפים את $a$.</li>
-                        <li><strong>איטרציה 4:</strong> $a_3=1.5042, b_3=2 \implies c_3 = \frac{1.5042(4) - 2(-0.1008)}{4 - (-0.1008)} \approx 1.5164$. <br>$f(c_3) = -0.0296 \implies |-0.0296| < 0.05 \implies$ <strong>עוצרים!</strong></li>
-                    </ul>
+                    <p><strong>קצוות התחלתיים:</strong> $f(1) = 1^3 - 1 - 2 = -2 < 0$, $f(2) = 2^3 - 2 - 2 = 4 > 0$.</p>
+
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>איטרציה</th>
+                                <th>$a_k$</th>
+                                <th>$b_k$</th>
+                                <th>$f(a_k)$</th>
+                                <th>$f(b_k)$</th>
+                                <th>$c_k = \frac{a_k f(b_k) - b_k f(a_k)}{f(b_k) - f(a_k)}$</th>
+                                <th>$f(c_k)$</th>
+                                <th>בדיקת עצירה ($|f(c_k)| < 0.05$) ועדכון</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>$1$</td>
+                                <td>$2$</td>
+                                <td>$-2$</td>
+                                <td>$4$</td>
+                                <td>$\frac{1(4) - 2(-2)}{4 - (-2)} = \frac{8}{6} \approx 1.3333$</td>
+                                <td>$-0.9630$</td>
+                                <td>$|-0.9630| > 0.05 \implies$ מחליפים את $a$</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>$1.3333$</td>
+                                <td>$2$</td>
+                                <td>$-0.9630$</td>
+                                <td>$4$</td>
+                                <td>$\frac{1.3333(4) - 2(-0.9630)}{4 - (-0.9630)} \approx 1.4627$</td>
+                                <td>$-0.3346$</td>
+                                <td>$|-0.3346| > 0.05 \implies$ מחליפים את $a$</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>$1.4627$</td>
+                                <td>$2$</td>
+                                <td>$-0.3346$</td>
+                                <td>$4$</td>
+                                <td>$\frac{1.4627(4) - 2(-0.3346)}{4 - (-0.3346)} \approx 1.5042$</td>
+                                <td>$-0.1008$</td>
+                                <td>$|-0.1008| > 0.05 \implies$ מחליפים את $a$</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>$1.5042$</td>
+                                <td>$2$</td>
+                                <td>$-0.1008$</td>
+                                <td>$4$</td>
+                                <td>$\frac{1.5042(4) - 2(-0.1008)}{4 - (-0.1008)} \approx 1.5164$</td>
+                                <td>$-0.0296$</td>
+                                <td>$|-0.0296| < 0.05 \implies$ <strong>עוצרים!</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
                     <div class="highlight-box">
                         <strong>תוצאה סופית:</strong> $\alpha \approx 1.5164$.
                     </div>
@@ -569,3 +622,4 @@
     </script>
 </body>
 </html>
+```[cite: 22]

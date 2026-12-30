@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב – סיכום שיעור: חוק הילברט, קבועי אמת (True/False) ומשפט הדדוקציה</title>
+    
+    <!-- תמיכה ב-MathJax לכתיב מתמטי תקני -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --table-header-bg: #eef2f7;
+            --tree-bg: #fafafa;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --table-header-bg: #252b33;
+            --tree-bg: #161b22;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 50px 0;
+            line-height: 1.65;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.35;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.6rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border-right: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 14px 0;
+            border-radius: 4px;
+        }
+
+        .note-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 4px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .danger-box {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-right: 4px solid var(--danger-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .success-box {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-right: 4px solid var(--success-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        .proof-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        .proof-table th, .proof-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            vertical-align: middle;
+        }
+
+        .proof-table th {
+            background-color: var(--table-header-bg);
+            color: var(--accent-color);
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .proof-formula {
+            direction: ltr;
+            text-align: left;
+            font-size: 1.02rem;
+            white-space: nowrap;
+        }
+
+        .proof-rule {
+            direction: ltr;
+            text-align: center;
+            font-weight: bold;
+            color: var(--accent-color);
+            white-space: nowrap;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-exercise {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.3rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .formula-display {
+            text-align: center;
+            margin: 12px 0;
+            padding: 10px;
+            background-color: rgba(128, 128, 128, 0.06);
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 850px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב – סיכום שיעור</h1>
+        <h2>חוק הילברט, החלפת קדימויות, קבועי אמת (True/False), כלל סתירה ושרשור פסוקים אטומיים</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט צף (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. חוק להילברט (כלל גזירה)</a></li>
+                <li><a href="#topic-2">2. תרגיל נוסף: החלפת קדימויות</a></li>
+                <li><a href="#topic-3">3. קבועי אמת והוכחת שלילת False</a></li>
+                <li><a href="#topic-4">4. כלל סתירה והוכחה בשלילה</a></li>
+                <li><a href="#topic-5">5. שרשור פסוקים אטומיים (אקסיומות)</a></li>
+                <li><a href="#topic-6">6. שרשור פסוקים אטומיים (דדוקציה)</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1: חוק להילברט -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. חוק להילברט (הוכחת כלל גזירה)</h2>
+                    <span class="objective-tag">כלל נגזר</span>
+                </div>
+                <div class="theory-section">
+                    <p>בתחילת השיעור הוכחנו כלל גזירה שימושי במערכת הילברט הקובע שאם $\neg A$ יכיחה, אז נובעת כל גרירה שרישא שלה היא $A$ (כלומר $A \to B$ לכל $B$).</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-hilbert-rule')">הצג תרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-hilbert-rule')">הצג פתרון</button>
+                    </div>
+
+                    <div id="ex-hilbert-rule" class="panel panel-exercise">
+                        <h4>טענה להוכחה – חוק להילברט:</h4>
+                        <p>הוכחו את כלל הגזירה הבא במערכת הילברט:</p>
+                        <div class="formula-display">
+                            $$\frac{\vdash \neg A}{\vdash A \to B}$$
+                        </div>
+                    </div>
+
+                    <div id="sol-hilbert-rule" class="panel panel-solution">
+                        <h4>פתרון: צעדי ההוכחה (1–5)</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 340px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 110px; text-align: center;">נימוק</th>
+                                    <th>הסבר קצר</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash \neg A$</td>
+                                    <td class="proof-rule">given</td>
+                                    <td>נתון (ההנחה שמעל הקו בכלל).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\vdash \neg A \to (\neg B \to \neg A)$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה באקסיומה $A \to (B \to A)$: מציבים $\neg A$ במקום $A$ ו-$\neg B$ במקום $B$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\vdash \neg B \to \neg A$</td>
+                                    <td class="proof-rule">$\text{MP}_{1,2}$</td>
+                                    <td>הפעלת Modus Ponens על שורות 1 ו-2.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\vdash (\neg B \to \neg A) \to (A \to B)$</td>
+                                    <td class="proof-rule">$\text{axiom 3}$</td>
+                                    <td>אקסיומה 3 (כלל הקונטרפוזיציה).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\vdash A \to B$</td>
+                                    <td class="proof-rule">$\text{MP}_{3,4}$</td>
+                                    <td>הפעלת Modus Ponens על שורות 3 ו-4. מתקבלת המסקנה שמתחת לקו.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2: תרגיל נוסף - החלפת קדימויות -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. תרגיל נוסף: גרירה כפולה והחלפת קדימויות</h2>
+                    <span class="objective-tag">תרגיל</span>
+                </div>
+                <div class="theory-section">
+                    <p>שימוש מיידי בכלל הקודם יחד עם כלל החלפת קדימויות (המרת $X \to (Y \to Z)$ ל-$Y \to (X \to Z)$).</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-swap-ex')">הצג תרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-swap-ex')">הצג פתרון</button>
+                    </div>
+
+                    <div id="ex-swap-ex" class="panel panel-exercise">
+                        <h4>צריך להוכיח:</h4>
+                        <div class="formula-display">
+                            $$\vdash A \to (\neg A \to B)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-swap-ex" class="panel panel-solution">
+                        <h4>פתרון:</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 340px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 140px; text-align: center;">נימוק</th>
+                                    <th>הסבר קצר</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash \neg A \to (A \to B)$</td>
+                                    <td class="proof-rule">prev rule</td>
+                                    <td>חוק קודם — בדיוק המסקנה של חלק 1 עם אותם $A, B$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\vdash A \to (\neg A \to B)$</td>
+                                    <td class="proof-rule">swap</td>
+                                    <td>החלפת קדימויות בין $A$ ל-$\neg A$.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="note-box">
+                            <strong>מלכודת / הערה פורמלית:</strong> המעבר משורה 1 לשורה 2 הוא תכונה מטא-לוגית / כלל נגזר (החלפת קדימויות), ולא אקסיומה בסיסית בודדת. במבחן או הגשה פורמלית כדאי לוודא שהמרצה מאשר שימוש בה ככלל מוכח.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3: הגדרת קבועי האמת והוכחת שלילת False -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. הגדרת קבועי האמת והוכחת שלילת False</h2>
+                    <span class="objective-tag">קבועים לוגיים</span>
+                </div>
+                <div class="theory-section">
+                    <div class="highlight-box">
+                        <ul>
+                            <li><strong>$\text{True}$:</strong> קבוע שנכון עבור כל השמה.</li>
+                            <li><strong>$\text{False}$:</strong> קבוע ששגוי עבור כל השמה.</li>
+                            <li><strong>שקילות ההגדרה:</strong> מתקיים $\text{False} \equiv \neg \text{True}$.</li>
+                        </ul>
+                    </div>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-not-false')">הצג תרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-not-false')">הצג פתרון</button>
+                    </div>
+
+                    <div id="ex-not-false" class="panel panel-exercise">
+                        <h4>הוכיחו את הכלל הבא:</h4>
+                        <div class="formula-display">
+                            $$\frac{\vdash \text{True}}{\vdash \neg \text{False}}$$
+                        </div>
+                    </div>
+
+                    <div id="sol-not-false" class="panel panel-solution">
+                        <h4>פתרון: צעדי ההוכחה (1–3)</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 340px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 150px; text-align: center;">נימוק</th>
+                                    <th>הסבר קצר</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash \text{True}$</td>
+                                    <td class="proof-rule">given</td>
+                                    <td>נתון (הנחת המוצא של הכלל).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\vdash \neg\neg \text{True}$</td>
+                                    <td class="proof-rule">double negation</td>
+                                    <td>הכפלת שלילה (הכנסת שלילה כפולה).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\vdash \neg \text{False}$</td>
+                                    <td class="proof-rule">def. of False</td>
+                                    <td>החלפת $\neg \text{True}$ ב-$\text{False}$ לפי $\text{False} \equiv \neg \text{True}$.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="note-box">
+                            <strong>דיוק קטן:</strong> בלוגיקה קלאסית זה עובד חלק, אך במבחן כדאי לשים לב שההחלפה בשורה 3 מניחה ש-$\text{True} \equiv \neg \text{False}$ כבר הוכחה או מוגדרת ככלל שקילות.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4: חוק נוסף - הוכחת A מתוך שלילת A גוררת False -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. חוק נוסף: הוכחה בשלילה (סתירה)</h2>
+                    <span class="objective-tag">כלל נגזר</span>
+                </div>
+                <div class="theory-section">
+                    <p>אם מההנחה ש-$A$ שקרית ($\neg A$) נובע שקר ($\text{False}$), אז $A$ חייב להיות נכון.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-contradiction')">הצג תרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-contradiction')">הצג פתרון</button>
+                    </div>
+
+                    <div id="ex-contradiction" class="panel panel-exercise">
+                        <h4>הוכיחו את כלל הגזירה הבא:</h4>
+                        <div class="formula-display">
+                            $$\frac{\vdash \neg A \to \text{False}}{\vdash A}$$
+                        </div>
+                    </div>
+
+                    <div id="sol-contradiction" class="panel panel-solution">
+                        <h4>פתרון: צעדי ההוכחה (1–6)</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 340px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 170px; text-align: center;">נימוק</th>
+                                    <th>הסבר קצר</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash \neg A \to \text{False}$</td>
+                                    <td class="proof-rule">given</td>
+                                    <td>ההנחה שמעל הקו.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\vdash \neg \text{False} \to \neg\neg A$</td>
+                                    <td class="proof-rule">contra-positive (rev)</td>
+                                    <td>קונטרפוזיציה הפוכה על שורה 1: הופכים סדר ומצרפים שלילה לשני הצדדים.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\vdash \neg\neg A \to A$</td>
+                                    <td class="proof-rule">double negation</td>
+                                    <td>אלימינציית שלילה כפולה.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\vdash \neg \text{False} \to A$</td>
+                                    <td class="proof-rule">$\text{transitive}_{2,3}$</td>
+                                    <td>טרנזיטיביות על שורות 2 ו-3: מ-$\neg\text{False} \to \neg\neg A$ ו-$\neg\neg A \to A$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\vdash \neg \text{False}$</td>
+                                    <td class="proof-rule">prev rule</td>
+                                    <td>המסקנה שהוכחנו בנושא 3.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">6</td>
+                                    <td class="proof-formula">$\vdash A$</td>
+                                    <td class="proof-rule">$\text{MP}_{4,5}$</td>
+                                    <td>Modus Ponens על שורות 4 ו-5: קיבלנו את $A$.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5: שרשור פסוקים אטומיים (אקסיומות 1 ו-2) -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. שרשור פסוקים אטומיים – ניסיון הוכחה ישירה באקסיומות</h2>
+                    <span class="objective-tag">תרגיל 6 (עמוד 6)</span>
+                </div>
+                <div class="theory-section">
+                    <p>הכותרת בלוח היא סעיף 6 מתוך טבלת הטענות (<strong>שרשור פסוקים אטומיים</strong>): $\vdash p \to ((p \to q) \to q)$. להלן תיעוד צעדי הלוח וסימון הפערים הקיימים בהם.</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-chain-ax')">הצג תרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-chain-ax')">הצג פתרון והערות</button>
+                    </div>
+
+                    <div id="ex-chain-ax" class="panel panel-exercise">
+                        <h4>טענה להוכחה (סעיף 6):</h4>
+                        <div class="formula-display">
+                            $$\vdash p \to ((p \to q) \to q)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-chain-ax" class="panel panel-solution">
+                        <h4>תיעוד צעדי הלוח (1–5) וניתוח טעויות/פערים:</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 440px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 110px; text-align: center;">נימוק</th>
+                                    <th>מה קורה בפועל ואיפה יש בעיה</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash ((p\to q)\to(p\to q)) \to (((p\to q)\to p)\to((p\to q)\to q))$</td>
+                                    <td class="proof-rule">$\text{axiom 2}$</td>
+                                    <td>הצבה עם $A=(p\to q),\; B=p,\; C=q$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\vdash ((p\to q)\to((p\to q)\to(p\to q))) \to (((p\to q)\to(p\to q))\to((p\to q)\to(p\to q)))$</td>
+                                    <td class="proof-rule">$\text{axiom 2}$</td>
+                                    <td>הצבה עם $A=(p\to q),\; B=(p\to q),\; C=(p\to q)$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\vdash (p\to q) \to ((p\to q)\to(p\to q))$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבה של $A=(p\to q),\; B=(p\to q)$ באקסיומה 1.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\vdash ((p\to q)\to(p\to q)) \to ((p\to q)\to(p\to q))$</td>
+                                    <td class="proof-rule">$\text{MP}_{2,3}$</td>
+                                    <td>ה-MP תקין טכנית, אבל שים לב שמתקבלת רק הרישא של שורה 1 (לא שורה 1 עצמה).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\vdash (p \to (q \to p))$</td>
+                                    <td class="proof-rule">—</td>
+                                    <td>לא נובע משורות 1–4: זו בכלל אקסיומה 1 עם $p, q$, ולא המסקנה של הכותרת.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="danger-box">
+                            <strong>אזהרה:</strong> אל תעתיק את החלק הזה כפי שהוא להגשה או מבחן — חסר צעד $\text{MP}_{1,4}$ (וגם אז תקבל $((p\to q)\to p)\to((p\to q)\to q)$), ובשורה 5 נכתבה נוסחה אחרת.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6: שרשור פסוקים אטומיים (משפט הדדוקציה) -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. שרשור פסוקים אטומיים – ניסיון הוכחה עם משפט הדדוקציה</h2>
+                    <span class="objective-tag">דדוקציה</span>
+                </div>
+                <div class="theory-section">
+                    <p>ניסיון שני לאותו פסוק באמצעות הוספת הנחות משמאל ל-$\vdash$ ושימוש במשפט הדדוקציה (Deduction).</p>
+
+                    <div class="interactive-buttons">
+                        <button class="btn btn-exercise" onclick="togglePanel('ex-chain-ded')">הצג תרגיל</button>
+                        <button class="btn btn-solution" onclick="togglePanel('sol-chain-ded')">הצג פתרון והערות</button>
+                    </div>
+
+                    <div id="ex-chain-ded" class="panel panel-exercise">
+                        <h4>טענה להוכחה (סעיף 6):</h4>
+                        <div class="formula-display">
+                            $$\vdash p \to ((p \to q) \to q)$$
+                        </div>
+                    </div>
+
+                    <div id="sol-chain-ded" class="panel panel-solution">
+                        <h4>תיעוד צעדי הלוח (1–7):</h4>
+                        <table class="proof-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">שורה</th>
+                                    <th style="width: 340px; direction: ltr; text-align: left;">ביטוי יכיח</th>
+                                    <th style="width: 120px; text-align: center;">נימוק</th>
+                                    <th>הסבר / הערה</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">1</td>
+                                    <td class="proof-formula">$\vdash q \to (p \to q)$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>מופע של $A \to (B \to A)$ עם $q$ ו-$p$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">2</td>
+                                    <td class="proof-formula">$\{q\} \vdash p \to q$</td>
+                                    <td class="proof-rule">deduction</td>
+                                    <td>העברת $q$ להנחות משמאל.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">3</td>
+                                    <td class="proof-formula">$\{q\} \vdash (p \to q) \to (p \to (p \to q))$</td>
+                                    <td class="proof-rule">$\text{axiom 1}$</td>
+                                    <td>הצבת $A = p \to q,\; B = p$ באקסיומה 1 בתוך ההקשר $\{q\}$.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">4</td>
+                                    <td class="proof-formula">$\{q, p \to q\} \vdash p \to (p \to q)$</td>
+                                    <td class="proof-rule">—</td>
+                                    <td>הוספת $p \to q$ להנחות ואז $\text{MP}$ מול שורה 3.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">5</td>
+                                    <td class="proof-formula">$\{q, p \to q, p\} \vdash p \to q$</td>
+                                    <td class="proof-rule">—</td>
+                                    <td>הכנסת $p$ להנחות (מסומן באדום בלוח).</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">6</td>
+                                    <td class="proof-formula">$\{q, p\} \vdash (p \to q) \to q$</td>
+                                    <td class="proof-rule">—</td>
+                                    <td>קפיצה לא פורמלית (מסומן באדום בלוח): לא נובע ישירות משורה 5 בצעד דדוקציה בודד.</td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; font-weight: bold;">7</td>
+                                    <td class="proof-formula">$\{q\} \vdash p \to ((p \to q) \to q)$</td>
+                                    <td class="proof-rule">—</td>
+                                    <td>דדוקציה על $p$ (העברת $p$ לימין).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="danger-box">
+                            <strong>סיכום הלוח לנושא זה:</strong> הרעיון של העבודה עם משפט הדדוקציה נכון, אבל שתי ההוכחות בלוח אינן סגורות פורמלית עד הסוף ודורשות סידור מחדש של סדר ההנחות וה-$\text{MP}$.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        // תמיכה בסנכרון ערכת נושא מול חלון אב (אם קיים)
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        // פתיחה וסגירה של חלוניות תרגילים ופתרונות
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

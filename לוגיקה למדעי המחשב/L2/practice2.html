@@ -85,26 +85,6 @@
             font-weight: 400;
         }
 
-        .theme-toggle {
-            position: absolute;
-            top: 15px;
-            left: 20px;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            transition: transform 0.2s;
-        }
-
-        .theme-toggle:hover {
-            transform: scale(1.03);
-        }
-
         .page-layout {
             max-width: 1280px;
             margin: 0 auto;
@@ -334,10 +314,6 @@
                 width: 100%;
                 position: static;
             }
-            .theme-toggle {
-                position: static;
-                margin-top: 10px;
-            }
         }
     </style>
 </head>
@@ -346,7 +322,6 @@
     <header class="lesson-header">
         <h1>לוגיקה למדעי המחשב - סיכום הרצאה</h1>
         <h2>כתיב פולני, עצי בנייה והוכחות באינדוקציה מבנית על נוסחאות ורישאות</h2>
-        <button class="theme-toggle" onclick="toggleTheme()">🌙 מצב ירח / יום</button>
     </header>
 
     <div class="page-layout">
@@ -691,12 +666,6 @@
                 document.body.classList.toggle('dark-mode', currentIsDark);
             }
         });
-
-        // כפתור החלפת מצב יום / ירח ידני
-        function toggleTheme() {
-            currentIsDark = !currentIsDark;
-            document.body.classList.toggle('dark-mode', currentIsDark);
-        }
 
         // פתיחה וסגירה של חלוניות תרגילים ופתרונות
         function togglePanel(panelId) {

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>לוגיקה למדעי המחשב - סיכום שיעור: טבלאות סמנטיות, מערכות היסק והילברט</title>
+    <!-- MathJax CDN script for rendering mathematical expressions -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .practice-btn-nav {
+            display: block;
+            width: 100%;
+            background-color: #d35400;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s, background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .practice-btn-nav:hover {
+            opacity: 0.9;
+            background-color: #e67e22;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.65;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 22px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 8px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercises {
+            background-color: #8e44ad;
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 8px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercises {
+            background-color: rgba(142, 68, 173, 0.08);
+            border-color: #8e44ad;
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+            margin-top: 12px;
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .highlight-box {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-right: 3px solid var(--accent-color);
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .sub-question-card {
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid #8e44ad;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .sub-question-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 10px 0;
+            font-size: 1.05rem;
+            background-color: rgba(0, 0, 0, 0.03);
+            padding: 10px 14px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-color);
+            overflow-x: auto;
+        }
+
+        .step-explanation {
+            margin-top: 10px;
+            line-height: 1.65;
+        }
+
+        .tree-box {
+            direction: ltr;
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.03);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            margin: 12px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            line-height: 1.7;
+            overflow-x: auto;
+        }
+
+        .leaf-open {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .leaf-closed {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .note-blue {
+            color: #2980b9;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            direction: ltr;
+            text-align: center;
+            font-size: 0.98rem;
+        }
+
+        .rules-table th, .rules-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .rules-table th {
+            background-color: rgba(52, 152, 219, 0.14);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .page-layout {
+                flex-direction: column;
+            }
+            .subtopics-nav {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>לוגיקה למדעי המחשב - סיכום שיעור</h1>
+        <h2>כללי אלפא וביתא בעצים סמנטיים, מערכות היסק, הילברט וחוק הדדוקציה</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#topic-1">1. כללי אלפא ($\alpha$) וכללי ביתא ($\beta$)</a></li>
+                <li><a href="#topic-2">2. בניית עץ סמנטי ודוגמת סיפוק (`.29`)</a></li>
+                <li><a href="#topic-3">3. מערכות היסק, תנאי נכונות, שלימות ונאותות</a></li>
+                <li><a href="#topic-4">4. מערכת ההיסק של הילברט ו-Modus Ponens</a></li>
+                <li><a href="#topic-5">5. חוק הדדוקציה, הכיוון ההפוך וטרנזיטיביות</a></li>
+                <li><a href="#topic-6">6. החלפת קדימויות ומשפט Contra-positive</a></li>
+            </ul>
+            <a href="practice6.html" class="practice-btn-nav">📝 שיעור תרגיל</a>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. כללי אלפא ($\alpha$) וכללי ביתא ($\beta$) בעץ סמנטי</h2>
+                    <span class="objective-tag">פירוק נוסחאות בעץ</span>
+                </div>
+                <div class="theory-section">
+                    <p>בעת בניית עץ סמנטי, כל נוסחה מורכבת מתפרקת בהתאם לאופי הקשרית הלוגית שלה — האם היא מתנהגת כמו <strong>וגם (conjunction)</strong> או כמו <strong>או (disjunction)</strong>:</p>
+
+                    <div class="highlight-box">
+                        <strong>עקרון הפירוק המרכזי:</strong>
+                        <ul>
+                            <li><strong>כללי אלפא ($\alpha$):</strong> ביטוי מבוסס קשרים השקול ל-<code>and</code> (וגם). כל התנאים שבו צריכים להתקיים יחד, ולכן <strong>העץ יורד לענף אחד עם פסיק באמצע</strong> ($\alpha_1,\; \alpha_2$).</li>
+                            <li><strong>כללי ביתא ($\beta$):</strong> ביטוי מבוסס קשרים השקול ל-<code>or</code> (או). יש שתי אפשרויות שונות שכל אחת מהן מספיקה, ולכן <strong>העץ מתפצל ל-2 ענפים נפרדים</strong> ($\beta_1$ ו-$\beta_2$).</li>
+                        </ul>
+                    </div>
+
+                    <p><span class="note-blue">פירוש ההבדל הלוגי:</span> "וגם" מאחד תנאים באותו ענף (כי כולם נדרשים במקביל), בעוד ש"או" מפצל עולמות אפשריים לשני ענפים נפרדים (כי מספיק שצד אחד יתקיים).</p>
+
+                    <h3 style="margin-top: 14px; color: var(--accent-color);">טבלת כללי $\alpha$ ו-$\beta$ המלאה:</h3>
+                    <table class="rules-table">
+                        <thead>
+                            <tr>
+                                <th>$\alpha$</th>
+                                <th>$\alpha_1$</th>
+                                <th>$\alpha_2$</th>
+                                <th>$\beta$</th>
+                                <th>$\beta_1$</th>
+                                <th>$\beta_2$</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>$\neg\neg A_1$</td>
+                                <td>$A_1$</td>
+                                <td>—</td>
+                                <td>$\neg(B_1 \land B_2)$</td>
+                                <td>$\neg B_1$</td>
+                                <td>$\neg B_2$</td>
+                            </tr>
+                            <tr>
+                                <td>$A_1 \land A_2$</td>
+                                <td>$A_1$</td>
+                                <td>$A_2$</td>
+                                <td>$B_1 \lor B_2$</td>
+                                <td>$B_1$</td>
+                                <td>$B_2$</td>
+                            </tr>
+                            <tr>
+                                <td>$\neg(A_1 \lor A_2)$</td>
+                                <td>$\neg A_1$</td>
+                                <td>$\neg A_2$</td>
+                                <td>$B_1 \to B_2$</td>
+                                <td>$\neg B_1$</td>
+                                <td>$B_2$</td>
+                            </tr>
+                            <tr>
+                                <td>$\neg(A_1 \to A_2)$</td>
+                                <td>$A_1$</td>
+                                <td>$\neg A_2$</td>
+                                <td>$B_1 \uparrow B_2$</td>
+                                <td>$\neg B_1$</td>
+                                <td>$\neg B_2$</td>
+                            </tr>
+                            <tr>
+                                <td>$\neg(A_1 \uparrow A_2)$</td>
+                                <td>$A_1$</td>
+                                <td>$A_2$</td>
+                                <td>$\neg(B_1 \downarrow B_2)$</td>
+                                <td>$B_1$</td>
+                                <td>$B_2$</td>
+                            </tr>
+                            <tr>
+                                <td>$A_1 \downarrow A_2$</td>
+                                <td>$\neg A_1$</td>
+                                <td>$\neg A_2$</td>
+                                <td>$\neg(B_1 \leftrightarrow B_2)$</td>
+                                <td>$\neg(B_1 \to B_2)$</td>
+                                <td>$\neg(B_2 \to B_1)$</td>
+                            </tr>
+                            <tr>
+                                <td>$A_1 \leftrightarrow A_2$</td>
+                                <td>$A_1 \to A_2$</td>
+                                <td>$A_2 \to A_1$</td>
+                                <td>$B_1 \oplus B_2$</td>
+                                <td>$\neg(B_1 \to B_2)$</td>
+                                <td>$\neg(B_2 \to B_1)$</td>
+                            </tr>
+                            <tr>
+                                <td>$\neg(A_1 \oplus A_2)$</td>
+                                <td>$A_1 \to A_2$</td>
+                                <td>$A_2 \to A_1$</td>
+                                <td>—</td>
+                                <td>—</td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex_alpha_beta')">הצג פירוש קצר לכללי $\alpha$ ו-$\beta$ הנפוצים</button>
+                </div>
+
+                <div id="ex_alpha_beta" class="panel panel-example">
+                    <h4>למה כל כלל נראה כך?</h4>
+                    <ul>
+                        <li><strong>$\neg(A_1 \to A_2)$ הוא כלל $\alpha$:</strong> גרירה שקרית רק כשהרישא $A_1$ אמת והסיפא $A_2$ שקר — לכן שניהם מתקיימים יחד באותו ענף ($A_1,\; \neg A_2$).</li>
+                        <li><strong>$B_1 \to B_2$ הוא כלל $\beta$:</strong> גרירה שקולה ל-$\neg B_1 \lor B_2$, ולכן מתפצלת לשני ענפים: $\neg B_1$ משמאל ו-$B_2$ מימין.</li>
+                        <li><strong>$A_1 \leftrightarrow A_2$ הוא כלל $\alpha$:</strong> שקילות היא גם $A_1 \to A_2$ וגם $A_2 \to A_1$ באותו ענף.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. בניית עץ סמנטי ודוגמת סיפוק: $(P \to Q) \land (\neg P \to \neg Q)$</h2>
+                    <span class="objective-tag">תרגול עץ סמנטי</span>
+                </div>
+                <div class="theory-section">
+                    <p>בענף של עץ סמנטי, <strong>עלה סגור ($\otimes$)</strong> נוצר כאשר מופיעה סתירה (אותו פסוק גם בחיוב וגם בשלילה, כגון $P$ ו-$\neg P$). <strong>עלה פתוח ($\odot$)</strong> נוצר כאשר אין סתירה בענף, וממנו ניתן לקרוא השמה מספקת לנוסחה.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_tableau_29')">הצג תרגיל מהשיעור (`.29`)</button>
+                </div>
+
+                <div id="ex_tableau_29" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">תרגיל: בדוק באמצעות עץ סמנטי האם הנוסחה $(P \to Q) \land (\neg P \to \neg Q)$ ניתנת לסיפוק</div>
+                        <p>פרק את הנוסחה לפי כללי $\alpha$ ו-$\beta$, סמן עלים סגורים ($\otimes$) ופתוחים ($\odot$), ומצא השמות מספקות.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_tableau_29')">הצג פתרון</button>
+
+                        <div id="sol_tableau_29" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <div class="tree-box">
+                                    $(P \to Q) \land (\neg P \to \neg Q)$<br>
+                                    $\downarrow$ <span style="font-size:0.85rem;">(כלל $\alpha$: פירוק $\land$)</span><br>
+                                    $(P \to Q), \; (\neg P \to \neg Q)$<br>
+                                    $\swarrow$ <span style="font-size:0.85rem;">(כלל $\beta$ על $P \to Q$: $\neg P$)</span> \qquad\qquad <span style="font-size:0.85rem;">(כלל $\beta$ על $P \to Q$: $Q$)</span> $\searrow$<br>
+                                    $\neg P, \; (\neg P \to \neg Q)$ \qquad\qquad\qquad\qquad $Q, \; (\neg P \to \neg Q)$<br>
+                                    $\swarrow \qquad \searrow$ \qquad\qquad\qquad\qquad\qquad $\swarrow \qquad \searrow$<br>
+                                    $\neg P, \; P \qquad \neg P, \; \neg Q$ \qquad\qquad\qquad\quad $Q, \; P \qquad Q, \; \neg Q$<br>
+                                    $\downarrow \qquad\qquad \downarrow$ \qquad\qquad\qquad\qquad\qquad $\downarrow \qquad\qquad \downarrow$<br>
+                                    <span class="leaf-closed">$\otimes$</span> \qquad\quad <span class="leaf-open">$\odot$</span> \qquad\qquad\qquad\qquad\quad <span class="leaf-open">$\odot$</span> \qquad\quad <span class="leaf-closed">$\otimes$</span>
+                                </div>
+                                <ul>
+                                    <li><strong>פירוק ראשון (כלל $\alpha$):</strong> הקשר הראשי הוא $\land$, ולכן יורדים לענף יחיד עם פסיק: $(P \to Q),\; (\neg P \to \neg Q)$.</li>
+                                    <li><strong>פירוק שני (כלל $\beta$):</strong> מפרקים את $(P \to Q)$ לשני ענפים — $\neg P$ משמאל ו-$Q$ מימין — תוך העתקת $(\neg P \to \neg Q)$ לשניהם.</li>
+                                    <li><strong>פירוק שלישי (כלל $\beta$):</strong> מפרקים את $(\neg P \to \neg Q)$ בכל צד לשני ענפים: שלילת הרישא $\neg(\neg P) \equiv P$ משמאל, והסיפא $\neg Q$ מימין.</li>
+                                    <li><strong>בדיקת העלים:</strong>
+                                        <ul>
+                                            <li>הענף השמאלי ביותר ($\neg P, P$) נסגר ($\otimes$) בגלל סתירה.</li>
+                                            <li>הענף השני משמאל ($\neg P, \neg Q$) פתוח ($\odot$) ונותן השמה מספקת: $V(P) = V(Q) = F$.</li>
+                                            <li>הענף השלישי משמאל ($Q, P$) פתוח ($\odot$) ונותן השמה מספקת: $V(P) = V(Q) = T$.</li>
+                                            <li>הענף הימני ביותר ($Q, \neg Q$) נסגר ($\otimes$) בגלל סתירה.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                                <p><strong>מסקנה:</strong> קיימים בעץ עלים פתוחים ($\odot$), ולכן הנוסחה <strong>ניתנת לסיפוק</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. מערכות היסק: אקסיומות, נכונות, שלימות ונאותות</h2>
+                    <span class="objective-tag">מושגי יסוד במערכת היסק</span>
+                </div>
+                <div class="theory-section">
+                    <p>בהינתן קבוצת <strong>אקסיומות</strong> (משפט שמניחים שהוא אמיתי למרות שלא הוכח) ו<strong>כללי היסק</strong> (כללים כיצד להסיק מסקנות מקבוצת האקסיומות), בונים מערכת המרחיבה את האקסיומות ל<strong>משפטים יכיחים</strong>. ממשפטים יכיחים ניתן להשתמש רקורסיבית שוב בכללי ההיסק כדי להוכיח משפטים נוספים.</p>
+
+                    <div class="highlight-box">
+                        <strong>משפט יכיח:</strong> משפט שניתן להוכיח אותו במערכת ההיסק.<br>
+                        <strong>נכונות משפט יכיח נובעת מ-2 תנאים:</strong>
+                        <ol>
+                            <li><strong>נכונות האקסיומות.</strong></li>
+                            <li><strong>נכונות כלל ההיסק.</strong></li>
+                        </ol>
+                    </div>
+
+                    <p><span class="note-blue">אזהרה חשובה (סימון $\vdash$ מול $\models$):</span> אין לבלבל בין <strong>סימן של יכיח ($\vdash$)</strong> לבין <strong>סימן של טאוטולוגיה ($\models$)</strong>. $\vdash$ מסמל שניתן להוכיח משפט במערכת היסק נתונה, ואילו $\models$ מסמל אמת סמנטית / טאוטולוגיה.</p>
+
+                    <ul>
+                        <li><strong>מערכת אקסיומות שלמה:</strong> מערכת אקסיומות שבה <strong>ניתן להוכיח כל טאוטולוגיה</strong> (אין טאוטולוגיה שלא מוכחת בה). <em>שימו לב:</em> במערכת שלמה ייתכן שניתן להוכיח גם משפטים שאינם טאוטולוגיות.</li>
+                        <li><strong>מערכת אקסיומות נאותה:</strong> מערכת שבה <strong>כל משפט יכיח בה הוא טאוטולוגיה</strong>. <em>שימו לב:</em> במערכת נאותה ייתכן שהיא לא תדע להוכיח טאוטולוגיות מסוימות.</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_deductive_basics')">הצג תרגילים: בדיקת הבנה על מערכות היסק</button>
+                </div>
+
+                <div id="ex_deductive_basics" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף א': מדוע כלל היסק שגוי מסכן את נכונות המסקנות?</div>
+                        <p>הסבר בדומה לדוגמה של המרצה ($\sqrt{a^2+b^2} = a+b$, שסומנה "כלל היסק שגוי") מדוע גם אקסיומות נכונות אינן מספיקות אם כלל ההיסק שגוי.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_ded_1')">הצג פתרון</button>
+                        <div id="sol_ded_1" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <p>אפילו אם נקודת המוצא נכונה, הפעלת מעבר או כלל שגוי (כמו הטענה השגויה $\sqrt{a^2+b^2} = a+b$, למשל עבור $a=3, b=4$ שבה $\sqrt{9+16}=5 \neq 7$) עלולה להוביל למסקנה שקרית. לכן נדרשים גם אקסיומות נכונות וגם כלל היסק נכון.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ב': השוואה בין שלמות לנאותות</div>
+                        <p>האם מערכת נאותה חייבת להוכיח כל טאוטולוגיה? והאם מערכת שלמה מבטיחה שכל מה שמוכיחים בה הוא טאוטולוגיה?</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_ded_2')">הצג פתרון</button>
+                        <div id="sol_ded_2" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ul>
+                                    <li><strong>נאותות:</strong> לא בהכרח מוכיחה כל טאוטולוגיה — ייתכן שטאוטולוגיות מסוימות לא יוכחו בה, אך כל מה שכן יוכח בה יהיה טאוטולוגיה.</li>
+                                    <li><strong>שלימות:</strong> מבטיחה שכל טאוטולוגיה תוּכח, אך ייתכן שיוכחו בה גם משפטים שאינם טאוטולוגיות (אלא אם המערכת גם נאותה).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. מערכת ההיסק של הילברט וכלל Modus Ponens</h2>
+                    <span class="objective-tag">מערכת הילברט</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>טענה:</strong> במערכת ההיסק של הילברט קיימות <strong>3 אקסיומות וכלל היסק אחד</strong> שדרכם ניתן להוכיח את כל הטאוטולוגיות (<strong>שלימות</strong>) ולא ניתן להוכיח משפט שאינו טאוטולוגיה (<strong>נאותות</strong>).</p>
+
+                    <div class="math-block">
+                        $$\text{Axiom 1: } \vdash A \to (B \to A)$$
+                        $$\text{Axiom 2: } \vdash (A \to (B \to C)) \to ((A \to B) \to (A \to C))$$
+                        $$\text{Axiom 3: } \vdash (\neg B \to \neg A) \to (A \to B)$$
+                    </div>
+
+                    <p><strong>כלל ההיסק <code>modus-ponens</code> ($\text{MP}$):</strong> אם יכיח $A$ וגם יכיח $A \to B$, אז יכיח $B$:</p>
+                    <div class="math-block">
+                        $$\frac{\vdash A \qquad \vdash A \to B}{\vdash B}$$
+                    </div>
+                    <p><span class="note-blue">פירוש השימוש בהוכחות:</span> סימון כמו $\text{mp}_{1,2}$ מציין הפעלת כלל Modus Ponens על שורה 1 ושורה 2 (כשאחת מהן היא רישא והשנייה היא גרירה המתאימה לה) לקבלת הסיפא.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_hilbert_aa')">הצג תרגיל מהשיעור: הוכחת $\vdash A \to A$ בהילברט</button>
+                </div>
+
+                <div id="ex_hilbert_aa" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">דוגמה: הוכיחו $\vdash A \to A$ באמצעות מערכת הילברט</div>
+                        <p>בנה סדרת שורות מנומקת באמצעות האקסיומות וכלל Modus Ponens.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_hilbert_aa')">הצג פתרון</button>
+
+                        <div id="sol_hilbert_aa" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li><strong><code>axiom 2</code></strong> (הצבה: $A \mapsto A,\; B \mapsto (A \to A),\; C \mapsto A$):
+                                        <div class="math-block">$$\vdash (A \to ((A \to A) \to A)) \to ((A \to (A \to A)) \to (A \to A))$$</div>
+                                    </li>
+                                    <li><strong><code>axiom 1</code></strong> (הצבה: $A \mapsto A,\; B \mapsto (A \to A)$):
+                                        <div class="math-block">$$\vdash A \to ((A \to A) \to A)$$</div>
+                                    </li>
+                                    <li><strong><code>mp 1,2</code></strong> (הפעלת Modus Ponens על שורה 2 כרישא ושורה 1 כגרירה):
+                                        <div class="math-block">$$\vdash (A \to (A \to A)) \to (A \to A)$$</div>
+                                    </li>
+                                    <li><strong><code>axiom 1</code></strong> (הצבה: $A \mapsto A,\; B \mapsto A$):
+                                        <div class="math-block">$$\vdash A \to (A \to A)$$</div>
+                                    </li>
+                                    <li><strong><code>mp 3,4</code></strong> (הפעלת Modus Ponens על שורה 4 כרישא ושורה 3 כגרירה):
+                                        <div class="math-block">$$\vdash A \to A$$</div>
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. חוק הדדוקציה, הכיוון ההפוך וטרנזיטיביות</h2>
+                    <span class="objective-tag">חוק הדדוקציה</span>
+                </div>
+                <div class="theory-section">
+                    <p>תהי $U$ קבוצת פסוקים ותהי $A$ פסוק. הסימון <strong>$U \vdash A$</strong> אומר ש-$U$ הם הנחות של $A$. אם $A_i \in U$, ניתן לרשום מיד $U \vdash A_i$.</p>
+
+                    <div class="highlight-box">
+                        <strong>חוק הדדוקציה</strong> ($U$ = בסיס, $\{A\}$ = הנחה):
+                        <div class="math-block">
+                            $$\frac{U \cup \{A\} \vdash B}{U \vdash A \to B}$$
+                        </div>
+                        <strong>הכיוון ההפוך של הדדוקציה:</strong>
+                        <div class="math-block">
+                            $$\frac{U \vdash A \to B}{U \cup \{A\} \vdash B}$$
+                        </div>
+                    </div>
+                    <p><span class="note-blue">פירוש:</span> חוק הדדוקציה מאפשר להעביר רישא $A$ של גרירה $A \to B$ לצד ההנחות ($U \cup \{A\}$) כדי להוכיח את $B$, ולהחזיר אותה חזרה לימין כרישא של $A \to B$ לאחר ההוכחה.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_deduction_trans')">הצג תרגילים: הוכחת הכיוון ההפוך וחוק הטרנזיטיביות</button>
+                </div>
+
+                <div id="ex_deduction_trans" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף א': הוכחת הכיוון ההפוך של חוק הדדוקציה</div>
+                        <p>נתון $U \vdash A \to B$. הוכח כי $U \cup \{A\} \vdash B$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_ded_rev')">הצג פתרון</button>
+                        <div id="sol_ded_rev" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$U \vdash A \to B$ — <strong>נתון</strong>.</li>
+                                    <li>$U \cup \{A\} \vdash A \to B$ — הרחבת קבוצת ההנחות מ-$U$ ל-$U \cup \{A\}$ משמרת יכיחות.</li>
+                                    <li>$U \cup \{A\} \vdash A$ — מכיוון ש-$A \in U \cup \{A\}$, מותר להשתמש ב-$A$ כהנחה.</li>
+                                    <li>$U \cup \{A\} \vdash B$ — <strong>$\text{mp}_{2,3}$</strong> על שורה 2 ושורה 3.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ב': הוכחת חוק הטרנזיטיביות</div>
+                        <p>נתון $\vdash A \to B$ ו-$\vdash B \to C$. הוכח כי $\vdash A \to C$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_transitivity')">הצג פתרון</button>
+                        <div id="sol_transitivity" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\{A \to B,\; B \to C\} \vdash A \to B$ — <strong>נתון</strong>.</li>
+                                    <li>$\{A \to B,\; B \to C,\; A\} \vdash B$ — <strong>חוק דדוקציה הפוך</strong> על שורה 1.</li>
+                                    <li>$\{A \to B,\; B \to C,\; A\} \vdash B \to C$ — <strong>נתון</strong>.</li>
+                                    <li>$\{A \to B,\; B \to C,\; A\} \vdash C$ — <strong>$\text{mp}_{2,3}$</strong> על שורה 2 ושורה 3.</li>
+                                    <li>$\{A \to B,\; B \to C\} \vdash A \to C$ — <strong>חוק דדוקציה</strong> על שורה 4.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. הוכחת חוק החלפת קדימויות ומשפט Contra-positive</h2>
+                    <span class="objective-tag">משפטים נגזרים</span>
+                </div>
+                <div class="theory-section">
+                    <p>באמצעות חוק הדדוקציה, הכיוון ההפוך שלו ואקסיומה 3 ניתן להוכיח בקצרה כללים נוספים ולשמור אותם לשימוש בהמשך.</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercises" onclick="togglePanel('ex_swap_contra')">הצג תרגילים מהשיעור: החלפת קדימויות ו-Contra-positive</button>
+                </div>
+
+                <div id="ex_swap_contra" class="panel panel-exercises">
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף א': הוכחת חוק החלפת קדימויות</div>
+                        <p>נתון $\vdash A \to (B \to C)$. הוכח כי $\vdash B \to (A \to C)$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_swap')">הצג פתרון</button>
+                        <div id="sol_swap" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\{A \to (B \to C)\} \vdash A \to (B \to C)$ — <strong>נתון</strong>.</li>
+                                    <li>$\{A \to (B \to C),\; A\} \vdash B \to C$ — <strong>דדוקציה הפוך</strong> על שורה 1.</li>
+                                    <li>$\{A \to (B \to C),\; A,\; B\} \vdash C$ — <strong>דדוקציה הפוך</strong> על שורה 2.</li>
+                                    <li>$\{A \to (B \to C),\; B\} \vdash A \to C$ — <strong>דדוקציה</strong> על שורה 3 (החזרת $A$ לימין).</li>
+                                    <li>$\{A \to (B \to C)\} \vdash B \to (A \to C)$ — <strong>דדוקציה</strong> על שורה 4 (החזרת $B$ לימין).</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-question-card">
+                        <div class="sub-question-title">סעיף ב': משפט Contra-positive</div>
+                        <p>נתון $\vdash \neg B \to \neg A$. הוכח כי $\vdash A \to B$.</p>
+                        <button class="btn btn-solution" onclick="togglePanel('sol_contra')">הצג פתרון</button>
+                        <div id="sol_contra" class="panel panel-solution">
+                            <div class="step-explanation">
+                                <ol>
+                                    <li>$\vdash \neg B \to \neg A$ — <strong>נתון</strong>.</li>
+                                    <li>$\vdash (\neg B \to \neg A) \to (A \to B)$ — <strong><code>axiom 3</code></strong>.</li>
+                                    <li>$\vdash A \to B$ — <strong>$\text{mp}_{1,2}$</strong> על שורה 1 ושורה 2.</li>
+                                </ol>
+                                <div class="math-block">
+                                    $$\frac{\vdash \neg B \to \neg A}{\vdash A \to B} \quad \text{(ונחכוה)}$$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        // תמיכה בשינוי מצב לילה/יום דינמי וסנכרון מול דף האב
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+            // רענון נוסחאות מתמטיות בעת פתיחת חלונית
+            if (window.MathJax && panel.classList.contains('open')) {
+                MathJax.typesetPromise([panel]);
+            }
+        }
+    </script>
+</body>
+</html>

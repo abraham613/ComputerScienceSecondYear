@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שיטות נומריות - שיעור: הערכת שגיאה בהרמיט, יחידות וגזירה נומרית</title>
+    
+    <!-- MathJax support -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1rem 1rem 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercise {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+            line-height: 1.6;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-q-bg);
+            border-color: var(--warning-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.92rem;
+            background-color: var(--card-bg);
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            vertical-align: middle;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        .diag-coeff {
+            background-color: rgba(231, 76, 60, 0.14);
+            border: 2px solid var(--danger-color) !important;
+            font-weight: 700;
+            color: var(--danger-color);
+        }
+
+        .new-point-cell {
+            background-color: rgba(52, 152, 219, 0.14);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .highlight-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 3px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .formula-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border: 1px dashed var(--accent-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .step-block {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .converge-cell {
+            color: #d35400;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>שיטות נומריות - סיכום שיעור</h1>
+        <h2>הערכת שגיאה באינטרפולציית הרמיט, יחידות הפולינום וגזירה נומרית (אינטרפולציה, טיילור ושיטת המקדמים)</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#subtopic-1">1. הערכת שגיאה בפולינום הרמיט ($x \ln x$)</a></li>
+                <li><a href="#subtopic-2">2. שאלת הרמיט והוכחת יחידות</a></li>
+                <li><a href="#subtopic-3">3. גזירה נומרית — שיטה 1: פולינום אינטרפולציה</a></li>
+                <li><a href="#subtopic-4">4. גזירה נומרית — שיטה 2: טור טיילור ושארית</a></li>
+                <li><a href="#subtopic-5">5. גזירה נומרית — שיטה 3: שיטת המקדמים</a></li>
+                <li><a href="#subtopic-6">6. הערכת השגיאה וסדר הדיוק בשיטת המקדמים</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="subtopic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. הערכת שגיאה בפולינום הרמיט</h2>
+                    <span class="objective-tag">יעד: חסם עליון מול שגיאה אמיתית בנקודה</span>
+                </div>
+                <div class="theory-section">
+                    <p><span dir="rtl">בדוגמה הראשונה חישבנו חסם עליון לשגיאה של פולינום אינטרפולציית הרמיט $P_3(x)$ (מדרגה $3$) עבור הפונקציה $f(x) = x \ln x$ המתלכדת בנקודות $(1, 0)$ ו-$(e, e)$ (כל אחת בריבוי $2$).</span></p>
+                    <div class="formula-box">
+                        $$e(x) = |f(x) - P_3(x)| = \frac{f^{(4)}(\xi)}{4!}(x-1)^2(x-e)^2, \qquad \xi \in (1, e)$$
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex1_hermite')">הצג תרגיל: הערכת שגיאה ל-$f(x)=x\ln x$ ושגיאה ב-$x=1.5$</button>
+                </div>
+
+                <div id="ex1_hermite" class="panel panel-exercise">
+                    <ol>
+                        <li><span dir="rtl">מצא חסם עליון לשגיאת פולינום הרמיט מדרגה $3$ בקטע $[1, e]$.</span></li>
+                        <li><span dir="rtl">מה תהיה השגיאה האמיתית בהערכת הביטוי $f(1.5)$ אם כבר חישבנו את פולינום האינטרפולציה $P(x)$?</span></li>
+                    </ol>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol1_hermite')">הצג פתרון מלא</button>
+                    <div id="sol1_hermite" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4><span dir="rtl">סעיף 1 – חסם עליון לשגיאה בקטע $[1, e]$:</span></h4>
+                            <p><strong><span dir="rtl">א. גזירה עד סדר $4$:</span></strong></p>
+                            <ul>
+                                <li>$$f'(x) = \ln x + 1$$</li>
+                                <li>$$f''(x) = \frac{1}{x}$$</li>
+                                <li>$$f'''(x) = -\frac{1}{x^2}$$</li>
+                                <li>$$f^{(4)}(x) = \frac{2}{x^3}$$</li>
+                            </ul>
+                            <p><strong><span dir="rtl">ב. מקסימום הנגזרת הרביעית ב-$[1, e]$:</span></strong> <span dir="rtl">מכיוון שהפונקציה $\frac{2}{x^3}$ יורדת ב-$[1, e]$, המקסימום מתקבל בקצה השמאלי $x=1$:</span></p>
+                            $$\max_{\xi \in [1, e]} f^{(4)}(\xi) = \frac{2}{1^3} = 2$$
+                            <p><strong><span dir="rtl">ג. מקסימום מכפלת הגורמים $(x-1)^2(x-e)^2$:</span></strong> <span dir="rtl">הפונקציה הפנימית $(x-1)(x-e)$ היא פרבולה שקודקודה (הנקודה הרחוקה ביותר מציר $x$ בקטע $[1, e]$) נמצא באמצע הקטע $x = \frac{1+e}{2}$. נציב:</span></p>
+                            $$\max_{x \in [1, e]} (x-1)^2(x-e)^2 = \left(\frac{1+e}{2} - 1\right)^2 \left(\frac{1+e}{2} - e\right)^2 = \frac{(e-1)^4}{16}$$
+                            <p><strong><span dir="rtl">ד. הצבה סופית בנוסחת השגיאה (כאשר $4! = 24$):</span></strong></p>
+                            $$e(x) \le \frac{2}{24} \cdot \frac{(e-1)^4}{16} = \frac{1}{12} \cdot \frac{(e-1)^4}{16} \approx 0.0454$$
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">סעיף 2 – שגיאה ממשית בנקודה $x = 1.5$:</span></h4>
+                            <p><span dir="rtl">ראשית נחשב את הערך האמיתי של הפונקציה בנקודה:</span></p>
+                            $$f(1.5) = 1.5 \ln(1.5) \approx 0.608$$
+                            <p><span dir="rtl">כאשר יש בידינו את פולינום האינטרפולציה $P(x)$ שחושב באחת השיטות, השגיאה האמיתית בנקודה היא פשוט הערך המוחלט של ההפרש:</span></p>
+                            $$|P(1.5) - f(1.5)|$$
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="subtopic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. שאלת הרמיט והוכחת יחידות</h2>
+                    <span class="objective-tag">יעד: פולינום ניוטון עם $f(0), f(h), f'(h)$ והוכחת יחידות</span>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex2_unique')">הצג שאלה מהלוח (מציאת הפולינום והוכחת יחידות)</button>
+                </div>
+
+                <div id="ex2_unique" class="panel panel-exercise">
+                    <p><span dir="rtl"><strong>שאלה:</strong> מצא את פולינום האינטרפולציה של $f(x)$ המתלכד בנקודות $f(0), f(h), f'(h)$ בשיטת ניוטון, והוכח שהפולינום יחיד.</span></p>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol2_unique')">הצג פתרון מלא (טבלת ניוטון + הוכחה)</button>
+                    <div id="sol2_unique" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4><span dir="rtl">חלק א' – מציאת הפולינום $P_2(x)$ בשיטת ניוטון:</span></h4>
+                            <p><span dir="rtl">נסדר את הנקודות (בהנחה ש-$h \neq 0$): $x_0 = 0, \; x_1 = h, \; x_2 = h$. נבנה את טבלת ההפרשים המחולקים (האלכסון העליון מודגש באדום):</span></p>
+                            <table class="num-table" dir="ltr">
+                                <thead>
+                                    <tr>
+                                        <th>$x_i$</th>
+                                        <th>$f[x_i]$</th>
+                                        <th>$f[x_i, x_j]$</th>
+                                        <th>$f[x_0, x_1, x_2]$</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>$x_0 = 0$</td>
+                                        <td class="diag-coeff">$f(0)$</td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="diag-coeff">$\dfrac{f(h) - f(0)}{h}$</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>$x_1 = h$</td>
+                                        <td>$f(h)$</td>
+                                        <td></td>
+                                        <td class="diag-coeff">$\dfrac{h f'(h) - f(h) + f(0)}{h^2}$</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td>$f[h, h] = f'(h)$</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>$x_2 = h$</td>
+                                        <td>$f(h)$</td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p><span dir="rtl">הפולינום המתקבל:</span></p>
+                            $$P_2(x) = f(0) + \frac{f(h) - f(0)}{h} x + \frac{h f'(h) - f(h) + f(0)}{h^2} x(x - h)$$
+                        </div>
+
+                        <div class="step-block">
+                            <h4><span dir="rtl">חלק ב' – הוכחת יחידות הפולינום:</span></h4>
+                            <p><span dir="rtl">נניח שקיימים שני פולינומים $P(x)$ ו-$Q(x)$ מדרגה לכל היותר $2$, שניהם מקיימים:</span></p>
+                            $$P(0)=Q(0)=f(0), \qquad P(h)=Q(h)=f(h), \qquad P'(h)=Q'(h)=f'(h)$$
+                            <p><span dir="rtl">נגדיר $D(x) = P(x) - Q(x)$. מתקיים:</span></p>
+                            <ul>
+                                <li><span dir="rtl">דרגת $D(x)$ היא לכל היותר $2$.</span></li>
+                                <li>$D(0) = 0$ <span dir="rtl">ולכן $x = 0$ הוא שורש.</span></li>
+                                <li>$D(h) = 0$ <span dir="rtl">וגם $D'(h) = 0$, ולכן $x = h$ הוא שורש מריבוי $2$ לפחות.</span></li>
+                            </ul>
+                            <p><span dir="rtl">סך הכול ל-$D(x)$ יש לפחות $3$ שורשים (כולל ריבוי), אך דרגתו לכל היותר $2$. לכן $D(x) \equiv 0$, כלומר $P(x) \equiv Q(x)$.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="subtopic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. גזירה נומרית — שיטה 1: פולינום אינטרפולציה</h2>
+                    <span class="objective-tag">יעד: קירוב $f^{(k)}(x) \approx P^{(k)}(x)$ והערכת השגיאה</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong><span dir="rtl">מטרה כללית:</span></strong> <span dir="rtl">למצוא קירוב ל-$f^{(k)}(x)$ בהינתן פונקציה $f$ גזירה $k$ פעמים. בשיטה הראשונה מקרבים את הפונקציה בעזרת פולינום אינטרפולציה $P(x)$ וגוזרים אותו:</span></p>
+                    <div class="formula-box">
+                        $$f^{(k)}(x) \approx P^{(k)}(x)$$
+                    </div>
+                    <p><strong><span dir="rtl">הערכת השגיאה בגזירת הפולינום:</span></strong></p>
+                    <p><span dir="rtl">נסמן $\psi(x) = (x - x_0)\cdots(x - x_n)$. מנוסחת השארית הרגילה:</span></p>
+                    <div class="formula-box">
+                        $$e(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}\psi(x)$$
+                    </div>
+                    <p><span dir="rtl">גזירה מניבה את השגיאה של הנגזרת הראשונה (עבור נקודות ביניים $c_1, c_2 \in [a, b]$):</span></p>
+                    <div class="formula-box">
+                        $$e'(x) = f'(x) - P'(x) = \frac{f^{(n+2)}(c_1)}{(n+2)!}\psi(x) + \frac{f^{(n+1)}(c_2)}{(n+1)!}\psi'(x)$$
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex3_deriv')">הצג דוגמה מהשיעור</button>
+                </div>
+
+                <div id="ex3_deriv" class="panel panel-example">
+                    <p><span dir="rtl">נתון כי הפונקציה $f$ עוברת בנקודות $(0, 0), \; (1, 1), \; \left(2, \frac{1}{2}\right)$.</span></p>
+                    <button class="btn btn-solution" onclick="togglePanel('sol3_deriv')">הצג פתרון</button>
+                    <div id="sol3_deriv" class="panel panel-solution">
+                        <p><span dir="rtl">פולינום האינטרפולציה מדרגה $2$ בשיטת ניוטון הוא:</span></p>
+                        $$P_2(x) = -\frac{3}{4}x^2 + \frac{7}{4}x$$
+                        <p><span dir="rtl">ולכן קירוב הנגזרת הראשונה מתקבל על ידי גזירתו:</span></p>
+                        $$f'(x) \approx P_2'(x) = -\frac{3}{2}x + \frac{7}{4}$$
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="subtopic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. גזירה נומרית — שיטה 2: טור טיילור ושארית</h2>
+                    <span class="objective-tag">יעד: פיתוח טיילור, קירוב ונוסחת השארית</span>
+                </div>
+                <div class="theory-section">
+                    <p><span dir="rtl">בהינתן פונקציה $f: \mathbb{R} \to \mathbb{R}$ שגזירה אינסוף פעמים סביב $x_0$, טור טיילור שלה הוא:</span></p>
+                    <div class="formula-box">
+                        $$T_f(x) = \sum_{n=0}^{\infty} f^{(n)}(x_0) \frac{(x-x_0)^n}{n!} = f(x_0) + f'(x_0)(x-x_0) + \frac{f^{(2)}(x_0)(x-x_0)^2}{2!} + \dots$$
+                    </div>
+                    <div class="highlight-box">
+                        <strong><span dir="rtl">נוסחת השארית (השגיאה) של טור טיילור:</span></strong>
+                        $$R_n(x) = f(x) - P_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}(x-a)^{n+1}, \qquad c \in (a, x)$$
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex4_sqrt5')">הצג דוגמה: קירוב $\sqrt{5}$ סביב $x_0 = 4$</button>
+                </div>
+
+                <div id="ex4_sqrt5" class="panel panel-example">
+                    <p><span dir="rtl">נתונה הפונקציה $f(x) = \sqrt{x}$. מצא קירוב ל-$\sqrt{5}$ באמצעות פיתוח טור טיילור סביב $x_0 = 4$ (עד סדר $2$).</span></p>
+                    <button class="btn btn-solution" onclick="togglePanel('sol4_sqrt5')">הצג פתרון</button>
+                    <div id="sol4_sqrt5" class="panel panel-solution">
+                        <ul>
+                            <li>$$f(x) = \sqrt{x} \implies f(4) = 2$$</li>
+                            <li>$$f'(x) = \frac{1}{2\sqrt{x}} = \frac{1}{2}x^{-\frac{1}{2}} \implies f'(4) = \frac{1}{4}$$</li>
+                            <li>$$f''(x) = -\frac{1}{4}x^{-\frac{3}{2}} = -\frac{1}{4}\cdot\frac{1}{\sqrt{x^3}} \implies f''(4) = -\frac{1}{32}$$</li>
+                        </ul>
+                        <p><span dir="rtl">נציב בפולינום טיילור סביב $4$ את הערך $x = 5$:</span></p>
+                        $$\sqrt{5} \approx 2 + \frac{1}{4}(5 - 4) + \frac{-\frac{1}{32}}{2!}(5 - 4)^2 = 2 + \frac{1}{4} - \frac{1}{64} \approx 2.234$$
+                        <p><span dir="rtl">לשם השוואה, הערך האמיתי הוא $\sqrt{5} \approx 2.236$.</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="subtopic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. גזירה נומרית — שיטה 3: שיטת המקדמים</h2>
+                    <span class="objective-tag">יעד: צירוף לינארי של ערכי הפונקציה במרחק קבוע $h$</span>
+                </div>
+                <div class="theory-section">
+                    <p><span dir="rtl">בהינתן נקודות $x_0, x_1, \dots, x_n$ (בדרך כלל במרחק קבוע $h$, למשל $x_0-h, \; x_0, \; x_0+h$), בונים קירוב לנגזרת $f^{(k)}(x)$ כצירוף לינארי:</span></p>
+                    <div class="formula-box">
+                        $$f^{(k)}(x) = A_0 f^{(k_0)}(x_0) + A_1 f^{(k_1)}(x_1) + \dots + A_n f^{(k_n)}(x_n)$$
+                    </div>
+                    <p><strong><span dir="rtl">שלבי הפתרון בשיטת המקדמים:</span></strong></p>
+                    <ol>
+                        <li><span dir="rtl">בחירת נקודות אינטרפולציה (למשל $x_0 - h, \; x_0, \; x_0 + h$).</span></li>
+                        <li><span dir="rtl">בחירת תבנית לקירוב: $f^{(k)}(x_0) = A f(x_0 - h) + B f(x_0) + C f(x_0 + h)$.</span></li>
+                        <li><span dir="rtl">השוואת ערכים למציאת המקדמים $A, B, C$ בעזרת פיתוחי טור טיילור סביב $x_0$.</span></li>
+                        <li><span dir="rtl">הצבה חוזרת בתבנית.</span></li>
+                    </ol>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex5_fpp')">הצג דוגמה: קירוב ל-$f''(0)$ בנקודות $-h, 0, h$</button>
+                </div>
+
+                <div id="ex5_fpp" class="panel panel-exercise">
+                    <p><span dir="rtl"><strong>דוגמה:</strong> מצא קירוב ל-$f''(0)$ בעזרת שיטת המקדמים בנקודות $-h, \; 0, \; h$.</span></p>
+                    <button class="btn btn-solution" onclick="togglePanel('sol5_fpp')">הצג פתרון</button>
+                    <div id="sol5_fpp" class="panel panel-solution">
+                        <p><span dir="rtl"><strong>1. התבנית:</strong> $f''(0) \approx A f(-h) + B f(0) + C f(h)$.</span></p>
+                        <p><span dir="rtl"><strong>2. פיתוח טיילור ל-$h$ ול-$-h$ סביב $0$:</strong></span></p>
+                        $$\begin{cases} f(h) \approx f(0) + f'(0)h + \dfrac{f''(0)}{2!}h^2 \\[10pt] f(-h) \approx f(0) - f'(0)h + \dfrac{f''(0)}{2!}h^2 \end{cases}$$
+                        <p><span dir="rtl"><strong>3. חיבור שתי המשוואות:</strong></span></p>
+                        $$f(h) + f(-h) \approx 2f(0) + f''(0)h^2$$
+                        <p><span dir="rtl"><strong>4. בידוד $f''(0)$ וזיהוי המקדמים:</strong></span></p>
+                        $$f''(0) \approx \frac{f(h) + f(-h) - 2f(0)}{h^2} = \frac{1}{h^2}f(h) + \frac{1}{h^2}f(-h) - \frac{2}{h^2}f(0)$$
+                        <div class="highlight-box">
+                            $$A = C = \frac{1}{h^2}, \qquad B = -\frac{2}{h^2}$$
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="subtopic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. הערכת השגיאה וסדר הדיוק בשיטת המקדמים</h2>
+                    <span class="objective-tag">יעד: נוסחת הפרש מרכזי עם שארית לגראנז'</span>
+                </div>
+                <div class="theory-section">
+                    <p><span dir="rtl">השגיאה בשיטת המקדמים מוגדרת כהפרש בין הנגזרת האמיתית לבין הקירוב:</span></p>
+                    <div class="formula-box">
+                        $$e(x) = f^{(k)}(x_0) - \left[ A f(x_0 - h) + B f(x_0) + C f(x_0 + h) \right]$$
+                    </div>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex6_err')">הצג תרגיל: קירוב ל-$f'(x_0)$ בעזרת $x_0 - h, x_0 + h$</button>
+                </div>
+
+                <div id="ex6_err" class="panel panel-exercise">
+                    <p><span dir="rtl"><strong>תרגיל:</strong> מצא קירוב ל-$f'(x_0)$ בעזרת הערכים בנקודות $x_0 - h, \; x_0 + h$, כולל ביטוי השגיאה וסדר הדיוק.</span></p>
+                    <button class="btn btn-solution" onclick="togglePanel('sol6_err')">הצג פתרון</button>
+                    <div id="sol6_err" class="panel panel-solution">
+                        <p><span dir="rtl"><strong>1. פיתוח טיילור עם שארית סביב $x_0$:</strong></span></p>
+                        $$\begin{cases} f(x_0 + h) = f(x_0) + h f'(x_0) + \dfrac{h^2 f''(d)}{2!}, & d \in (x_0, x_0 + h) \\[10pt] f(x_0 - h) = f(x_0) - h f'(x_0) + \dfrac{h^2 f''(c)}{2!}, & c \in (x_0 - h, x_0) \end{cases}$$
+                        <p><span dir="rtl"><strong>2. חיסור המשוואות:</strong> (עבור נקודת ביניים $d^* \in (x_0 - h, x_0 + h)$):</span></p>
+                        $$f(x_0 + h) - f(x_0 - h) = 2h f'(x_0) + \frac{h^2}{2!}f''(d^*)$$
+                        <p><span dir="rtl"><strong>3. בידוד $f'(x_0)$:</strong></span></p>
+                        $$f'(x_0) = \frac{f(x_0 + h) - f(x_0 - h)}{2h} - \frac{h}{4}f''(d^*)$$
+                        <div class="highlight-box">
+                            <strong><span dir="rtl">הערה על סדר הדיוק:</span></strong> <span dir="rtl">סדר הדיוק נקבע על פי הפולינום בעל הדרגה המקסימלית שעבורו מחושב הקירוב במדויק. לפי הפיתוח שעצרנו בו בנגזרת השנייה ($f''$), סדר הדיוק המתקבל כאן הוא $1$ (בפועל, בזכות הסימטריה של הנוסחה, אם מפתחים עד נגזרת שלישית מתברר שהנוסחה מדויקת גם לפולינומים ממעלה $2$).</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

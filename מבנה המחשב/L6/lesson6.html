@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבנה המחשב - סיכום מקיף (הרצאה 5: פורמטי פקודות, קפיצות, CISC/RISC ומעבד חד-מחזורי)</title>
+    <!-- MathJax Support for LaTeX equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 290px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtopics-nav li.section-divider {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            background-color: rgba(127, 140, 141, 0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92rem;
+            margin: 10px 0;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .code-block {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: rgba(127, 140, 141, 0.15);
+            padding: 2px 5px;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>מבנה המחשב - סיכום מקיף</h1>
+        <h2>הרצאה מס' 5: פורמטי פקודות ב-MIPS, קפיצות, הוראות דמה, CISC/RISC ומעבד Single-cycle</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li class="section-divider">חלק א': מבנה ההוראה ופורמט R-type</li>
+                <li><a href="#topic-1">1. מבנה ההוראה ושלושת הפורמטים ב-MIPS</a></li>
+                <li><a href="#topic-2">2. פורמט R-type ופקודות חישוב ולוגיקה</a></li>
+                <li><a href="#topic-3">3. כלל תכנון מס' 3 ופורמט I-type</a></li>
+
+                <li class="section-divider">חלק ב': התוכנית בזיכרון ופקודות קפיצה</li>
+                <li><a href="#topic-4">4. התוכנית השמורה בזיכרון ורגיסטר PC</a></li>
+                <li><a href="#topic-5">5. קפיצות מותנות (Branch) והשוואת סדר (slt)</a></li>
+                <li><a href="#topic-6">6. קפיצות בלתי מותנות (J-type) ו-Branch מול Jump</a></li>
+                <li><a href="#topic-7">7. חישוב כתובות בקפיצות וקידוד לולאה</a></li>
+
+                <li class="section-divider">חלק ג': הוראות דמה וקבועים גדולים</li>
+                <li><a href="#topic-8">8. הוראות דמה (Pseudo-instructions)</a></li>
+                <li><a href="#topic-9">9. כלל תכנון מס' 4 וטעינת קבועים גדולים (lui)</a></li>
+                <li><a href="#topic-10">10. סיכום אופרנדים ו-4 כללי התכנון</a></li>
+
+                <li class="section-divider">חלק ד': ארכיטקטורות CISC, RISC ותהליך הקומפילציה</li>
+                <li><a href="#topic-11">11. ארכיטקטורת CISC: מטרות, מאפיינים וחסרונות</a></li>
+                <li><a href="#topic-12">12. ארכיטקטורת RISC: מאפיינים, יתרונות ומסקנות</a></li>
+                <li><a href="#topic-13">13. השוק כיום ותהליך הקומפילציה (Compiler, Linker, Loader)</a></li>
+
+                <li class="section-divider">חלק ה': מבוא למעבד חד-מחזורי (Single-cycle)</li>
+                <li><a href="#topic-14">14. תיאור מפושט של מעבד MIPS והפקודות הנתמכות</a></li>
+                <li><a href="#topic-15">15. מעבד חד-מחזורי (Single-cycle) ואלמנטים מרכזיים</a></li>
+
+                <li class="section-divider">חלק ו': מסלול הנתונים ושלבי הביצוע</li>
+                <li><a href="#topic-16">16. מרכיבי מסלול הנתונים (Datapath)</a></li>
+                <li><a href="#topic-17">17. שלבי ביצוע הוראת מכונה (5 שלבים)</a></li>
+
+                <li class="section-divider">חלק ז': שעון, תזמון וביצוע פקודה</li>
+                <li><a href="#topic-18">18. תזמון מחזור השעון: קריאה ובקרה מול כתיבה</a></li>
+                <li><a href="#topic-19">19. נתיב נתונים למחזור יחיד – יתרונות וחסרונות</a></li>
+                <li><a href="#topic-20">20. ניתוח ביצוע פקודת R-format לדוגמה</a></li>
+                <li><a href="#topic-21">21. זיכרון פקודות נפרד לקריאה בלבד</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- ================= חלק א' ================= -->
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. מבנה ההוראה ושלושת הפורמטים ב-MIPS</h2>
+                    <span class="objective-tag">שקופיות 46-47</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד MIPS כל פקודת מכונה היא בגודל אחיד וקבוע של <strong>32 סיביות</strong> (בניגוד למעבד 8086 שבו אורך הפקודות משתנה מ-1 עד 17 בתים). כדי לפשט את לוגיקת הפענוח (Decode), הפקודות מחולקות לשלושה מבנים קרובים זה לזה:</p>
+                    <ul>
+                        <li><strong>R-type (Register):</strong> מיועד להוראות חישוב ולוגיקה הפועלות על רגיסטרים (וגם קפיצה לרגיסטר <code>jr</code>).</li>
+                        <li><strong>I-type (Immediate):</strong> מיועד להוראות עם ערך מיידי (קבוע), העתקות/גישה לזיכרון (<code>lw</code>/<code>sw</code>) וקפיצות מותנות (<code>beq</code>/<code>bne</code>).</li>
+                        <li><strong>J-type (Jump):</strong> מיועד להוראות קפיצה בלתי מותנית (<code>j</code>, <code>jal</code>).</li>
+                    </ul>
+                    <p><strong>מאפיינים משותפים:</strong> בכל הפורמטים קיים שדה קוד-פעולה (<code>op-code</code>) באורך 6 סיביות בתחילת הפקודה, וכן 2–3 שדות אוגר באורך 5 סיביות כל אחד (שכן \(2^5 = 32\) אוגרים).</p>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex1')">הצג דוגמא: השוואת שלושת הפורמטים</button>
+                </div>
+                <div id="ex1" class="panel panel-example">
+                    <table class="num-table" dir="ltr">
+                        <thead>
+                            <tr>
+                                <th>Format</th>
+                                <th>Bits 31-26 (6)</th>
+                                <th>Bits 25-21 (5)</th>
+                                <th>Bits 20-16 (5)</th>
+                                <th>Bits 15-11 (5)</th>
+                                <th>Bits 10-6 (5)</th>
+                                <th>Bits 5-0 (6)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>R-type</strong></td>
+                                <td>op</td>
+                                <td>rs</td>
+                                <td>rt</td>
+                                <td>rd</td>
+                                <td>shamt</td>
+                                <td>funct</td>
+                            </tr>
+                            <tr>
+                                <td><strong>I-type</strong></td>
+                                <td>op</td>
+                                <td>rs</td>
+                                <td>rt</td>
+                                <td colspan="3">16 bit address / immediate</td>
+                            </tr>
+                            <tr>
+                                <td><strong>J-type</strong></td>
+                                <td>op</td>
+                                <td colspan="5">26 bit target address</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. פורמט R-type ופקודות חישוב ולוגיקה</h2>
+                    <span class="objective-tag">שקופיות 47-48</span>
+                </div>
+                <div class="theory-section">
+                    <p>בפקודות <strong>R-type</strong> שדה ה-<code>opcode</code> הוא תמיד <code>000000</code>, וסוג הפעולה המדויק נקבע לפי שדה <code>funct</code> (6 סיביות תחתונות):</p>
+                    <ul>
+                        <li><code>rs</code> (5 bits): אוגר מקור ראשון (Register Source 1).</li>
+                        <li><code>rt</code> (5 bits): אוגר מקור שני (Register Source 2).</li>
+                        <li><code>rd</code> (5 bits): אוגר יעד (Register Destination) שאליו נכתבת התוצאה: \(\text{rd} = \text{rs} * \text{rt}\).</li>
+                        <li><code>shamt</code> (5 bits): כמות הזזה (Shift Amount) עבור פקודות הזזת סיביות (בפקודות רגילות ערכו <code>00000</code>).</li>
+                        <li><code>funct</code> (6 bits): קוד הפונקציה הספציפית (למשל: <code>add</code> = <code>100000</code>, <code>sub</code> = <code>100010</code>, <code>and</code> = <code>100100</code>, <code>or</code> = <code>100101</code>, <code>xor</code> = <code>100110</code>).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2')">הצג דוגמא: קידוד הפקודה add $s1, $s2, $s3</button>
+                </div>
+                <div id="ex2" class="panel panel-example">
+                    <p>נתון המיפוי: \(\$s1 = \$17\), \(\$s2 = \$18\), \(\$s3 = \$19\).</p>
+                    <table class="num-table" dir="ltr">
+                        <thead>
+                            <tr>
+                                <th>שדה</th>
+                                <th>op (6)</th>
+                                <th>rs (5)</th>
+                                <th>rt (5)</th>
+                                <th>rd (5)</th>
+                                <th>shamt (5)</th>
+                                <th>funct (6)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>ערך עשרוני</strong></td>
+                                <td>0</td>
+                                <td>18 (<code>$s2</code>)</td>
+                                <td>19 (<code>$s3</code>)</td>
+                                <td>17 (<code>$s1</code>)</td>
+                                <td>0</td>
+                                <td>32</td>
+                            </tr>
+                            <tr>
+                                <td><strong>קידוד בינארי</strong></td>
+                                <td><code>000000</code></td>
+                                <td><code>10010</code></td>
+                                <td><code>10011</code></td>
+                                <td><code>10001</code></td>
+                                <td><code>00000</code></td>
+                                <td><code>100000</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. כלל תכנון מס' 3 ופורמט I-type</h2>
+                    <span class="objective-tag">שקופיות 49, 54</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>כלל תכנון מס' 3: תכנון טוב דורש לעיתים פשרות.</strong> כדי לשמור על אורך פקודה אחיד של 32 סיביות ועל דמיון מרבי בין הפקודות, מאחדים בפורמט <strong>I-type</strong> את 16 הסיביות הימניות לשדה אחד של קבוע או היסט (<code>immediate value</code> השמור בשיטת משלים ל-2).</p>
+                    <ul>
+                        <li><strong>Load Word (<code>lw rt, value(rs)</code>, opcode = <code>100011</code>):</strong> קוראת מילה של 32 ביט מהזיכרון בכתובת \(\text{rs} + \text{sign-extend}(\text{value})\) ושומרת אותה באוגר <code>rt</code>.</li>
+                        <li><strong>Load Upper Immediate (<code>lui rt, value</code>, opcode = <code>001111</code>):</strong> מעתיקה 16 סיביות של <code>value</code> ל-16 הסיביות העליונות של <code>rt</code> ומאפסת את 16 התחתונות (ללא שימוש ב-<code>rs</code>).</li>
+                        <li><strong>Branch (<code>beq</code> / <code>bne</code>):</strong> פקודות קפיצה מותנית המשתמשות בשדה בן 16 הסיביות כהיסט יחסי במילים.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex3')">הצג דוגמא: קידוד פקודת lw $s1, 32($s2)</button>
+                </div>
+                <div id="ex3" class="panel panel-example">
+                    <p>נתון: \(\$s1 = \$17\), \(\$s2 = \$18\), ו-<code>opcode</code> של <code>lw</code> הוא \(35\).</p>
+                    <table class="num-table" dir="ltr">
+                        <thead>
+                            <tr>
+                                <th>op (6 bits)</th>
+                                <th>rs (5 bits)</th>
+                                <th>rt (5 bits)</th>
+                                <th>16 bit number (offset)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>35</code></td>
+                                <td><code>18</code> (<code>$s2</code>)</td>
+                                <td><code>17</code> (<code>$s1</code>)</td>
+                                <td><code>32</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= חלק ב' ================= -->
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. התוכנית השמורה בזיכרון ורגיסטר PC</h2>
+                    <span class="objective-tag">שקופיות 50-51</span>
+                </div>
+                <div class="theory-section">
+                    <p>על פי עקרון התוכנית השמורה, הוראות התוכנית נשמרות בזיכרון בדיוק כמו נתונים, וכל פקודת מכונה היא תבנית בת 32 סיביות (4 בתים):</p>
+                    <ul>
+                        <li><strong>רגיסטר PC (Program Counter):</strong> רגיסטר ייעודי במעבד השומר את כתובת הזיכרון של הפקודה הנוכחית שיש לבצע.</li>
+                        <li><strong>מחזור ביצוע סדרתי:</strong> המעבד קורא מילה שלמה (32 ביט) מהכתובת שב-<code>PC</code>, ובמקביל מקדם את ה-<code>PC</code> ב-4 בתים כדי שיצביע לפקודה הבאה בתור:
+                            <div class="math-block">
+                                $$\text{PC}_{\text{next}} = \text{PC} + 4$$
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex4')">הצג דוגמא: מעקב אחר קידום PC בזיכרון הפקודות</button>
+                </div>
+                <div id="ex4" class="panel panel-example">
+                    <p>אם התוכנית מתחילה בכתובת <code>0</code>, הפקודות יושבות בכתובות <code>0</code>, <code>4</code>, <code>8</code>, <code>12</code>, <code>16</code> וכו'. כאשר <code>PC = 8</code>, המעבד שולף את הפקודה מכתובת <code>8</code> ומעדכן את <code>PC</code> ל-\(8 + 4 = 12\) עבור הפקודה הבאה.</p>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. קפיצות מותנות (Branch) והשוואת סדר (slt)</h2>
+                    <span class="objective-tag">שקופיות 52-53</span>
+                </div>
+                <div class="theory-section">
+                    <p>ב-MIPS קיימות בחומרה שתי פקודות קפיצה מותנות הבודקות שוויון או אי-שוויון בלבד (בפורמט <strong>I-type</strong>):</p>
+                    <ul>
+                        <li><code>beq rs, rt, Label</code> (opcode = <code>000100</code>): קפוץ ל-<code>Label</code> אם \(\text{rs} == \text{rt}\).</li>
+                        <li><code>bne rs, rt, Label</code> (opcode = <code>000101</code>): קפוץ ל-<code>Label</code> אם \(\text{rs} \neq \text{rt}\).</li>
+                        <li><strong>בדיקת יחס סדר (\(a < b\)):</strong> מכיוון שפקודות הקפיצה אינן בודקות אי-שוויון סדר ישירות, משתמשים בפקודה <code>slt</code> (Set if Less Than):
+                            <div class="code-block">
+slt $t0, a, b          # $t0 = 1 if (a < b) else 0
+bne $t0, $zero, Label  # jump to Label if $t0 != 0 (i.e. a < b)
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex5')">הצג דוגמא: תרגום משפט if-else לאסמבלי</button>
+                </div>
+                <div id="ex5" class="panel panel-example">
+                    <p>קוד המקור ב-C (עבור <code>f,g,h,i,j</code> באוגרים <code>$s0..$s4</code>):</p>
+                    <div class="code-block">
+if (i == j)
+    f = g + h;
+else
+    f = g - h;
+                    </div>
+                    <p>התרגום ל-MIPS (בדיקת התנאי ההפוך כדי לדלג לבלוק ה-<code>else</code>):</p>
+                    <div class="code-block">
+        bne $s3, $s4, Label_1   # if (i != j) go to Label_1
+        add $s0, $s1, $s2       # f = g + h
+        j   Label_2             # skip else block
+Label_1: sub $s0, $s1, $s2      # f = g - h
+Label_2: ...
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. קפיצות בלתי מותנות (J-type) ו-Branch מול Jump</h2>
+                    <span class="objective-tag">שקופיות 55-57</span>
+                </div>
+                <div class="theory-section">
+                    <p>פקודת קפיצה בלתי מותנית קופצת לכתובת אבסולוטית בזיכרון. מכיוון שכתובת מלאה היא בת 32 סיביות ובפורמט <strong>J-type</strong> יש רק 26 סיביות לשדה הכתובת, המעבד משלים את 32 הסיביות כך:</p>
+                    <ul>
+                        <li><strong>2 סיביות תחתונות:</strong> תמיד <code>00</code>, כי כל פקודה בזיכרון מיושרת לכתובת המתחלקת ב-4.</li>
+                        <li><strong>26 סיביות אמצעיות:</strong> נלקחות משדה הכתובת שבפקודה (<code>instruction[25:0]</code>).</li>
+                        <li><strong>4 סיביות עליונות:</strong> נלקחות מ-4 הסיביות העליונות של <code>PC+4</code>.</li>
+                    </ul>
+                    <div class="math-block">
+                        $$\text{Jump Target Address} = (\text{PC}+4)[31:28] \;\|\; \text{instruction}[25:0] \;\|\; \text{'00'}$$
+                    </div>
+                    <ul>
+                        <li><strong><code>j label</code> (opcode = <code>000010</code>):</strong> קפיצה בלתי מותנית ישירה אל <code>label</code>.</li>
+                        <li><strong><code>jal label</code> (Jump and Link, opcode = <code>000011</code>):</strong> שומרת תחילה את כתובת החזרה <code>PC+4</code> ברגיסטר <code>$ra</code> (רגיסטר 31), ולאחר מכן קופצת ל-<code>label</code> (משמשת לקריאה לפונקציות).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex6')">הצג דוגמא: תרגום if (i != j) עם beq ו-j</button>
+                </div>
+                <div id="ex6" class="panel panel-example">
+                    <p>עבור <code>h, i, j</code> באוגרים <code>$s3, $s4, $s5</code>:</p>
+                    <div class="code-block">
+      beq $s4, $s5, Lab1    # if (i == j) jump to else
+      add $s3, $s4, $s5     # h = i + j
+      j   Lab2              # unconditional jump to end
+Lab1: sub $s3, $s4, $s5     # h = i - j
+Lab2: ...
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. חישוב כתובות בקפיצות וקידוד לולאה</h2>
+                    <span class="objective-tag">שקופיות 59-61</span>
+                </div>
+                <div class="theory-section">
+                    <p>הבדל מרכזי בין קפיצה מותנית לקפיצה בלתי מותנית הוא אופן חישוב הכתובת:</p>
+                    <ul>
+                        <li><strong>קפיצה יחסית (PC-Relative ב-Branch):</strong> מאפשרת קפיצה בטווח של \(2^{16}\) מילים סביב <code>PC+4</code> (מתאימה לקפיצות לוקאליות). כתובת היעד מחושבת לפי:
+                            <div class="math-block">
+                                $$\text{Target} = (\text{PC} + 4) + 4 \times \text{sign-extend}(\text{offset}_{16})$$
+                            </div>
+                        </li>
+                        <li><strong>כלל חשוב לזכור (מילים מול בתים):</strong> בקידוד פקודות MIPS, כתובות קוד (<code>code</code>) מקודדות <strong>במילים</strong>, ואילו כתובות נתונים (<code>data</code>) מקודדות <strong>בבתים</strong>. כאשר המעבד ניגש בפועל לזיכרון, הוא תמיד מבקש כתובת בבתים.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex7')">הצג דוגמא: קידוד מלא של לולאת Loop בזיכרון</button>
+                </div>
+                <div id="ex7" class="panel panel-example">
+                    <p>נתונה הלולאה הבאה המתחילה בכתובת <code>80,000</code> (כאשר כתובת הבסיס של <code>save</code> היא <code>1000</code>):</p>
+                    <div class="code-block">
+Loop: lw  $8, save($19)     # addr 80,000: $8 = save[i]
+      bne $8, $21, Exit     # addr 80,004: goto Exit if save[i] != k
+      add $19, $19, $20     # addr 80,008: i = i + j
+      j   Loop              # addr 80,012: goto Loop
+Exit:                       # addr 80,016
+                    </div>
+                    <table class="num-table" dir="ltr">
+                        <thead>
+                            <tr>
+                                <th>כתובת</th>
+                                <th>פורמט</th>
+                                <th>קידוד השדות</th>
+                                <th>הסבר חישוב הכתובת</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>80,000</code></td>
+                                <td>I-Type</td>
+                                <td><code>35 | 19 | 8 | 1000</code></td>
+                                <td>היסט נתונים בבתים: <code>1000</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>80,004</code></td>
+                                <td>I-Type</td>
+                                <td><code>5 | 8 | 21 | 2</code></td>
+                                <td><code>PC+4 = 80,008</code>; המרחק ל-<code>80,016</code> הוא 8 בתים = <strong>2 מילים</strong></td>
+                            </tr>
+                            <tr>
+                                <td><code>80,008</code></td>
+                                <td>R-Type</td>
+                                <td><code>0 | 19 | 20 | 19 | 0 | 32</code></td>
+                                <td>פקודת חיבור רגילה (<code>funct = 32</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>80,012</code></td>
+                                <td>J-Type</td>
+                                <td><code>2 | 20,000</code></td>
+                                <td>כתובת היעד במילים: \(\frac{80,000}{4} = 20,000\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= חלק ג' ================= -->
+
+            <!-- נושא 8 -->
+            <section id="topic-8" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">8. הוראות דמה (Pseudo-instructions)</h2>
+                    <span class="objective-tag">שקופיות 63-65</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הוראות דמה</strong> אינן הוראות חומרה אמיתיות במעבד, אלא הרחבות נוחות שהאסמבלר מתרגם לסדרה של הוראות מכונה אמיתיות. לצורך תרגום זה האסמבלר שומר לעצמו את הרגיסטר <strong><code>$at</code> (רגיסטר 1)</strong>.</p>
+                    <ul>
+                        <li><strong>קפיצות מדומות (Pseudo-branches):</strong> בנוסף ל-<code>beq</code> ו-<code>bne</code> האמיתיות, האסמבלר מספק את <code>blt</code> (\(&lt;\)), <code>ble</code> (\(\le\)), <code>bgt</code> (\(&gt;\)), ו-<code>bge</code> (\(\ge\)).</li>
+                        <li><strong>העתקת אוגר (<code>move</code>):</strong> ממומשת כחיבור עם <code>$zero</code>.</li>
+                        <li><strong>קפיצה מותנית למרחק גדול:</strong> עקיפת מגבלת 16 הביט של <code>branch</code> על ידי היפוך התנאי ושימוש ב-<code>j</code>.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex8')">הצג דוגמא: תרגום הוראות דמה להוראות אמיתיות</button>
+                </div>
+                <div id="ex8" class="panel panel-example">
+                    <p><strong>1. תרגום <code>blt $a0, $a1, Label</code>:</strong></p>
+                    <div class="code-block">
+slt $at, $a0, $a1       # $at = 1 if $a0 < $a1
+bne $at, $zero, Label   # branch if $at != 0
+                    </div>
+                    <p><strong>2. תרגום <code>move $t1, $s4</code>:</strong></p>
+                    <div class="code-block">
+add $t1, $s4, $zero     # $t1 = $s4 + 0
+                    </div>
+                    <p><strong>3. תרגום קפיצה רחוקה <code>bne $8, $21, far_adrs</code>:</strong></p>
+                    <div class="code-block">
+     beq $8, $21, nxt
+     j   far_adrs
+nxt: ...
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 9 -->
+            <section id="topic-9" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">9. כלל תכנון מס' 4 וטעינת קבועים גדולים (lui)</h2>
+                    <span class="objective-tag">שקופיות 66-67</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>כלל תכנון מס' 4: בנה את המקרה השכיח – מהיר.</strong> מכיוון שרוב הפעולות האריתמטיות משתמשות בקבועים קטנים (עד 16 ביט), הוקצו לכך פקודות ייעודיות ומהירות: <code>addi</code>, <code>slti</code>, <code>andi</code>, <code>ori</code>, <code>xori</code>.</p>
+                    <ul>
+                        <li><strong>הבעיה בקבועים גדולים (32 ביט):</strong> אורך הפקודה כולה הוא 32 ביט, ולכן אי אפשר להכניס קבוע של 32 ביט בפקודה אחת.</li>
+                        <li><strong>הפתרון בשתי פקודות:</strong>
+                            <ol>
+                                <li>טעינת 16 הסיביות העליונות באמצעות <code>lui</code> (איפוס 16 התחתונות).</li>
+                                <li>השלמת 16 הסיביות התחתונות באמצעות <code>ori</code> (נבחרת על פני <code>addi</code> כדי להימנע מהרחבת סימן שלילית וכי <code>OR</code> מהירה יותר).</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex9')">הצג דוגמא: טעינת המספר 0xFFFFFFFF לרגיסטר R1</button>
+                </div>
+                <div id="ex9" class="panel panel-example">
+                    <div class="code-block">
+lui $R1, 0xFFFF         # $R1 = 0xFFFF0000 (16 ביטים עליונים)
+ori $R1, $R1, 0xFFFF    # $R1 = 0xFFFFFFFF (השלמת 16 ביטים תחתונים)
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 10 -->
+            <section id="topic-10" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">10. סיכום אופרנדים ו-4 כללי התכנון</h2>
+                    <span class="objective-tag">שקופיות 68-69</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>סיכום אופרנדים ב-MIPS:</strong></p>
+                    <ul>
+                        <li><strong>32 רגיסטרים:</strong> גישה מהירה לנתונים לצורך פעולות חישוב (כולל <code>$zero</code> המאופס תמיד ו-<code>$at</code> השמור לאסמבלר).</li>
+                        <li><strong>\(2^{30}\) מילים בזיכרון:</strong> גישה רק דרך פקודות <code>load/store</code>; כתובות הבתים קופצות ב-4 בין מילה למילה (מ-<code>Memory[0]</code> עד <code>Memory[4294967292]</code>).</li>
+                    </ul>
+                    <p><strong>ארבעת כללי התכנון של ארכיטקטורת MIPS:</strong></p>
+                    <ol>
+                        <li><strong>פשטות מעדיפה סדירות (Simplicity favors Regularity):</strong> מבנה פקודות אחיד ומסודר.</li>
+                        <li><strong>קטן יותר הוא מהיר יותר (Smaller is faster):</strong> מספר מצומצם של רגיסטרים (32) ושדות קטנים.</li>
+                        <li><strong>תכנון טוב דורש לעיתים פשרות:</strong> איזון בין אחידות גודל הפקודה לריבוי פורמטים (R, I, J).</li>
+                        <li><strong>בנה את המקרה השכיח – מהיר:</strong> אופטימיזציה לקבועים קטנים ולפעולות הנפוצות.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- ================= חלק ד' ================= -->
+
+            <!-- נושא 11 -->
+            <section id="topic-11" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">11. ארכיטקטורת CISC: מטרות, מאפיינים וחסרונות</h2>
+                    <span class="objective-tag">שקופיות 71-73</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>CISC (Complete / Complex Instruction Set Computer)</strong> — ארכיטקטורה בעלת סט הוראות עשיר ומורכב (כגון <code>IBM 360/370</code>, <code>DEC VAX-11</code>, <code>Intel 80x86</code>):</p>
+                    <ul>
+                        <li><strong>מטרות:</strong> הקטנת גודל התוכנית, תמיכה במערכת הפעלה, תמיכה נוחה בשפות עיליות ונוחות כתיבה באסמבלי.</li>
+                        <li><strong>מאפיינים:</strong> מגוון רחב של הוראות באורך משתנה (1–2 בתים לנפוצות, עד 16 בתים ב-<code>80x86</code> ועד 48 בתים ב-<code>VAX</code>), מעט אוגרים, הרבה שיטות מיעון, והוראות חישוב הפועלות ישירות על תאי זיכרון.</li>
+                        <li><strong>חסרונות:</strong>
+                            <ul>
+                                <li>מהדרים מתקשים לנצל הוראות מורכבות כי הן לרוב אינן תואמות בדיוק לצורך הקוד.</li>
+                                <li>המימוש המסובך מאט גם את ביצוע ההוראות הפשוטות והשכיחות.</li>
+                                <li>קושי בביצוע בצינור (Pipeline), וחריגה של הוראות ארוכות מגבולות זיכרון מטמון (Cache) או דפים בזיכרון מדומה.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 12 -->
+            <section id="topic-12" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">12. ארכיטקטורת RISC: מאפיינים, יתרונות ומסקנות</h2>
+                    <span class="objective-tag">שקופיות 74-77, 79</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>RISC (Reduced Instruction Set Computer)</strong> — ארכיטקטורה בעלת סט הוראות מצומצם ופשוט (כגון <code>MIPS</code>, <code>SPARC</code>, <code>ALPHA</code>, <code>Power PC</code>), שמטרתה שיפור הביצועים (שיפור של 30%–50% ב-90% מההוראות, לעומת נחיתות של 60% ב-10% הנותרות).</p>
+                    <ul>
+                        <li><strong>מאפיינים ומסקנות תכנון:</strong>
+                            <ul>
+                                <li>מעט הוראות באורך קבוע ומספר מצומצם של מבנים (פורמטים).</li>
+                                <li>גישה לזיכרון רק דרך <code>load</code> ו-<code>store</code>; כל החישובים בין אוגרים בלבד (מכונת 3 אופרנדים והרבה אוגרים כלליים).</li>
+                                <li>הסתפקות ב-2–3 שיטות מיעון (מיידי, בסיס + העתק, אוגר עקיף ע"י העתק 0).</li>
+                            </ul>
+                        </li>
+                        <li><strong>יתרונות במימוש:</strong> מאפשר צינור (Pipeline) יעיל, לוגיקת פענוח פשוטה ללא <code>micro-code</code> מסובך, השארת שטח על השבב (Die) לזיכרונות מטמון, וזמן פיתוח קצר.</li>
+                        <li><strong>חסרונות:</strong> קוד התוכנית גדל (ניתן לצמצום ע"י דחיסה), פחות נוח לכתיבה ידנית באסמבלי, וניהול הצינור דורש מהדר חכם.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 13 -->
+            <section id="topic-13" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">13. השוק כיום ותהליך הקומפילציה (Compiler, Linker, Loader)</h2>
+                    <span class="objective-tag">שקופיות 78, 80</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מצב השוק כיום:</strong></p>
+                    <ul>
+                        <li><strong>מחשבים שולחניים:</strong> שליטה של <code>80x86</code> ו-Windows בזכות תאימות לאחור, אך מתחת למכסה המנוע מעבדי x86 מודרניים מתרגמים הוראות CISC למיקרו-פעולות RISC לשיפור הביצועים.</li>
+                        <li><strong>שרתים ותחנות עבודה:</strong> מעבדי <code>80x86</code> או מעבדי <code>RISC</code> מלאים.</li>
+                        <li><strong>מערכות משובצות (Embedded):</strong> שילוב של מעבדי <code>RISC</code> ו-<code>CISC</code>.</li>
+                    </ul>
+                    <p><strong>שרשרת בניית התוכנית והרצתה בזיכרון:</strong></p>
+                    <ol>
+                        <li><strong>Compiler (מהדר):</strong> מתרגם כל קובץ מקור/אסמבלי (<code>A.asm</code>, <code>B.asm</code>) לקובץ אובייקט נפרד (<code>A.obj</code>, <code>B.obj</code>).</li>
+                        <li><strong>Linker (מקשר):</strong> מאחד את קובצי האובייקט יחד עם ספריות חיצוניות (<code>C.lib</code>) לקובץ הרצה יחיד (<code>P.exe</code>).</li>
+                        <li><strong>Loader (טוען):</strong> מעתיק את קובץ ההרצה <code>P.exe</code> מהאחסון אל הזיכרון הראשי (<code>Memory</code>) לצורך הרצה.</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex13')">הצג דוגמא: תרשים זרימת הקבצים עד לזיכרון</button>
+                </div>
+                <div id="ex13" class="panel panel-example">
+                    <div class="code-block">
+A.asm  ──[ compiler ]──>  A.obj  ──┐
+                                   ├──[ linker ]──>  P.exe  ──[ loader ]──>  Memory
+B.asm  ──[ compiler ]──>  B.obj  ──┤
+                          C.lib  ──┘
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= חלק ה' ================= -->
+
+            <!-- נושא 14 -->
+            <section id="topic-14" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">14. תיאור מפושט של מעבד MIPS והפקודות הנתמכות</h2>
+                    <span class="objective-tag">שקופיות 1-2</span>
+                </div>
+                <div class="theory-section">
+                    <p>ארכיטקטורת <strong>Single-cycle</strong> (חד-מחזורית) מתארת מימוש של מעבד MIPS שבו כל פקודה מבוצעת במלואה בתוך מחזור שעון יחיד. הדיאגרמה המופשטת כוללת חמישה בלוקים מרכזיים המזרימים נתונים משמאל לימין (ומשוב חזרה לאוגרים):</p>
+                    <ul>
+                        <li><strong>PC (Program Counter – מונה פקודות):</strong> אוגר ייעודי המחזיק את הכתובת של ההוראה הנוכחית בזיכרון.</li>
+                        <li><strong>זכרון פקודות (Instruction Memory):</strong> מקבל את הכתובת מן ה-<code>PC</code> ומוציא החוצה את מילת הפקודה (<code>Instruction</code>).</li>
+                        <li><strong>יחידת רגיסטרים (Registers):</strong> מכילה את קובץ האוגרים, מאפשרת קריאת ערכים לפי מספרי אוגרים (<code>#register</code>) וכתיבת נתון (<code>Data</code>).</li>
+                        <li><strong>ALU (יחידת החישוב הלוגית):</strong> מבצעת את הפעולה האריתמטית או הלוגית על האופרנדים.</li>
+                        <li><strong>זכרון נתונים – רכיב הזכרון הראשי (Data Memory):</strong> משמש לקריאה או כתיבה של נתונים לפי כתובת (<code>address</code>) וערך (<code>Data</code>).</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>היקף התמיכה בפקודות:</strong></p>
+                    <ul>
+                        <li>החיבורים הבסיסיים תומכים בכל שלבי פקודות <strong>R-type</strong> ו-<strong>I-type</strong> (ובהמשך גם בפקודות קפיצה).</li>
+                        <li><strong>קבוצת הבסיס הנתמכת:</strong> <code>add</code>, <code>sub</code>, <code>or</code>, <code>xor</code>, <code>and</code>, <code>slt</code>, <code>lw</code>, <code>sw</code>, <code>beq</code>, <code>j</code>.</li>
+                        <li><strong>הרחבות נדרשות בהמשך:</strong> הוספת תמיכה בפקודות נוספות כגון <code>bne</code>, <code>addi</code>, <code>jal</code>, <code>jr</code>.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-1')">הצג דוגמא: זרימת פקודת lw מול פקודת add בדיאגרמה</button>
+                </div>
+                <div id="ex2-1" class="panel panel-example">
+                    <p><strong>1. פקודת חישוב (<code>add</code>):</strong> ה-<code>PC</code> פונה לזכרון הפקודות &larr; יחידת הרגיסטרים קוראת שני אופרנדים &larr; ה-<code>ALU</code> מחבר אותם &larr; התוצאה עוקפת את זכרון הנתונים וחוזרת ישירות לכניסת ה-<code>Data</code> של יחידת הרגיסטרים.</p>
+                    <p style="margin-top: 6px;"><strong>2. פקודת טעינה מהזיכרון (<code>lw</code>):</strong> ה-<code>ALU</code> מחשב את כתובת היעד בזיכרון (בסיס + היסט) &larr; הכתובת נכנסת ל-<code>address</code> של זכרון הנתונים &larr; הערך שנקרא יוצא מ-<code>Data</code> וחוזר לכתיבה ביחידת הרגיסטרים.</p>
+                </div>
+            </section>
+
+            <!-- נושא 15 -->
+            <section id="topic-15" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">15. מעבד חד-מחזורי (Single-cycle) ואלמנטים מרכזיים</h2>
+                    <span class="objective-tag">שקופית 3</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>עקרון הפעולה של מעבד חד-מחזורי:</strong></p>
+                    <ul>
+                        <li>מעבד חד-מחזורי מבצע <strong>כל פקודה בזמן מחזור שעון אחד קבוע</strong> (\(T_{\text{cycle}}\)).</li>
+                        <li>כל פקודה מחמשת סוגי הפקודות תיקח בדיוק את אותו זמן מעבד (הנקבע לפי הפקודה הארוכה והאיטית ביותר).</li>
+                        <li>כל פקודה מחולקת לתתי-פעולות עוקבות; כדי לאפשר התקדמות רציפה ותקינה, בסוף כל פעולה נרשמים הערכים והתוצאות שחושבו בה, ורק לאחר רישומם מתקדמים לפעולה הבאה.</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>האלמנטים המשתתפים בארכיטקטורת Single-cycle:</strong></p>
+                    <ul>
+                        <li><strong>זיכרון לאחסון הפקודות ומידע:</strong> יחידות נפרדות לפקודות ולנתונים.</li>
+                        <li><strong>יחידת אוגרים:</strong> מאגר הרגיסטרים של המעבד.</li>
+                        <li><strong>יחידות חישוב לוגיות (ALU):</strong> מכיוון שיש לבצע הכל במחזור אחד, בכל פקודה תתבצע <strong>פעולת חישוב אחת בלבד</strong> ב-<code>ALU</code>. חישובי מענים (כתובות) יתבצעו במחברים נפרדים.</li>
+                        <li><strong>מחברים (Adders):</strong> יחידות חיבור ייעודיות לחישוב מען הפקודה הבאה (\(PC + 4\)) ומען הסתעפות (<code>beq</code>).</li>
+                        <li><strong>מרבבים (Mux):</strong> בוררים לבחירת מקורות המידע המתאימים לכל פקודה (למשל בחירה בין רגיסטר לערך מיידי, או בחירת מקור הכתיבה לאוגר).</li>
+                        <li><strong>יחידות בקרה (Control Units):</strong> ליחידת החישוב הלוגית (<code>ALU Control</code>) ולמרבבים ושאר רכיבי המערכת (<code>Main Control</code>).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-2')">הצג דוגמא: מדוע נדרשים מחברים (Adders) נפרדים מה-ALU?</button>
+                </div>
+                <div id="ex2-2" class="panel panel-example">
+                    <p>בפקודה כמו <code>beq $s1, $s2, Label</code>, המעבד צריך לבצע באותו מחזור שעון <strong>שלושה</strong> חישובים במקביל:</p>
+                    <ol style="padding-right: 20px; margin-top: 6px;">
+                        <li>קידום מונה הפקודות: \(PC + 4\) (באמצעות <strong>Adder 1</strong>).</li>
+                        <li>חישוב כתובת היעד של הקפיצה: \((PC + 4) + (\text{offset} \times 4)\) (באמצעות <strong>Adder 2</strong>).</li>
+                        <li>השוואת הערכים באוגרים \(\$s1\) ו-\(\$s2\) באמצעות חיסור (באמצעות ה-<strong>ALU</strong> המרכזי).</li>
+                    </ol>
+                    <p style="margin-top: 6px;">מכיוון שכל רכיב צירופי יכול לבצע פעולה אחת בלבד בכל מחזור שעון, אי אפשר להשתמש באותו <code>ALU</code> לשלוש משימות שונות בו-זמנית.</p>
+                </div>
+            </section>
+
+            <!-- ================= חלק ו' ================= -->
+
+            <!-- נושא 16 -->
+            <section id="topic-16" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">16. מרכיבי מסלול הנתונים (Datapath)</h2>
+                    <span class="objective-tag">שקופית 4</span>
+                </div>
+                <div class="theory-section">
+                    <p>מסלול הנתונים מורכב מרכיבים אחסוניים (State Elements) ורכיבים לוגיים צירופיים (Combinational Elements):</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>שם הרכיב</th>
+                                <th>אופי הגישה</th>
+                                <th>תפקיד במסלול הנתונים</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Program Counter (PC)</strong></td>
+                                <td>קריאה / כתיבה (בכל מחזור)</td>
+                                <td>אוגר המחזיק את כתובת ההוראה הנוכחית לביצוע.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>זכרון פקודות (Instruction Memory)</strong></td>
+                                <td><code>Read Only</code> (למעט טעינת תוכנית)</td>
+                                <td>מקבל <code>Address</code> מ-<code>PC</code> ומוציא את קוד הפקודה (<code>Instruction</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>רגיסטרים (Registers)</strong></td>
+                                <td>קריאה וכתיבה (מבוקרת)</td>
+                                <td>קורא עד 2 אוגרי מקור וכותב תוצאה לאוגר יעד (<code>Data</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ALU (Arithmetic Logic Unit)</strong></td>
+                                <td>צירופי (ללא זיכרון פנימי)</td>
+                                <td>מחשב תוצאה אריתמטית/לוגית או כתובת זיכרון.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>זכרון נתונים (Data Memory)</strong></td>
+                                <td><code>Read / Write</code></td>
+                                <td>משמש לשמירה (<code>sw</code>) וטעינה (<code>lw</code>) של נתוני התוכנית.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-3')">הצג דוגמא: מדוע זכרון הפקודות מוגדר כ-Read Only?</button>
+                </div>
+                <div id="ex2-3" class="panel panel-example">
+                    <p>במהלך ריצת התוכנית הרגילה המעבד רק <strong>קורא</strong> הוראות מתוך <code>Instruction Memory</code> ואינו משנה את קוד התוכנית עצמו (הפרדת הרווארד – Harvard Architecture). כתיבה אליו מתבצעת רק בשלב טעינת תוכנית חדשה לזיכרון ע"י מערכת ההפעלה.</p>
+                </div>
+            </section>
+
+            <!-- נושא 17 -->
+            <section id="topic-17" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">17. שלבי ביצוע הוראת מכונה (5 שלבים)</h2>
+                    <span class="objective-tag">שקופית 5</span>
+                </div>
+                <div class="theory-section">
+                    <p>כל הוראת מכונה עוברת דרך חמישה שלבים לוגיים מוגדרים (חלק מן הפקודות מדלגות בפועל על שלב 4 או שלב 5):</p>
+                    <ol>
+                        <li><strong>FETCH (שליפה):</strong> קרא הוראה מהזיכרון על פי הכתובת שמכיל ה-<code>PC</code> (הרגיסטר שמחזיק את הכתובת להוראה הנוכחית).</li>
+                        <li><strong>DECODE (פענוח):</strong> פענח את הפקודה (לפי שדה ה-<code>opcode</code>) וקרא את האוגרים הנחוצים מיחידת הרגיסטרים (אחד או שניים).</li>
+                        <li><strong>EXECUTE (ביצוע):</strong> בעזרת ה-<code>ALU</code>, חשב את התוצאה האריתמטית/לוגית, בצע השוואה, או חשב כתובת רצויה בזיכרון.</li>
+                        <li><strong>MEMORY (זיכרון):</strong> השתמש בתוצאת ה-<code>ALU</code> לביצוע גישה לזיכרון הנתונים במידת הצורך: טעינה לזיכרון (<code>Store</code>) או קריאה מהזיכרון (<code>Load</code>).</li>
+                        <li><strong>WRITE BACK (כתיבה חזרה):</strong> בצע במידת הצורך טעינה (כתיבה) של התוצאה הסופית חזרה לאוגר היעד.</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-4')">הצג דוגמא: אילו שלבים פעילים בכל סוג פקודה?</button>
+                </div>
+                <div id="ex2-4" class="panel panel-example">
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>סוג פקודה</th>
+                                <th>1. Fetch</th>
+                                <th>2. Decode</th>
+                                <th>3. Execute</th>
+                                <th>4. Memory</th>
+                                <th>5. Write Back</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>R-type</strong> (<code>add</code>)</td>
+                                <td>פעיל</td>
+                                <td>פעיל</td>
+                                <td>חישוב ב-ALU</td>
+                                <td><em>מדלג</em></td>
+                                <td>כתיבה לאוגר <code>rd</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Load</strong> (<code>lw</code>)</td>
+                                <td>פעיל</td>
+                                <td>פעיל</td>
+                                <td>חישוב כתובת</td>
+                                <td>קריאה מהזיכרון</td>
+                                <td>כתיבה לאוגר <code>rt</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Store</strong> (<code>sw</code>)</td>
+                                <td>פעיל</td>
+                                <td>פעיל</td>
+                                <td>חישוב כתובת</td>
+                                <td>כתיבה לזיכרון</td>
+                                <td><em>מדלג</em></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Branch</strong> (<code>beq</code>)</td>
+                                <td>פעיל</td>
+                                <td>פעיל</td>
+                                <td>השוואה + יעד</td>
+                                <td><em>מדלג</em></td>
+                                <td><em>מדלג</em></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= חלק ז' ================= -->
+
+            <!-- נושא 18 -->
+            <section id="topic-18" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">18. תזמון מחזור השעון: קריאה ובקרה מול כתיבה</h2>
+                    <span class="objective-tag">שקופית 6</span>
+                </div>
+                <div class="theory-section">
+                    <p>העיקרון המנחה בתזמון המעבד החד-מחזורי הוא: <strong>"במשך כל מחזור השעון קוראים, בסוף מחזור השעון כותבים"</strong>.</p>
+                    <ul>
+                        <li><strong>זמן מחזור (Cycle Time):</strong> פרק הזמן שבין עליית שעון אחת לעליית השעון הבאה.</li>
+                        <li><strong>עלייה של השעון (Rising Edge):</strong>
+                            <ul>
+                                <li><strong>קווי הבקרה:</strong> מיוצרים על פי השעון; כל עליית שעון משנה בעקבותיה את קווי הבקרה (אם נדרש עבור הפקודה החדשה).</li>
+                                <li><strong>דגימת ערכים:</strong> בעליית השעון נקרא הערך מכניסת הנתונים <code>D</code> ומושם ביציאה <code>Q</code>.</li>
+                                <li><strong>יציבות היציאה:</strong> היציאה <code>Q</code> תחזיק בערך זה לכל אורך מחזור השעון (כולל עד ירידת השעון, ועד עליית השעון הבאה).</li>
+                            </ul>
+                        </li>
+                        <li><strong>ירידה של השעון (Falling Edge):</strong> כתיבה תתבצע בירידת שעון (לאחר שכל האותות הצירופיים התייצבו).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-5')">הצג דוגמא: מדוע מפרידים בין זמן הקריאה לזמן הכתיבה?</button>
+                </div>
+                <div id="ex2-5" class="panel panel-example">
+                    <p>אם פקודה כמו <code>add $t0, $t0, $t1</code> קוראת את \(\$t0\) וכותבת אליו באותו מחזור שעון, כתיבה מוקדמת מדי תדרוס את הערך הישן של \(\$t0\) לפני שה-<code>ALU</code> יספיק לסיים את החיבור! ההמתנה לסוף המחזור / ירידת השעון מבטיחה שהקריאה והחישוב הושלמו במלואם לפני עדכון המצב.</p>
+                </div>
+            </section>
+
+            <!-- נושא 19 -->
+            <section id="topic-19" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">19. נתיב נתונים למחזור יחיד – יתרונות וחסרונות</h2>
+                    <span class="objective-tag">שקופית 8</span>
+                </div>
+                <div class="theory-section">
+                    <p>הגדרת נתיב נתונים למחזור יחיד (Single-Cycle Datapath) קובעת שכל ההוראות מתבצעות במחזור יחיד של השעון באורך \(T\) (מקצה חיובי אל קצה חיובי – <em>A single cycle of the clock</em>).</p>
+                    <ul>
+                        <li><strong>יתרון מרכזי:</strong> דרך מצוינת, פשוטה וברורה ללמוד ולהבין את אופן פעולתם של מעבדים (CPUs) ואת תכנון יחידת הבקרה.</li>
+                        <li><strong>חסרונות מרכזיים:</strong>
+                            <ul>
+                                <li><strong>מחזור שעון איטי:</strong> זמן המחזור \(T\) חייב להיות ארוך מספיק עבור הפקודה האיטית ביותר (לרוב <code>lw</code>, שמשתמשת בכל 5 השלבים), ולכן גם פקודות קצרות כמו <code>add</code> או <code>beq</code> נאלצות להמתין את מלוא הזמן.</li>
+                                <li><strong>הנחות חומרה לא מציאותיות:</strong> דרישה לשכפול רכיבים (כגון זיכרון פקודות וזיכרון נתונים נפרדים, ומספר מחברים במקביל) והנחה שכל הפעולות מסתיימות במחזור אחד.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-6')">הצג דוגמא: השפעת הפקודה האיטית על זמן המחזור</button>
+                </div>
+                <div id="ex2-6" class="panel panel-example">
+                    <p>נניח שזמני ההשהיה של הרכיבים הם: זיכרון (\(200\text{ps}\)), <code>ALU</code> (\(100\text{ps}\)), רגיסטרים (\(50\text{ps}\)).</p>
+                    <div class="math-block">
+                        $$T(\text{add}) = 200 + 50 + 100 + 50 = 400\text{ps}$$
+                        $$T(\text{lw}) = 200 + 50 + 100 + 200 + 50 = 600\text{ps}$$
+                    </div>
+                    <p>במעבד חד-מחזורי, אורך מחזור השעון \(T\) של המעבד כולו חייב להיקבע ל-\(600\text{ps}\), כך שבכל פקודת <code>add</code> מתבזבזים \(200\text{ps}\) ללא עבודה.</p>
+                </div>
+            </section>
+
+            <!-- נושא 20 -->
+            <section id="topic-20" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">20. ניתוח ביצוע פקודת R-format לדוגמה</h2>
+                    <span class="objective-tag">שקופית 9</span>
+                </div>
+                <div class="theory-section">
+                    <p>מעבד MIPS פשוט מבצע את כל הפעולות ב-<code>cycle</code> אחד ארוך של השעון. נבחן את פורמט ההוראה מסוג <strong>R-format</strong> (32 סיביות):</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>opcode (6)</th>
+                                <th>rs (5)</th>
+                                <th>rt (5)</th>
+                                <th>rd (5)</th>
+                                <th>shamt (5)</th>
+                                <th>funct (6)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>000000</code></td>
+                                <td><code>01001</code> ($9)</td>
+                                <td><code>01010</code> ($10)</td>
+                                <td><code>01000</code> ($8)</td>
+                                <td><code>00000</code> (0)</td>
+                                <td><code>100000</code> (add)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>רצף הפעולות בתוך מחזור השעון עבור <code>ADD $8, $9, $10</code> (סמנטיקה: \(\$8 = \$9 + \$10\)):</strong></p>
+                    <ol>
+                        <li><strong>Instruction Fetch (הבאת הפקודה):</strong> שליפת ההוראה הבאה מהזיכרון לפי ה-<code>PC</code> (קוד מכונה הקסדצימלי: <code>0x012A4020</code>).</li>
+                        <li><strong>Instruction Decode (פענוח הפקודה):</strong> פיענוח שדות הפקודה (<code>opcode=0</code>, <code>funct=32</code>) לזיהוי פעולת <code>ADD $8, $9, $10</code> והכנת מספרי האוגרים.</li>
+                        <li><strong>Operand Fetch (הבאת אופרנדים):</strong> שליפת ערכי הרגיסטרים <code>$9</code> ו-<code>$10</code> מתוך קובץ האוגרים.</li>
+                        <li><strong>Execute (ביצוע):</strong> חיבור תוכן אוגר <code>$9</code> עם תוכן אוגר <code>$10</code> באמצעות ה-<code>ALU</code>.</li>
+                        <li><strong>Result Store (אחסון התוצאה):</strong> כתיבת הסכום שהתקבל אל רגיסטר היעד <code>$8</code>.</li>
+                        <li><strong>Next Instruction (הפקודה הבאה):</strong> היערכות לשליפת ההוראה הבאה בתוכנית עוקבת (\(PC \leftarrow PC + 4\)).</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-7')">הצג דוגמא: אימות הקידוד ההקסדצימלי 0x012A4020</button>
+                </div>
+                <div id="ex2-7" class="panel panel-example">
+                    <p>נחבר את 32 הסיביות של השדות משמאל לימין ונחלק לרביעיות (Nibbles):</p>
+                    <div class="math-block">
+                        0000_0001_0010_1010_0100_0000_0010_0000<sub>2</sub> = 0x012A4020
+                    </div>
+                    <ul style="padding-right: 20px; margin-top: 6px;">
+                        <li><code>0000</code> = 0, <code>0001</code> = 1, <code>0010</code> = 2, <code>1010</code> = A</li>
+                        <li><code>0100</code> = 4, <code>0000</code> = 0, <code>0010</code> = 2, <code>0000</code> = 0</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 21 -->
+            <section id="topic-21" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">21. זיכרון פקודות נפרד לקריאה בלבד</h2>
+                    <span class="objective-tag">שקופית 10</span>
+                </div>
+                <div class="theory-section">
+                    <p>בארכיטקטורה החד-מחזורית אנו משתמשים ב<strong>זיכרון (מטמון) נפרד לפקודות ולנתונים</strong> (<code>Instruction Memory</code> ו-<code>Data Memory</code>):</p>
+                    <ul>
+                        <li><strong>ממשק זיכרון הפקודות:</strong>
+                            <ul>
+                                <li><strong>קלט (<code>Addr</code>):</strong> אפיק כתובת ברוחב <strong>32 ביט</strong> המגיע מה-<code>PC</code>.</li>
+                                <li><strong>פלט (<code>Data</code>):</strong> אפיק נתונים (מילת הפקודה) ברוחב <strong>32 ביט</strong>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>התנהגות הקריאה:</strong> הקריאות הן מורכבות – מכניסים כתובת יציבה לקלט (<code>Addr</code>), ולאחר זמן השהיה קצר (Access Time) מופיע המידע המתאים (הפקודה) על הפלט (<code>Data</code>).</li>
+                        <li><strong>הנחת עבודה:</strong> טעינת התוכנית לזיכרון אינה מענייננו בשלב תכנון מסלול הנתונים (אנו מתייחסים לזיכרון הפקודות כ-Read-Only בזמן ריצה).</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex2-8')">הצג דוגמא: מדוע חייבים להפריד בין Instruction Memory ל-Data Memory?</button>
+                </div>
+                <div id="ex2-8" class="panel panel-example">
+                    <p>במחזור שעון יחיד של פקודת <code>lw</code> או <code>sw</code>, המעבד חייב <strong>לקרוא פקודה</strong> מן הזיכרון (בשלב Fetch) וגם <strong>לקרוא/לכתוב נתון</strong> בזיכרון (בשלב Memory) בתוך אותו מחזור שעון. אילו היה קיים רכיב זיכרון יחיד עם פורט גישה אחד, לא ניתן היה לבצע שתי גישות שונות באותו מחזור.</p>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.toggle('open');
+            }
+        }
+    </script>
+</body>
+</html>

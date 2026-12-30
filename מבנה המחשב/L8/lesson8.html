@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבנה המחשב - סיכום מקיף (קווי בקרה חד-מחזוריים ומעבד רב-מחזורי Multi-cycle MIPS)</title>
+    <!-- MathJax Support for LaTeX equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 290px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtopics-nav li.section-divider {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            background-color: rgba(127, 140, 141, 0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92rem;
+            margin: 10px 0;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .code-block {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: rgba(127, 140, 141, 0.15);
+            padding: 2px 5px;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>מבנה המחשב - סיכום מקיף</h1>
+        <h2>המשך הרצאה 5 והרצאה מס' 6: יחידת הבקרה החד-מחזורית ומעבד MIPS בארכיטקטורת Multi-cycle</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li class="section-divider">חלק א': יחידת הבקרה במעבד חד-מחזורי</li>
+                <li><a href="#topic-1">1. מהות בקרת מחזור יחיד (Single Cycle Control)</a></li>
+                <li><a href="#topic-2">2. קווי הבקרה המרכזיים ומצבי הפעולה שלהם</a></li>
+                <li><a href="#topic-3">3. Main Control ו-ALU Control (לוגיקה וטבלאות אמת)</a></li>
+                <li><a href="#topic-4">4. פקודת Jump ואופרטורי הזזה (Shift Left / Right)</a></li>
+                <li><a href="#topic-5">5. Sign Extension מול Zero Extension ודוגמאות</a></li>
+
+                <li class="section-divider">חלק ב': מעבר לארכיטקטורת Multi-cycle</li>
+                <li><a href="#topic-6">6. ניתוח ביצועים: מדוע נדרש מעבד רב-מחזורי?</a></li>
+                <li><a href="#topic-7">7. עקרונות הגישה הרב-מחזורית ו-5 שלבי הביצוע</a></li>
+                <li><a href="#topic-8">8. רגיסטרי ביניים, תזמון והתמורות בחומרה</a></li>
+
+                <li class="section-divider">חלק ג': רכיבים ואותות בקרה ב-Multi-cycle</li>
+                <li><a href="#topic-9">9. רכיבי מסלול הנתונים הרב-מחזורי ובוררים</a></li>
+                <li><a href="#topic-10">10. אותות הבקרה לכתיבה ולניתוב (PC, Memory, IR, Reg)</a></li>
+                <li><a href="#topic-11">11. אותות הבקרה ל-ALU, קפיצות (PCSource) ויחידת הבקרה</a></li>
+
+                <li class="section-divider">חלק ד': תרגול ובקרה עצמית מהשיעור</li>
+                <li><a href="#topic-12">12. תרגילים ופתרונות מלאים לסיכום</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- ================= חלק א' ================= -->
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. מהות בקרת מחזור יחיד (Single Cycle Control)</h2>
+                    <span class="objective-tag">שקופיות 81-83</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד חד-מחזורי (Single-cycle), כל פקודה מבוצעת מתחילתה ועד סופה בתוך מחזור שעון בודד. לכן יחידת הבקרה היא <strong>לוגיקה צירופית בלבד (Combinational Logic — Only Gates, No Flip Flops)</strong> ללא פליפ-פלופים או זיכרון מצבים פנימי:</p>
+                    <ul>
+                        <li><strong>קלט ליחידת הבקרה:</strong> שדות הפקודה היוצאים מזיכרון הפקודות (<code>Instr Mem</code>), ובראשם 6 סיביות ה-<code>opcode</code> (ביטים <code>31:26</code>) וכן שדה <code>funct</code> (ביטים <code>5:0</code>) עבור <code>ALU control</code>, ודגל <code>Zero</code> מה-<code>ALU</code> לצורך קפיצה מותנית.</li>
+                        <li><strong>תפקיד יחידת הבקרה:</strong> להמיר את קידוד הפקודה לאותות בקרה הקובעים את הבחירה בכל המרבבים (<code>MUX</code>), מאפשרים או חוסמים כתיבה לאוגרים ולזיכרון, ומגדירים את פעולת ה-<code>ALU</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. קווי הבקרה המרכזיים ומצבי הפעולה שלהם</h2>
+                    <span class="objective-tag">שקופיות 83-92</span>
+                </div>
+                <div class="theory-section">
+                    <p>סקירה מפורטת של קווי הבקרה היוצאים מיחידת הבקרה הראשית במעבד חד-מחזורי ומשמעות הערכים <code>0</code> ו-<code>1</code> בכל קו:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>קו בקרה</th>
+                                <th>משמעות במצב <code>0</code></th>
+                                <th>משמעות במצב <code>1</code></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>RegDst</code></td>
+                                <td>רגיסטר היעד לכתיבה מגיע משדה <code>rt</code> (ביטים <code>20-16</code>, כגון <code>lw</code>)</td>
+                                <td>רגיסטר היעד לכתיבה מגיע משדה <code>rd</code> (ביטים <code>15-11</code>, ב-<code>R-type</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>Branch</code></td>
+                                <td>ה-<code>PC</code> מקבל <code>PC + 4</code> (אין קפיצה מותנית)</td>
+                                <td>אם מתקיים <code>Zero = 1</code>, ה-<code>PC</code> מקבל את כתובת היעד מה-<code>Adder</code> השני</td>
+                            </tr>
+                            <tr>
+                                <td><code>MemRead</code></td>
+                                <td>אין קריאה מזיכרון הנתונים</td>
+                                <td>מתבצעת קריאה מזיכרון הנתונים (כגון <code>lw</code>, <code>lb</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>MemtoReg</code></td>
+                                <td>הערך הנכתב ליחידת הרגיסטרים מגיע מפלט ה-<code>ALU</code></td>
+                                <td>הערך הנכתב ליחידת הרגיסטרים מגיע מהזיכרון הראשי (<code>Data memory</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>MemWrite</code></td>
+                                <td>אין כתיבה לזיכרון הנתונים</td>
+                                <td>תוכן הזיכרון בכתובת <code>Write address</code> מוחלף בערך שב-<code>Write data</code> (<code>sw</code>, <code>sb</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>ALUSrc</code></td>
+                                <td>האופרנד השני של ה-<code>ALU</code> מגיע מיחידת הרגיסטרים (<code>Read data 2</code> / <code>rt</code>)</td>
+                                <td>האופרנד השני הוא 16 הביטים התחתונים לאחר <code>sign extend</code> (<code>imm</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>RegWrite</code></td>
+                                <td>אין כתיבה ליחידת הרגיסטרים</td>
+                                <td>הערך שבכניסת <code>Write data</code> נרשם באוגר שמספרו ב-<code>Write register</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>Jump</code></td>
+                                <td>ממשיכים במסלול הרגיל (<code>PC + 4</code> או <code>Branch</code>)</td>
+                                <td>קפיצה בלתי מותנית לכתובת הקפיצה של פקודת <code>J</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. Main Control ו-ALU Control (לוגיקה וטבלאות אמת)</h2>
+                    <span class="objective-tag">שקופיות 88, 93-94</span>
+                </div>
+                <div class="theory-section">
+                    <p>הבקרה מחולקת לשתי רמות: <strong>Main Control</strong> (המפענחת את 6 סיביות ה-<code>opcode</code>: <code>Op5..Op0</code> באמצעות שערי <code>AND</code> ו-<code>OR</code>) ו-<strong>ALU Control</strong> (המקבלת 2 סיביות <code>ALUOp1, ALUOp0</code> מהבקרה הראשית ו-6 סיביות משדה <code>funct</code>):</p>
+                    <ul>
+                        <li><strong>טבלת האמת של <code>Main Control</code> (<code>X</code> מסמן Don't Care):</strong>
+                            <table class="num-table">
+                                <thead>
+                                    <tr>
+                                        <th>Instruction</th>
+                                        <th>RegDst</th>
+                                        <th>ALUSrc</th>
+                                        <th>MemtoReg</th>
+                                        <th>RegWrite</th>
+                                        <th>MemRead</th>
+                                        <th>MemWrite</th>
+                                        <th>Branch</th>
+                                        <th>ALUOp1</th>
+                                        <th>ALUOp0</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>R-format</strong></td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>lw</strong></td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>sw</strong></td>
+                                        <td>X</td>
+                                        <td>1</td>
+                                        <td>X</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>beq</strong></td>
+                                        <td>X</td>
+                                        <td>0</td>
+                                        <td>X</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                        <li><strong>פעולת יחידת <code>ALU Control</code> (מוציאה קוד בן 3 ביטים אל ה-<code>ALU</code>):</strong>
+                            <ul>
+                                <li><code>ALUOp = 00</code> (פקודות <code>lw</code>, <code>sw</code>): פעולת חיבור (<code>010</code> — <code>add</code>) לחישוב כתובת.</li>
+                                <li><code>ALUOp = 01</code> (פקודת <code>beq</code>): פעולת חיסור (<code>110</code> — <code>subtract</code>) לבדיקת שוויון דרך <code>Zero</code>.</li>
+                                <li><code>ALUOp = 10</code> (פקודות <code>R-type</code>): שדה <code>funct</code> (<code>F5..F0</code>) קובע את הפעולה: <code>000</code> (<code>AND</code>), <code>001</code> (<code>OR</code>), <code>010</code> (<code>add</code>), <code>110</code> (<code>subtract</code>), או <code>111</code> (<code>set-on-less-than</code>).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. פקודת Jump ואופרטורי הזזה (Shift Left / Right)</h2>
+                    <span class="objective-tag">שקופיות 95-98</span>
+                </div>
+                <div class="theory-section">
+                    <p>פקודת קפיצה בלתי מותנית <code>J</code> (פורמט J-type) מכילה 6 ביטי <code>opcode</code> ו-<strong>26 ביטים</strong> של כתובת יעד במילים. כדי להפוך אותם לכתובת מלאה של <strong>32 ביט</strong> בבתים, משרשרים שלושה חלקים:</p>
+                    <div class="math-block">
+                        $$\text{Jump Address}_{32} = (\text{PC}+4)[31:28] \;\|\; \text{Instruction}[25:0] \;\|\; 00_2$$
+                    </div>
+                    <ul>
+                        <li><strong>הזזה שמאלה ב-2 (<code>Shift-left-2</code>):</strong> מוסיפים שני אפסים (<code>00</code>) מימין ל-26 ביטי הפקודה (הכפלה ב-4 להמרה ממילים לבתים) ומתקבלים 28 ביטי ה-LSB.</li>
+                        <li><strong>השלמת 4 ביטי ה-MSB:</strong> לוקחים את 4 הביטים העליונים של <code>PC + 4</code> (ביטים <code>31:28</code>) ומשרשרים משמאל.</li>
+                        <li><strong>תוספת בחומרה:</strong> מתווסף קו בקרה <code>Jump</code> ומרבב (<code>MUX</code>) נוסף הבוחר בין כתובת ה-<code>Jump</code> לבין האלטרנטיבה המגיעה ממסלול <code>PC+4</code> / <code>Branch</code>.</li>
+                        <li><strong>תזכורת אופרטורי הזזה (Shifts):</strong>
+                            <ul>
+                                <li><code>Shift right operator (x >> n)</code>: מזיז את הביטים \(n\) מקומות ימינה, מוסיף \(n\) אפסים משמאל ומחלק את המספר ב-\(2^n\) (עיגול כלפי מטה). לדוגמה עבור \(x = 90 = 01011010_2\): \(x \gg 1 = 00101101_2 = 45\), ו-\(x \gg 2 = 00010110_2 = 22\).</li>
+                                <li><code>Shift left operator (x << n)</code>: מזיז את הביטים \(n\) מקומות שמאלה, מוסיף \(n\) אפסים מימין ומכפיל את המספר ב-\(2^n\). לדוגמה עבור \(x = 90\): \(x \ll 1 = 10110100_2 = 180\), ו-\(x \ll 2 = 11010000_2 = 360\).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex4')">הצג דוגמא: בניית כתובת קפיצה בפקודת J מהמצגת</button>
+                </div>
+                <div id="ex4" class="panel panel-example">
+                    <p>נתונה פקודה <code>J</code> שבה 26 הביטים הם <code>101...101111011</code>, וכתובת הפקודה הבאה (<code>PC + 4</code>) היא <code>0110...111101111</code>:</p>
+                    <ol style="padding-right: 20px; margin-top: 6px;">
+                        <li><strong>כתובת קפיצה במילים (26 ביט):</strong> <code>101...101111011</code></li>
+                        <li><strong>כתובת קפיצה בבתים (28 ביט, לאחר הוספת <code>00</code> מימין):</strong> <code>101...10111101100</code></li>
+                        <li><strong>תוספת 4 ביטים עליונים מ-<code>PC + 4</code> משמאל (<code>0110</code>):</strong> <code>0110101...10111101100</code> (סה"כ 32 ביט).</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. Sign Extension מול Zero Extension ודוגמאות</h2>
+                    <span class="objective-tag">שקופיות 99-105</span>
+                </div>
+                <div class="theory-section">
+                    <p>בפקודות מסוג <strong>I-format</strong> (ביטים <code>31:26</code> = <code>op</code>, ביטים <code>25:21</code> = <code>rs</code>, ביטים <code>20:16</code> = <code>rt</code>, ביטים <code>15:0</code> = <code>Immediate</code>) יש להרחיב את השדה המיידי מ-16 סיביות ל-<strong>32 סיביות</strong> כדי שיתאים לאורך הנתון מהאוגר <code>rs</code>:</p>
+                    <ul>
+                        <li><strong><code>Zero Extension</code> (הרחבת אפסים):</strong> ממלא את כל 16 הסיביות המובילות (השמאליות) באפסים (<code>0</code>). משמש בפקודות לוגיות כגון <code>ori</code> (<code>opcode = 001101</code>).</li>
+                        <li><strong><code>Sign Extension</code> (הרחבת סימן):</strong> מעתיק ("מורח") את הסיבית המובילה (ה-MSB, סיבית הסימן) על פני כל 16 הסיביות החדשות משמאל:
+                            <ul>
+                                <li>אם המספר אינו שלילי (<code>MSB = 0</code>) &larr; ממלאים באפסים (<code>0</code>).</li>
+                                <li>אם המספר שלילי (<code>MSB = 1</code>) &larr; ממלאים באחדים (<code>1</code>), וכך נשמר ערכו המדויק בשיטת המשלים ל-2 (משמש ב-<code>addi</code>, <code>lw</code>, <code>sw</code>, <code>beq</code>).</li>
+                            </ul>
+                        </li>
+                        <li><strong>סיכום החלק החד-מחזורי (שקופית 105):</strong> נתיב הנתונים ב-MIPS הוא ברוחב 32 ביט וכולל זיכרונות מופרדים לפקודות ולנתונים, <code>ALU</code> ומספר מחברים (<code>Adders</code>) ומרבבים; יחידת הבקרה הצירופית מפיקה 10 אותות בקרה המווסתים את פעולתו.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('ex5')">הצג דוגמא: הרחבת 8 ל-16 ביט וביצוע ori, addi ו-lw</button>
+                </div>
+                <div id="ex5" class="panel panel-example">
+                    <p><strong>1. הרחבת סימן מ-8 ל-16 ביט:</strong></p>
+                    <ul>
+                        <li><code>10000010</code> (<code>MSB = 1</code>) &rarr; <code>1111111110000010</code></li>
+                        <li><code>01111110</code> (<code>MSB = 0</code>) &rarr; <code>0000000001111110</code></li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>2. דוגמת Zero Extension — <code>ori $16, $17, 45</code>:</strong></p>
+                    <ul>
+                        <li><code>$17</code> = <code>00010101 01111011 01010000 01010101</code></li>
+                        <li><code>imm = 45</code> עובר הרחבת אפסים ל-<code>00000000 00000000 00000000 00101101</code>.</li>
+                        <li>מבוצע <code>OR</code> ביט-ביט: 16 הביטים העליונים של <code>$16</code> נשארים זהים ל-<code>$17</code>, והתחתונים מתעדכנים ל-<code>01111101</code>.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>3. דוגמת Sign Extension — <code>addi $17, $17, -1</code> ו-<code>lw rt, value(rs)</code>:</strong></p>
+                    <ul>
+                        <li>ב-<code>addi $17, $17, -1</code>: הקבוע <code>-1</code> (<code>11111111 11111111</code>) עובר הרחבת סימן ל-32 אחדים ומתחבר ל-<code>$17</code> (מקטין את הערך ב-1).</li>
+                        <li>ב-<code>lw rt, value(rs)</code>: הכתובת בזיכרון מחושבת ע"י \(\text{rs}[31:0] + \text{sign-extend}(\text{value}[15:0])\).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ב' ================= -->
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. ניתוח ביצועים: מדוע נדרש מעבד רב-מחזורי?</h2>
+                    <span class="objective-tag">הרצאה 6: שקופיות 1-5</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד חד-מחזורי, אורך מחזור השעון חייב להיות קבוע ולהתאים לפקודה האיטית ביותר. בהינתן זמני ההשהיה הבאים: <code>Memory Unit = 2 ns</code>, <code>ALU and Adders = 2 ns</code>, ו-<code>Register file (Read or Write) = 1 ns</code>:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>סוג פקודה (Class)</th>
+                                <th>Fetch</th>
+                                <th>Decode</th>
+                                <th>ALU</th>
+                                <th>Memory</th>
+                                <th>Write Back</th>
+                                <th>סה"כ זמן נדרש</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>R-format</strong></td>
+                                <td>2 ns</td>
+                                <td>1 ns</td>
+                                <td>2 ns</td>
+                                <td>0</td>
+                                <td>1 ns</td>
+                                <td><strong>6 ns</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>LW</strong></td>
+                                <td>2 ns</td>
+                                <td>1 ns</td>
+                                <td>2 ns</td>
+                                <td>2 ns</td>
+                                <td>1 ns</td>
+                                <td><strong>8 ns</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>SW</strong></td>
+                                <td>2 ns</td>
+                                <td>1 ns</td>
+                                <td>2 ns</td>
+                                <td>2 ns</td>
+                                <td>0</td>
+                                <td><strong>7 ns</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Branch</strong></td>
+                                <td>2 ns</td>
+                                <td>1 ns</td>
+                                <td>2 ns</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td><strong>5 ns</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jump</strong></td>
+                                <td>2 ns</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td><strong>2 ns</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ul>
+                        <li><strong>הבעיה בחד-מחזורי:</strong> מחזור השעון נקבע ל-<strong><code>8 ns</code></strong> (כזמן של <code>LW</code>), ולכן גם פקודת <code>Jump</code> (שצריכה <code>2 ns</code>) מבזבזת <code>8 ns</code>.</li>
+                        <li><strong>חישוב תיאורטי לשעון באורך משתנה:</strong> עבור תוכנית עם תערובת פקודות של \(44\%\) <code>R-type</code>, \(24\%\) <code>LW</code>, \(12\%\) <code>SW</code>, \(18\%\) <code>BRANCH</code> ו-\(2\%\) <code>JUMP</code>:
+                            <div class="math-block">
+                                $$T_{\text{avg}} = 8 \cdot 0.24 + 7 \cdot 0.12 + 6 \cdot 0.44 + 5 \cdot 0.18 + 2 \cdot 0.02 = 6.3\text{ ns}$$
+                            </div>
+                            <div class="math-block">
+                                $$\text{Speedup} = \frac{\text{EXE}_{\text{Single cycle}}}{\text{EXE}_{\text{Variable}}} = \frac{8}{6.3} \approx 1.27$$
+                            </div>
+                        </li>
+                        <li><strong>המסקנה ההנדסית:</strong> בניית שעון באורך משתנה מסובכת מדי חומרתית. הפתרון המעשי הוא <strong>שעון קבוע וקצר, כאשר כל פקודה לוקחת מספר משתנה של מחזורי שעון (<code>cycles</code>)</strong>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. עקרונות הגישה הרב-מחזורית ו-5 שלבי הביצוע</h2>
+                    <span class="objective-tag">הרצאה 6: שקופיות 6-11</span>
+                </div>
+                <div class="theory-section">
+                    <p>ארכיטקטורת <strong>Multi-cycle</strong> מבוססת על שתי מטרות: <strong>חיסכון בזמן</strong> (כל פקודה צורכת רק את מספר מחזורי השעון הנחוצים לה) ו<strong>חיסכון ברכיבים</strong> (שימוש חוזר באותה יחידה פונקציונלית בשלבים שונים של הפקודה, כגון זיכרון מאוחד ו-<code>ALU</code> יחיד). הפקודה מחולקת לעד 5 שלבים מאוזנים:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>שלב (Step)</th>
+                                <th>R-type instructions</th>
+                                <th>Memory reference (lw / sw)</th>
+                                <th>Branches (beq)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1. Instruction fetch</strong></td>
+                                <td colspan="3">\(\text{IR} = \text{Memory}[\text{PC}]; \quad \text{PC} = \text{PC} + 4\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. Instruction decode / register fetch</strong></td>
+                                <td colspan="3">\(A = \text{Registers}[\text{IR}[25\text{-}21]]; \quad B = \text{Registers}[\text{IR}[20\text{-}16]]; \quad \text{Target} = \text{PC} + (\text{sign-extend}(\text{IR}[15\text{-}0]) \ll 2)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. Execution / address / branch</strong></td>
+                                <td>\(\text{ALUResult} = A \;\text{op}\; B\)</td>
+                                <td>\(\text{ALUResult} = A + \text{sign-extend}(\text{IR}[15\text{-}0])\)</td>
+                                <td><span dir="rtl">אם</span> \(A == B\) <span dir="rtl">אז</span> \(\text{PC} = \text{Target}\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. Memory access / R-type completion</strong></td>
+                                <td><span dir="rtl">(עובר לשלב 5)</span></td>
+                                <td><code>lw</code>: \(\text{MDR} = \text{Memory}[\text{ALUResult}]\)<br><code>sw</code>: \(\text{Memory}[\text{ALUResult}] = B\)</td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5. Write-back</strong></td>
+                                <td>\(\text{Reg}[\text{IR}[15\text{-}11]] = \text{ALUResult}\)</td>
+                                <td><code>lw</code>: \(\text{Reg}[\text{IR}[20\text{-}16]] = \text{MDR}\)</td>
+                                <td>—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <ul>
+                        <li><strong>מספר מחזורי השעון לכל פקודה:</strong> <code>Load</code> = <strong>5</strong> מחזורים; <code>R-Type</code> = <strong>4</strong> מחזורים; <code>Store</code> = <strong>4</strong> מחזורים; <code>Branch</code> = <strong>3</strong> מחזורים; <code>Jump</code> = <strong>3</strong> מחזורים.</li>
+                        <li><strong>שינוי באופי הבקרה:</strong> בניגוד לבקר הצירופי של החד-מחזורי, כאן נדרש <strong>בקר <code>FSM</code> (מכונת מצבים סופית)</strong> המתוכנן באמצעות דיאגרמת מצבים.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 8 -->
+            <section id="topic-8" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">8. רגיסטרי ביניים, תזמון והתמורות בחומרה</h2>
+                    <span class="objective-tag">הרצאה 6: שקופיות 12-18</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי להעביר נתונים משלב לשלב בין מחזורי השעון, מוסיפים למסלול הנתונים <strong>רגיסטרים פנימיים של ערכי ביניים</strong> הסמויים מפני המתכנת (בניגוד ל-<code>Register File</code> ול-<code>PC</code> הגלויים למתכנת ושומרים מידע בין פקודות שונות):</p>
+                    <ul>
+                        <li><strong>אוגר הפקודה (<code>Instruction Register — IR</code>):</strong> שומר את הפקודה שנקראה מהזיכרון לאורך כל מחזורי ביצועה (בעל אות אפשרור כתיבה <code>IRWrite</code>).</li>
+                        <li><strong>אוגר נתוני הזיכרון (<code>Memory Data Register — MDR</code>):</strong> שומר את המילה שנקראה מהזיכרון בשלב 4 עבור שלב 5 (<code>lw</code>).</li>
+                        <li><strong>אוגרי הכניסה ל-ALU (<code>A</code> ו-<code>B</code>):</strong> שומרים את ערכי הרגיסטרים <code>rs</code> ו-<code>rt</code> שנקראו בשלב 2.</li>
+                        <li><strong>אוגר פלט ה-ALU (<code>ALUOut</code>):</strong> שומר את תוצאת ה-<code>ALU</code> למחזור הבא.</li>
+                        <li><strong>כלל העדכון של האוגרים (שקופית 18):</strong> רק ל-<code>PC</code> ולאוגר הפקודה (<code>IR</code>) יש אותות אפשרור כתיבה (<code>Write Enable</code>). שאר אוגרי הביניים (<code>A</code>, <code>B</code>, <code>ALUOut</code>, <code>MDR</code>) דוגמים נתונים בכל מחזור שעון עבור המחזור העוקב.</li>
+                        <li><strong>מאזן החומרה:</strong> חוסכים בזיכרון (זיכרון יחיד משותף לפקודות ולנתונים) וב-<code>ALU</code> (יחידה אחת לכל החישובים), ומשלמים בתוספת אוגרי ביניים ובוררים (<code>MUX</code>) נוספים.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ג' ================= -->
+
+            <!-- נושא 9 -->
+            <section id="topic-9" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">9. רכיבי מסלול הנתונים הרב-מחזורי ובוררים</h2>
+                    <span class="objective-tag">הרצאה 6: שקופיות 19-33</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד הרב-מחזורי הרכיבים המרכזיים משרתים מספר שלבים בעזרת מרבבים המנתבים את הקלטים הנכונים בכל מחזור:</p>
+                    <ul>
+                        <li><strong>זיכרון מאוחד (<code>Memory</code>):</strong> מחזיק הן את פקודות התוכנית והן את הנתונים (משתנים ומערכים). מרבב <strong><code>IorD</code></strong> קובע האם הכתובת הנכנסת לזיכרון מגיעה מ-<code>PC</code> (לשליפת פקודה) או מ-<code>ALUOut</code> (לגישה לנתונים).</li>
+                        <li><strong>יחידת הרגיסטרים (<code>Registers</code>):</strong> 32 רגיסטרים בני 32 סיביות. מרבב <strong><code>RegDst</code></strong> בוחר האם רגיסטר היעד לכתיבה הוא <code>rt</code> (ביטים <code>20-16</code>) או <code>rd</code> (ביטים <code>15-11</code>), ומרבב <strong><code>MemtoReg</code></strong> בוחר האם הנתון לכתיבה מגיע מ-<code>ALUOut</code> או מ-<code>MDR</code>.</li>
+                        <li><strong><code>Sign Extend</code> ו-<code>Shift Left 2</code>:</strong> הרחבת קבוע מ-16 ל-32 סיביות והזזה שמאלה ב-2 (הכפלה ב-4) לחישוב כתובות קפיצה יחסיות או כתובת <code>Jump</code>.</li>
+                        <li><strong><code>ALU</code> ובוררי הכניסות שלו:</strong> מרבב <strong><code>ALUSelA</code></strong> בוחר לרגל A בין <code>PC</code> לבין אוגר <code>A</code> (<code>rs</code>); מרבב <strong><code>ALUSelB</code></strong> בוחר לרגל B בין אוגר <code>B</code> (<code>rt</code>), הקבוע <code>4</code>, <code>sign-extend(imm)</code>, או <code>sign-extend(imm) << 2</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 10 -->
+            <section id="topic-10" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">10. אותות הבקרה לכתיבה ולניתוב (PC, Memory, IR, Reg)</h2>
+                    <span class="objective-tag">הרצאה 6: שקופיות 34-42</span>
+                </div>
+                <div class="theory-section">
+                    <p>יחידת הבקרה מקבלת את 6 סיביות ה-<code>Op</code> (ביטים <code>31-26</code> של <code>IR</code>) ומפיקה את אותות הכתיבה והניתוב הבאים:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>אות בקרה</th>
+                                <th>תפקיד והשפעה לפי הערך הלוגי</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>PCWrite</code></td>
+                                <td><strong>0:</strong> אין השפעה &nbsp;|&nbsp; <strong>1:</strong> כתיבה ל-<code>PC</code> מהמקור שנקבע ב-<code>PCSource</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>PCWriteCond</code></td>
+                                <td><strong>0:</strong> אין השפעה &nbsp;|&nbsp; <strong>1:</strong> כתיבה ל-<code>PC</code> מתבצעת אם חזר <code>Zero = 1</code> מה-<code>ALU</code> (תנאי <code>branch</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>IorD</code></td>
+                                <td><strong>0:</strong> כתובת <code>PC</code> מסופקת לזיכרון &nbsp;|&nbsp; <strong>1:</strong> תוצאת <code>ALUOut</code> מסופקת לזיכרון</td>
+                            </tr>
+                            <tr>
+                                <td><code>MemRead</code> / <code>MemWrite</code></td>
+                                <td>מאפשרים קריאה מן הזיכרון הראשי (<code>MemRead=1</code>) או כתיבה לכתובת <code>Write address</code> (<code>MemWrite=1</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>IRWrite</code></td>
+                                <td><strong>0:</strong> אין השפעה &nbsp;|&nbsp; <strong>1:</strong> הפקודה שנקראה מיחידת הזיכרון נכתבת לתוך <code>Instruction Register</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>MemtoReg</code></td>
+                                <td><strong>0:</strong> הנתון לכתיבה לרגיסטרים מגיע מה-<code>ALU</code> (<code>ALUOut</code>) &nbsp;|&nbsp; <strong>1:</strong> מגיע מהזיכרון הראשי (<code>MDR</code>)</td>
+                            </tr>
+                            <tr>
+                                <td><code>RegDst</code></td>
+                                <td><strong>0:</strong> רגיסטר היעד מגיע משדה <code>rt</code> &nbsp;|&nbsp; <strong>1:</strong> רגיסטר היעד מגיע משדה <code>rd</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>RegWrite</code></td>
+                                <td><strong>0:</strong> אין השפעה &nbsp;|&nbsp; <strong>1:</strong> הערך שבכניסת <code>Write Data</code> נכתב לרגיסטר היעד</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 11 -->
+            <section id="topic-11" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">11. אותות הבקרה ל-ALU, קפיצות (PCSource) ויחידת הבקרה</h2>
+                    <span class="objective-tag">הרצאה 6: שקופיות 43-49</span>
+                </div>
+                <div class="theory-section">
+                    <p>השלמת אותות הבקרה של ה-<code>ALU</code>, מסלול ה-<code>PCSource</code> והמבנה הפנימי של יחידת הבקרה (<code>Control Unit</code>):</p>
+                    <ul>
+                        <li><strong>בוררי הכניסות ל-ALU:</strong>
+                            <ul>
+                                <li><code>ALUSelA</code> (1 ביט): <code>0</code> = מונה התוכנית (<code>PC</code>); <code>1</code> = אוגר <code>rs</code> (<code>A</code>).</li>
+                                <li><code>ALUSelB</code> (2 ביטים): <code>00</code> = אוגר <code>rt</code> (<code>B</code>); <code>01</code> = הקבוע <code>4</code>; <code>10</code> = 16 הסיביות התחתונות לאחר <code>sign-extend</code>; <code>11</code> = 16 הסיביות התחתונות לאחר <code>sign-extend</code> ו-<code>Shift left 2</code> (הכפלה ב-4).</li>
+                            </ul>
+                        </li>
+                        <li><strong>בקרת פעולת ה-ALU (<code>ALUOp</code>, 2 ביטים):</strong>
+                            <ul>
+                                <li><code>00</code>: חיבור (<code>add</code>); <code>01</code>: חיסור (<code>subtract</code>); <code>10</code>: שדה <code>funct</code> קובע את הפעולה; <code>11</code>: אין פעולה מוגדרת.</li>
+                            </ul>
+                        </li>
+                        <li><strong><code>TargetWrite</code> ו-<code>PCSource</code> (2 ביטים):</strong>
+                            <ul>
+                                <li><code>TargetWrite</code>: כאשר <code>1</code>, תוצאת ה-<code>ALU</code> נכתבת לרכיב הזיכרון <code>Target</code> (בגרסת הדיאגרמה עם רגיסטר <code>Target</code>).</li>
+                                <li><code>PCSource = 00</code>: תוצאת ה-<code>ALU</code> הישירה (<code>PC + 4</code>) נשלחת לכתיבה ב-<code>PC</code>.</li>
+                                <li><code>PCSource = 01</code>: הערך השמור ב-<code>ALUOut</code> / <code>Target</code> (כתובת <code>Branch</code>) נשלח ל-<code>PC</code>.</li>
+                                <li><code>PCSource = 10</code>: כתובת ה-<code>Jump</code> המלאה \(\text{PC}[31\text{-}28] \;\|\; (\text{IR}[25\text{-}0] \ll 2)\) נשלחת ל-<code>PC</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>מבנה יחידת הבקרה (<code>Control Unit</code>, שקופית 49):</strong> מורכבת מ-<strong><code>Main Controller (FSM)</code></strong> המקבל <code>Opcode 5:0</code> ומפיק את אותות ה-<code>Multiplexer Selects</code> (<code>MemtoReg</code>, <code>RegDst</code>, <code>IorD</code>, <code>PCSrc</code>, <code>ALUSrcB 1:0</code>, <code>ALUSrcA</code>), אותות ה-<code>Register Enables</code> (<code>IRWrite</code>, <code>MemWrite</code>, <code>PCWrite</code>, <code>Branch</code>, <code>RegWrite</code>) ואת <code>ALUOp 1:0</code>; ומ-<strong><code>ALU Decoder</code></strong> המקבל את <code>ALUOp 1:0</code> ואת <code>Funct 5:0</code> ומפיק את <code>ALUControl 2:0</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ד' ================= -->
+
+            <!-- נושא 12 -->
+            <section id="topic-12" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">12. תרגילים ופתרונות מלאים לסיכום</h2>
+                    <span class="objective-tag">תרגול מסכם</span>
+                </div>
+                <div class="theory-section">
+                    <p>פתור את שלוש השאלות הבאות כדי לוודא שליטה מלאה בחומר שלמדנו בשיעור:</p>
+                    <ol>
+                        <li><strong>תרגיל 1 (השוואת ביצועים — Single-cycle מול Multi-cycle):</strong> נתונה תוכנית בת \(1,000\) פקודות המורכבת מ-\(50\%\) פקודות <code>R-type</code>, \(20\%\) פקודות <code>Load</code>, \(10\%\) פקודות <code>Store</code>, ו-\(20\%\) פקודות <code>Branch</code>.
+                            <ul>
+                                <li>א. מהו זמן הריצה הכולל במעבד <strong>חד-מחזורי</strong> שבו אורך מחזור השעון הוא \(8\text{ ns}\)?</li>
+                                <li>ב. מהו זמן הריצה הכולל במעבד <strong>רב-מחזורי</strong> שבו אורך כל מחזור שעון הוא \(2\text{ ns}\) (בהתאם למספר המחזורים של כל פקודה מהמצגת)?</li>
+                            </ul>
+                        </li>
+                        <li><strong>תרגיל 2 (הרכבת כתובת Jump ב-MIPS):</strong> נתון מונה תוכנית נוכחי \(\text{PC} = \text{0x40001004}\), והפקודה הנמצאת בכתובת זו היא פקודת קפיצה <code>j target</code> שבה 26 הסיביות התחתונות הן \(\text{0x0100020}\). מהי כתובת היעד המלאה בת 32 הסיביות שתיטען אל ה-<code>PC</code>?</li>
+                        <li><strong>תרגיל 3 (אותות בקרה בשלב ה-Fetch של Multi-cycle):</strong> בשלב הראשון של ביצוע כל פקודה במעבד רב-מחזורי (<code>Instruction Fetch</code>), המעבד שולף את הפקודה מהזיכרון לתוך <code>IR</code> ומקדם את <code>PC</code> ב-4 במקביל. קבע מהם ערכי אותות הבקרה הבאים בשלב זה: <code>IorD</code>, <code>MemRead</code>, <code>IRWrite</code>, <code>ALUSelA</code>, <code>ALUSelB</code>, <code>ALUOp</code>, <code>PCSource</code>, ו-<code>PCWrite</code>.</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-solution" onclick="togglePanel('sol12')">הצג פתרונות מלאים לכל התרגילים</button>
+                </div>
+                <div id="sol12" class="panel panel-solution">
+                    <p><strong>פתרון תרגיל 1:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 12px;">
+                        <li><strong>סעיף א' (מעבד חד-מחזורי):</strong> כל פקודה לוקחת מחזור שעון אחד באורך \(8\text{ ns}\) (\(\text{CPI} = 1\)), ולכן:
+                            <div class="math-block">
+                                $$\text{Time}_{\text{single}} = 1000 \times 1 \times 8\text{ ns} = 8000\text{ ns} = 8\;\mu\text{s}$$
+                            </div>
+                        </li>
+                        <li><strong>סעיף ב' (מעבד רב-מחזורי):</strong> נחשב תחילה את ממוצע המחזורים לפקודה (\(\text{CPI}_{\text{avg}}\)) לפי מספר המחזורים מהמצגת (<code>R-type=4</code>, <code>Load=5</code>, <code>Store=4</code>, <code>Branch=3</code>):
+                            <div class="math-block">
+                                $$\text{CPI}_{\text{avg}} = 0.50 \cdot 4 + 0.20 \cdot 5 + 0.10 \cdot 4 + 0.20 \cdot 3 = 2.0 + 1.0 + 0.4 + 0.6 = 4.0$$
+                            </div>
+                            <div class="math-block">
+                                $$\text{Time}_{\text{multi}} = 1000 \times 4.0 \times 2\text{ ns} = 8000\text{ ns}$$
+                            </div>
+                            <span dir="rtl">(בדוגמה זו הזמנים יצאו שווים; אילו היו יותר פקודות קצרות כמו <code>Branch</code> ו-<code>Jump</code>, המעבד הרב-מחזורי היה מהיר משמעותית).</span>
+                        </li>
+                    </ul>
+
+                    <p><strong>פתרון תרגיל 2:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 12px;">
+                        <li>מחשבים את \(\text{PC} + 4 = \text{0x40001004} + 4 = \text{0x40001008}\), ולוקחים את 4 הביטים העליונים: \(\text{0x4}\) (<code>0100</code>).</li>
+                        <li>מבצעים <code>Shift left 2</code> (כפל ב-4) על 26 הסיביות \(\text{0x0100020}\):
+                            <div class="math-block">
+                                $$\text{0x0100020} \times 4 = \text{0x0400080}$$
+                            </div>
+                        </li>
+                        <li>משרשרים את 4 הסיביות העליונות עם 28 הסיביות התחתונות ומקבלים: \(\text{0x44000080}\).</li>
+                    </ul>
+
+                    <p><strong>פתרון תרגיל 3:</strong></p>
+                    <ul style="padding-right: 20px;">
+                        <li><code>IorD = 0</code> (הכתובת לזיכרון מגיעה מ-<code>PC</code>).</li>
+                        <li><code>MemRead = 1</code> ו-<code>IRWrite = 1</code> (קוראים את הפקודה מהזיכרון וכותבים אותה לאוגר הפקודה <code>IR</code>).</li>
+                        <li><code>ALUSelA = 0</code> (הכניסה הראשונה ל-<code>ALU</code> היא <code>PC</code>) ו-<code>ALUSelB = 01</code> (הכניסה השנייה ל-<code>ALU</code> היא הקבוע <code>4</code>).</li>
+                        <li><code>ALUOp = 00</code> (ה-<code>ALU</code> מבצע חיבור כדי לחשב <code>PC + 4</code>).</li>
+                        <li><code>PCSource = 00</code> ו-<code>PCWrite = 1</code> (תוצאת ה-<code>ALU</code> הישירה נכתבת מיידית חזרה לתוך <code>PC</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.toggle('open');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבנה המחשב - סיכום מקיף (Multi-cycle ו-Pipelining)</title>
+    <!-- MathJax Support for LaTeX equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --sol-bg: #eef9f2;
+            --item-bg: #fdfdfd;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --sol-bg: #1b2e23;
+            --item-bg: #252525;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 290px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .subtopics-nav li.section-divider {
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: var(--warning-color);
+            margin-top: 10px;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.92rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+        }
+
+        .math-block {
+            direction: ltr;
+            text-align: left;
+            margin: 8px 0;
+            font-size: 1.05rem;
+            background-color: rgba(127, 140, 141, 0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .code-block {
+            direction: ltr;
+            text-align: left;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92rem;
+            margin: 10px 0;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .code-block {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: rgba(127, 140, 141, 0.15);
+            padding: 2px 5px;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .stall-cell {
+            background-color: rgba(231, 76, 60, 0.18);
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        body.dark-mode .stall-cell {
+            color: #ff7675;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>מבנה המחשב - סיכום מקיף</h1>
+        <h2>מעבד רב-מחזורי (Multi-cycle, שקופיות 50–132) וצינור חישוב (Pipelining, הרצאה 7)</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li class="section-divider">חלק א': תרשים מצבים לבקר הראשי (FSM)</li>
+                <li><a href="#topic-1">1. שלבי Fetch ו-Decode (S0, S1)</a></li>
+                <li><a href="#topic-2">2. חישוב כתובת וגישה לזיכרון (lw ו-sw)</a></li>
+                <li><a href="#topic-3">3. ביצוע פקודות R-Type, beq ו-addi</a></li>
+                <li><a href="#topic-4">4. אורך המחזורים ומימוש RTL לפי שלב</a></li>
+
+                <li class="section-divider">חלק ב': זרימת פקודת R-Type (מחזורים 1–4)</li>
+                <li><a href="#topic-5">5. מחזור 1 (Fetch) ומחזור 2 (Decode)</a></li>
+                <li><a href="#topic-6">6. מחזור 3 (Execute) ומחזור 4 (Write-back)</a></li>
+
+                <li class="section-divider">חלק ג': טבלה מסכמת ומכונת מצבים סופית</li>
+                <li><a href="#topic-7">7. טבלת סיכום RTL ואותות בקרה (כולל Jump)</a></li>
+                <li><a href="#topic-8">8. בניית מכונת המצבים הסופית (FSM)</a></li>
+
+                <li class="section-divider">חלק ד': ביצועי מעבד רב-מחזורי ותרגול</li>
+                <li><a href="#topic-9">9. נוסחאות ביצועים: CPU Time ו-CPI משוקלל</a></li>
+                <li><a href="#topic-10">10. נתיב קריטי (Tc) ודוגמה מספרית מלאה</a></li>
+                <li><a href="#topic-11">11. תרגילים ופתרונות מלאים לסיכום</a></li>
+
+                <li class="section-divider">חלק ה': יסודות והאצת הצינור (Pipelining)</li>
+                <li><a href="#topic-12">12. הגדרת צינור חישוב ואנלוגיית המפעל</a></li>
+                <li><a href="#topic-13">13. צינור חישוב במעבד והאצת הצינור</a></li>
+                <li><a href="#topic-14">14. זוויות הסתכלות על האצה ומחשבי RISC</a></li>
+
+                <li class="section-divider">חלק ו': הוראות ושלבי ביצוע סדרתי</li>
+                <li><a href="#topic-15">15. סוגי ההוראות במחשב RISC (MIPS)</a></li>
+                <li><a href="#topic-16">16. חמשת שלבי הביצוע הסדרתי וזמניהם</a></li>
+                <li><a href="#topic-17">17. חישוב CPI במימוש הסדרתי</a></li>
+
+                <li class="section-divider">חלק ז': מימוש צינור ואוגרי ביניים</li>
+                <li><a href="#topic-18">18. דיאגרמת צינור ורצף ביצועים (מחזורים 1–9)</a></li>
+                <li><a href="#topic-19">19. מסלול הנתונים (Data Path) וקונפליקטים</a></li>
+                <li><a href="#topic-20">20. אוגרי צינור והגבול התחתון (Overhead)</a></li>
+
+                <li class="section-divider">חלק ח': סיכוני צינור (Pipeline Hazards)</li>
+                <li><a href="#topic-21">21. סיכוני צינור, עיכובים ובועות (Stalls)</a></li>
+                <li><a href="#topic-22">22. סיכון מבני (Structural Hazard)</a></li>
+                <li><a href="#topic-23">23. סיכון נתונים (Data Hazard) ועקיפה</a></li>
+
+                <li class="section-divider">חלק ט': תרגול ובקרה עצמית מהשיעור</li>
+                <li><a href="#topic-24">24. תרגילים ופתרונות מלאים לסיכום</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- ================= חלק א' ================= -->
+
+            <!-- נושא 1 -->
+            <section id="topic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. שלבי Fetch ו-Decode (S0, S1)</h2>
+                    <span class="objective-tag">שקופיות 50-52</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד רב-מחזורי (Multi-cycle Datapath), שני השלבים הראשונים זהים עבור <strong>כל</strong> הפקודות ומהווים את מצבי הפתיחה של מכונת המצבים (<code>FSM</code>) בבקר הראשי:</p>
+                    <ul>
+                        <li><strong>מצב <code>S0: Fetch</code> (כניסה מ-<code>Reset</code>):</strong> שליפת הפקודה מהזיכרון וקידום מונה התוכנית ב-4 במקביל. אותות הבקרה הפעילים:
+                            <ul>
+                                <li><code>IorD = 0</code>: בחירת <code>PC</code> (ולא <code>ALUOut</code>) ככתובת לזיכרון לקריאת פקודה.</li>
+                                <li><code>ALUSrcA = 0</code>, <code>ALUSrcB = 01</code>, <code>ALUOp = 00</code>: הזנת <code>PC</code> והקבוע <code>4</code> ל-<code>ALU</code> לביצוע חיבור (<code>PC + 4</code>).</li>
+                                <li><code>PCSrc = 0</code>: מקור העדכון של <code>PC</code> הוא פלט ה-<code>ALU</code> הישיר (<code>ALUResult</code>).</li>
+                                <li><code>IRWrite</code> ו-<code>PCWrite</code>: שמירת הפקודה באוגר הפקודות <code>IR</code> וכתיבת <code>PC + 4</code> לתוך <code>PC</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>מצב <code>S1: Decode</code>:</strong> פענוח הפקודה (דרך <code>Op</code> ו-<code>Funct</code> ביחידת הבקרה) וקריאת שני הרגיסטרים (<code>A1</code>, <code>A2</code>) אל אוגרי הביניים <code>A</code> ו-<code>B</code>. במקביל, ההיסט המורחב בסימן ומוסט שמאלה ב-2 מוזן ל-<code>ALU</code> (<code>ALUSrcA = 0</code>, <code>ALUSrcB = 11</code>, <code>ALUOp = 00</code>) לחישוב ספקולטיבי של כתובת היעד למקרה של <code>Branch</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="topic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. חישוב כתובת וגישה לזיכרון (lw ו-sw)</h2>
+                    <span class="objective-tag">שקופיות 53-56</span>
+                </div>
+                <div class="theory-section">
+                    <p>לאחר שלב <code>Decode</code>, מכונת המצבים מתפצלת לפי ה-<code>opcode</code> שבפקודה. עבור פקודות גישה לזיכרון (<code>Op = lw</code> או <code>Op = sw</code>):</p>
+                    <ul>
+                        <li><strong><code>S2: MemAdr</code> (חישוב כתובת אפקטיבית):</strong> מחברים את אוגר הבסיס <code>A</code> עם ההיסט המורחב בסימן (<code>SignImm</code>) ושומרים ב-<code>ALUOut</code>. אותות הבקרה: <code>ALUSrcA = 1</code>, <code>ALUSrcB = 10</code>, <code>ALUOp = 00</code>.</li>
+                        <li><strong>ענף <code>lw</code> (קריאה וכתיבה לרגיסטר):</strong>
+                            <ul>
+                                <li><code>S3: MemRead</code>: הפעלת <code>IorD = 1</code> כך שהכתובת לזיכרון נלקחת מ-<code>ALUOut</code>, ושמירת המילה שנקראה באוגר <code>Data</code> (<code>MDR</code>).</li>
+                                <li><code>S4: Mem Writeback</code>: הפעלת <code>RegDst = 0</code> (יעד הכתיבה הוא <code>rt</code>), <code>MemtoReg = 1</code> (הנתון מגיע מ-<code>Data</code> ולא מ-<code>ALUOut</code>), ו-<code>RegWrite</code>. משם חוזרים ל-<code>S0: Fetch</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>ענף <code>sw</code> (כתיבה לזיכרון):</strong>
+                            <ul>
+                                <li><code>S5: MemWrite</code>: הפעלת <code>IorD = 1</code> ו-<code>MemWrite</code> לכתיבת ערך אוגר <code>B</code> לכתובת שב-<code>ALUOut</code>. אין צורך ב-<code>Writeback</code> ולכן חוזרים ישירות ל-<code>S0: Fetch</code>.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="topic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. ביצוע פקודות R-Type, beq ו-addi</h2>
+                    <span class="objective-tag">שקופיות 57-61</span>
+                </div>
+                <div class="theory-section">
+                    <p>יתר הענפים המתפצלים מתוך <code>S1: Decode</code> במכונת המצבים:</p>
+                    <ul>
+                        <li><strong>פקודות <code>R-Type</code> (שני צעדים):</strong>
+                            <ul>
+                                <li><code>S6: Execute</code>: ביצוע הפעולה ב-<code>ALU</code> על אוגרים <code>A</code> ו-<code>B</code> לפי שדה <code>Funct</code>. אותות: <code>ALUSrcA = 1</code>, <code>ALUSrcB = 00</code>, <code>ALUOp = 10</code>.</li>
+                                <li><code>S7: ALU Writeback</code>: כתיבת התוצאה מ-<code>ALUOut</code> לאוגר היעד <code>rd</code>. אותות: <code>RegDst = 1</code>, <code>MemtoReg = 0</code>, <code>RegWrite</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>פקודת הסתעפות <code>beq</code>:</strong>
+                            <ul>
+                                <li><code>S8: Branch</code>: השוואת <code>A</code> מול <code>B</code> בעזרת חיסור ב-<code>ALU</code> (להפקת אות <code>Zero</code>). אם מתקיים שוויון מתעדכן <code>PC</code> בכתובת היעד. אותות: <code>ALUSrcA = 1</code>, <code>ALUSrcB = 00</code>, <code>ALUOp = 01</code>, <code>PCSrc = 1</code>, <code>Branch</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>הוספת פקודת <code>addi</code> (מסוג I — חיבור קבוע):</strong>
+                            <ul>
+                                <li><code>S9: ADDI Execute</code>: חיבור אוגר <code>A</code> עם <code>SignImm</code>. אותות: <code>ALUSrcA = 1</code>, <code>ALUSrcB = 10</code>, <code>ALUOp = 00</code>.</li>
+                                <li><code>S10: ADDI Writeback</code>: שילוב בין יעד מסוג I לבין מקור נתונים מה-<code>ALU</code>. אותות: <code>RegDst = 0</code> (אוגר <code>rt</code>), <code>MemtoReg = 0</code> (מ-<code>ALUOut</code>), <code>RegWrite</code>.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="topic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. אורך המחזורים ומימוש RTL לפי שלב</h2>
+                    <span class="objective-tag">שקופיות 62-65</span>
+                </div>
+                <div class="theory-section">
+                    <p>השוואת מספר יחידות השעון במעבד רב-מחזורי לעומת חד-מחזורי (שבו כל פקודה צורכת 5 יחידות שעון):</p>
+                    <ul>
+                        <li><strong><code>Load</code>:</strong> 5 יחידות שעון (היחידה שאין בה חיסכון לעומת חד-מחזורי).</li>
+                        <li><strong><code>R-Type</code> ו-<code>Store</code>:</strong> 4 יחידות שעון (במקום 5).</li>
+                        <li><strong><code>Branch</code> ו-<code>Jump</code>:</strong> 3 יחידות שעון (במקום 5).</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>רישום הפעולות (RTL) לפי מחזורי השעון:</strong></p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>מחזור</th>
+                                <th>שם השלב</th>
+                                <th>פעולות RTL מבוצעות</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1</strong></td>
+                                <td>Fetch</td>
+                                <td>\(\text{IR} = \text{Memory}[\text{PC}], \quad \text{PC} = \text{PC} + 4\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2</strong></td>
+                                <td>Decode</td>
+                                <td>\(A = \text{Reg}[\text{IR}[25\text{..}21]], \quad B = \text{Reg}[\text{IR}[20\text{..}16]], \quad \text{ALUOut} = \text{PC} + (\text{signextend}(\text{IR}[15\text{..}0]) \ll 2)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3</strong></td>
+                                <td>Execute</td>
+                                <td><code>R-type</code>: \(\text{ALUOut} = A \;\text{op}\; B\)<br><code>lw/sw</code>: \(\text{ALUOut} = A + \text{signextend}(\text{IR}[15\text{..}0])\)<br><code>beq</code>: <span dir="rtl">אם</span> \(A = B\) <span dir="rtl">אז</span> \(\text{PC} = \text{ALUOut}\)<br><code>jump</code>: \(\text{PC} = \text{PC}[31\text{..}28] \;\|\; (\text{IR}[25\text{..}0] \ll 2)\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4</strong></td>
+                                <td>Memory / WB</td>
+                                <td><code>Load</code>: \(\text{MDR} = \text{Memory}[\text{ALUOut}]\)<br><code>Store</code>: \(\text{Memory}[\text{ALUOut}] = B\)<br><code>R-type</code>: \(\text{Reg}[\text{IR}[15\text{..}11]] = \text{ALUOut}\)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5</strong></td>
+                                <td>Write-back</td>
+                                <td><code>Load</code>: \(\text{Reg}[\text{IR}[20\text{..}16]] = \text{MDR}\)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= חלק ב' ================= -->
+
+            <!-- נושא 5 -->
+            <section id="topic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. מחזור 1 (Fetch) ומחזור 2 (Decode) בזרימת R-Type</h2>
+                    <span class="objective-tag">שקופיות 66-93</span>
+                </div>
+                <div class="theory-section">
+                    <p>פירוט כל קווי הבקרה הפעילים בשני המחזורים הראשונים של פקודת <code>R-Type</code> (שדורשת 4 מחזורי שעון בסך הכול):</p>
+                    <ul>
+                        <li><strong>מחזור 1 — <code>Fetch</code> (<code>IR = Memory[PC]; PC = PC + 4</code>):</strong>
+                            <ul>
+                                <li><code>PCWrite = 1</code> מאפשר כתיבה ל-<code>PC</code> (ולכן ל-<code>PCWriteCond</code> אין חשיבות כי שער <code>OR</code> כבר מקבל <code>1</code>).</li>
+                                <li><code>IorD = 0</code> (קריאה מכתובת <code>PC</code>), <code>MemWrite = 0</code> (אין כתיבה לזיכרון), <code>IRWrite = 1</code> (טעינת הפקודה לאוגר הפקודות).</li>
+                                <li><code>RegWrite = 0</code> (אין כתיבה לרגיסטרים, ולכן <code>RegDst = X</code>).</li>
+                                <li><code>ALUSrcA = 0</code> (בחירת <code>PC</code>), <code>ALUSrcB = 01</code> (בחירת הקבוע <code>4</code>), <code>ALUOp = 00</code> (חיבור <code>PC + 4</code>).</li>
+                                <li><code>PCSource = 00</code> (שמירת תוצאת ה-<code>ALU</code> הישירה ב-<code>PC</code>); אין כתיבה לרכיב <code>Target</code>.</li>
+                            </ul>
+                        </li>
+                        <li><strong>מחזור 2 — <code>Decode</code> (<code>A = Reg[IR[25-21]], B = Reg[IR[20-16]], Target = PC + (sext &lt;&lt; 2)</code>):</strong>
+                            <ul>
+                                <li><code>PCWrite = 0</code> ו-<code>PCWriteCond = 0</code> (לא כותבים ל-<code>PC</code>, ולכן <code>PCSource = XX</code>).</li>
+                                <li><code>IorD = X</code>, <code>MemWrite = 0</code>, <code>IRWrite = 0</code> (הפקודה כבר שמורה ב-<code>IR</code>).</li>
+                                <li><code>RegWrite = 0</code>, <code>RegDst = X</code>.</li>
+                                <li><code>ALUSrcA = 0</code> (בחירת <code>PC</code>), <code>ALUSrcB = 11</code> (<code>sign-extend(IR[15-0]) &lt;&lt; 2</code>), <code>ALUOp = 00</code> (חיבור), ו-<code>TargetWrite = 1</code> (שמירת כתובת היעד ברכיב <code>Target</code>).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+            <section id="topic-6" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">6. מחזור 3 (Execute) ומחזור 4 (Write-back) בזרימת R-Type</h2>
+                    <span class="objective-tag">שקופיות 94-118</span>
+                </div>
+                <div class="theory-section">
+                    <p>השלמת זרימת פקודת <code>R-Type</code> בשני המחזורים האחרונים:</p>
+                    <ul>
+                        <li><strong>מחזור 3 — <code>Execute</code> (<code>ALUResult = A op B</code>):</strong>
+                            <ul>
+                                <li><code>PCWrite = 0</code>, <code>PCWriteCond = 0</code>, <code>PCSource = XX</code>, ואין כתיבה ל-<code>Target</code>.</li>
+                                <li><code>IorD = X</code>, <code>MemWrite = 0</code>, <code>IRWrite = 0</code>, <code>RegWrite = 0</code>, <code>RegDst = X</code>.</li>
+                                <li><code>ALUSrcA = 1</code> (קריאת <code>A</code> מ-<code>IR[25-21]</code>), <code>ALUSrcB = 00</code> (קריאת <code>B</code> מ-<code>IR[20-16]</code>), ו-<code>ALUOp = 10</code> (הפעולה ב-<code>ALU</code> נקבעת לפי שדה <code>funct</code> שבביטים <code>IR[5-0]</code>).</li>
+                            </ul>
+                        </li>
+                        <li><strong>מחזור 4 — <code>Write-back</code> (<code>Reg[IR[15-11]] = ALUResult</code>):</strong>
+                            <ul>
+                                <li><code>PCWrite = 0</code>, <code>PCWriteCond = 0</code>, <code>PCSource = XX</code>, <code>IorD = X</code>, <code>MemWrite = 0</code>, <code>IRWrite = 0</code>.</li>
+                                <li><code>MemtoReg = 0</code>: בחירת תוצאת ה-<code>ALU</code> (ולא <code>MDR</code>) כנתון הנכתב לרגיסטר.</li>
+                                <li><code>RegDst = 1</code>: בחירת רגיסטר היעד <code>rd</code> (<code>IR[15-11]</code>).</li>
+                                <li><code>RegWrite = 1</code>: ביצוע הכתיבה בפועל ליחידת הרגיסטרים וסיום הפקודה.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ג' ================= -->
+
+            <!-- נושא 7 -->
+            <section id="topic-7" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">7. טבלת סיכום RTL ואותות בקרה (כולל Jump)</h2>
+                    <span class="objective-tag">שקופית 119</span>
+                </div>
+                <div class="theory-section">
+                    <p>הטבלה המרכזת את כל המצבים במעבד הרב-מחזורי, פעולת ה-<code>RTL</code> שלהם, ואותות הבקרה הרלוונטיים:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>מצב (State)</th>
+                                <th>תיאור RTL</th>
+                                <th>אותות בקרה רלוונטיים</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Fetch (0)</strong></td>
+                                <td>\(\text{IR} = M(\text{PC}), \quad \text{PC} = \text{PC} + 4\)</td>
+                                <td><code>IorD=0, MemRead=1, IRWrite=1, ALUSrcA=0, ALUSrcB=01, ALUop=00, PCSrc=00, PCWrite=1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Decode (1)</strong></td>
+                                <td>\(A = R_s, \quad B = R_t\)<br>\(\text{ALUOut} = \text{PC} + (\text{sext}(\text{imm}) \ll 2)\)</td>
+                                <td><code>ALUSrcA=0, ALUSrcB=11, ALUop=00</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>AdrCmp (2)</strong></td>
+                                <td>\(\text{ALUOut} = A + \text{sext}(\text{imm})\)</td>
+                                <td><code>ALUSrcA=1, ALUSrcB=10, ALUop=00</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>ALU (6)</strong></td>
+                                <td>\(\text{ALUOut} = A \;\text{op}\; B\)</td>
+                                <td><code>ALUSrcA=1, ALUSrcB=00, ALUop=10</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Branch (8)</strong></td>
+                                <td><span dir="rtl">אם</span> \(A == B\) <span dir="rtl">אז</span> \(\text{PC} = \text{ALUOut}\)</td>
+                                <td><code>ALUSrcA=1, ALUSrcB=00, ALUop=01, PCSrc=01, PCWriteCond=1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jump (9)</strong></td>
+                                <td>\(\text{PC} = \text{PC}[31\text{:}28] \;\|\; (\text{IR}[25\text{:}0] \ll 2)\)</td>
+                                <td><code>PCSrc=10, PCWrite=1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Load (3)</strong></td>
+                                <td>\(\text{MDR} = M(\text{ALUOut})\)</td>
+                                <td><code>IorD=1, MemRead=1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Store (5)</strong></td>
+                                <td>\(M(\text{ALUOut}) = B\)</td>
+                                <td><code>IorD=1, MemWrite=1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>WBR (7)</strong></td>
+                                <td>\(R_d = \text{ALUOut}\)</td>
+                                <td><code>RegDst=1, MemtoReg=0, RegWrite=1</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>WB (4)</strong></td>
+                                <td>\(R_t = \text{MDR}\)</td>
+                                <td><code>RegDst=0, MemtoReg=1, RegWrite=1</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 8 -->
+            <section id="topic-8" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">8. בניית מכונת המצבים הסופית (FSM)</h2>
+                    <span class="objective-tag">שקופיות 120-126</span>
+                </div>
+                <div class="theory-section">
+                    <p>בשקופיות 120–126 נבנית מכונת המצבים של המעבד הרב-מחזורי בהדרגה עד לגרסה הסופית:</p>
+                    <ol>
+                        <li><strong>עבור <code>R-type</code> בלבד (שקופית 120):</strong> <code>0 (Fetch)</code> &rarr; <code>1 (Decode)</code> &rarr; <code>6 (ALU)</code> &rarr; <code>7 (WBR)</code> &rarr; <code>0</code>.</li>
+                        <li><strong>הוספת <code>lw</code> (שקופיות 121–122):</strong> מ-<code>1</code> מתפצל ענף ל-<code>2 (AdrCmp)</code> &rarr; <code>3 (Load)</code> &rarr; <code>4 (WB)</code> &rarr; <code>0</code>.</li>
+                        <li><strong>הוספת <code>sw</code> (שקופית 123):</strong> מ-<code>2 (AdrCmp)</code> מתפצל ענף <code>sw</code> ל-<code>5 (Store)</code> &rarr; <code>0</code>.</li>
+                        <li><strong>הוספת <code>beq</code> (שקופית 124):</strong> מ-<code>1</code> מתפצל ענף <code>beq</code> ל-<code>8 (Branch)</code> המבצע <code>Rs - Rt</code> להפקת <code>zero</code>; אם <code>not zero</code> חוזרים ל-<code>0</code>, ואם <code>zero</code> מעדכנים <code>PC = PC + sext(imm) &lt;&lt; 2</code> וחוזרים ל-<code>0</code>.</li>
+                        <li><strong>הוספת <code>Jump</code> — FSM סופית (שקופיות 125–126):</strong> מ-<code>1</code> מתפצל ענף <code>Jump</code> ל-<code>9 (Jump)</code> עם <code>PCWrite, PCSource = 10</code> וחזרה ישירה ל-<code>0</code>.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- ================= חלק ד' ================= -->
+
+            <!-- נושא 9 -->
+            <section id="topic-9" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">9. נוסחאות ביצועים: CPU Time ו-CPI משוקלל</h2>
+                    <span class="objective-tag">שקופיות 127-128</span>
+                </div>
+                <div class="theory-section">
+                    <p>המדד הנכון להשוואת ביצועים של מעבדים עבור תוכנית נתונה הוא זמן הביצוע (<strong>CPU Time</strong>):</p>
+                    <div class="math-block">
+                        $$\text{CPU Time} = \text{Instruction Count} \times \text{CPI} \times \text{Clock Cycle Time}$$
+                    </div>
+                    <ul>
+                        <li><strong><code>Clock Cycle Time (C.C.T / Tc)</code>:</strong> משך מחזור שעון אחד של המעבד.</li>
+                        <li><strong><code>Instruction Count (I.C)</code>:</strong> מספר הפקודות שהתבצעו בפועל בתוכנית.</li>
+                        <li><strong><code>CPI</code> (ממוצע משוקלל):</strong> המספר הממוצע של מחזורי שעון הנדרשים לביצוע פקודה:
+                            <div class="math-block">
+                                $$\text{CPI} = \sum \text{CPI}_i \times \frac{I_i}{\text{Instruction Count}}$$
+                            </div>
+                        </li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>דוגמת <code>SPECINT2000</code> מהשקופית (שקופית 128):</strong></p>
+                    <p>שכיחויות השימוש: <code>25% loads</code> (5 מחזורים), <code>10% stores</code> (4 מחזורים), <code>11% branches</code> (3 מחזורים), <code>2% jumps</code> (3 מחזורים), <code>52% R-type</code> (4 מחזורים):</p>
+                    <div class="math-block">
+                        $$\text{Average CPI} = (0.11 + 0.02)(3) + (0.52 + 0.10)(4) + (0.25)(5) = 4.12$$
+                    </div>
+                    <p style="font-size: 0.9rem; opacity: 0.85;"><em>הערה: בשקופית 128 נפלה טעות הקלדה ונכתב <code>0.2</code> במקום <code>0.02</code> עבור <code>jumps</code>, אך התוצאה <code>4.12</code> מחושבת לפי הערך הנכון <code>0.02</code>.</em></p>
+                </div>
+            </section>
+
+            <!-- נושא 10 -->
+            <section id="topic-10" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">10. נתיב קריטי (Tc) ודוגמה מספרית מלאה</h2>
+                    <span class="objective-tag">שקופיות 129-131</span>
+                </div>
+                <div class="theory-section">
+                    <p>משך מחזור השעון במעבד רב-מחזורי (<code>Tc</code>) נקבע על פי הנתיב הקריטי (הארוך ביותר) בין אוגר לאוגר:</p>
+                    <div class="math-block">
+                        $$T_c = t_{pcq} + t_{mux} + \max(t_{ALU} + t_{mux},\; t_{mem}) + t_{setup}$$
+                    </div>
+                    <p><strong>זמני ההשהיה בדוגמה מהמצגת (שקופית 130):</strong></p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>רכיב (Element)</th>
+                                <th>פרמטר</th>
+                                <th>השהיה (ps)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Register clock-to-Q</td><td>\(t_{pcq\_PC}\)</td><td>30</td></tr>
+                            <tr><td>Register setup</td><td>\(t_{setup}\)</td><td>20</td></tr>
+                            <tr><td>Multiplexer</td><td>\(t_{mux}\)</td><td>25</td></tr>
+                            <tr><td>ALU</td><td>\(t_{ALU}\)</td><td>200</td></tr>
+                            <tr><td>Memory read</td><td>\(t_{mem}\)</td><td>250</td></tr>
+                            <tr><td>Register file read</td><td>\(t_{RFread}\)</td><td>150</td></tr>
+                            <tr><td>Register file setup</td><td>\(t_{RFsetup}\)</td><td>20</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="math-block">
+                        $$T_c = 30 + 25 + \max(200 + 25,\; 250) + 20 = 30 + 25 + 250 + 20 = 325\text{ ps}$$
+                    </div>
+                    <p style="margin-top: 10px;"><strong>חישוב זמן ביצוע כולל (שקופית 131):</strong> עבור תוכנית עם \(100\text{ ביליון} = 100 \times 10^9\) פקודות MIPS, עם \(\text{CPI} = 4.12\) ו-\(T_c = 325\text{ ps} = 325 \times 10^{-12}\text{ s}\):</p>
+                    <div class="math-block">
+                        $$\text{Execution Time} = (100 \times 10^9) \times 4.12 \times (325 \times 10^{-12}) = 133.9\text{ seconds}$$
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 11 -->
+            <section id="topic-11" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">11. תרגילים ופתרונות מלאים לסיכום</h2>
+                    <span class="objective-tag">תרגול מסכם</span>
+                </div>
+                <div class="theory-section">
+                    <p>פתור את השאלות הבאות לווידוא שליטה בחומר שלמדנו בשיעור:</p>
+                    <ol>
+                        <li><strong>תרגיל 1 (אותות בקרה ל-<code>addi</code> מול <code>lw</code> ו-<code>R-Type</code>):</strong> השווה את שלושת אותות הבקרה <code>RegDst</code>, <code>MemtoReg</code> ו-<code>RegWrite</code> במצבי הסיום: <code>S4 (lw)</code>, <code>S7 (R-Type)</code> ו-<code>S10 (addi)</code>.</li>
+                        <li><strong>תרגיל 2 (חישוב <code>CPI</code> וזמן ביצוע):</strong> נתונה תוכנית בת \(20 \times 10^9\) פקודות על מעבד רב-מחזורי עם \(T_c = 325\text{ ps}\). התפלגות הפקודות: \(30\%\) <code>lw</code>, \(10\%\) <code>sw</code>, \(40\%\) <code>R-type</code>, \(15\%\) <code>beq</code>, \(5\%\) <code>j</code>. חשב את ה-<code>CPI</code> הממוצע ואת זמן הביצוע הכולל בשניות.</li>
+                        <li><strong>תרגיל 3 (נתיב קריטי):</strong> אם בדוגמה של שקופית 130 נשדרג את הזיכרון כך ש-\(t_{mem} = 210\text{ ps}\) (שאר הנתונים ללא שינוי), מה יהיה הנתיב הקריטי החדש \(T_c\)?</li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('hint11')">הצג רמז לתרגילים</button>
+                    <button class="btn btn-solution" onclick="togglePanel('sol11')">הצג פתרונות מלאים</button>
+                </div>
+                <div id="hint11" class="panel panel-example">
+                    <ul>
+                        <li><strong>רמז 1:</strong> בדוק עבור כל פקודה מאיפה מגיע הנתון (מהזיכרון או מה-<code>ALU</code>) ולאיזה שדה בפקודה כותבים (<code>rt</code> או <code>rd</code>).</li>
+                        <li><strong>רמז 2:</strong> מספר המחזורים הוא <code>5</code> ל-<code>lw</code>, <code>4</code> ל-<code>sw</code> ו-<code>R-type</code>, ו-<code>3</code> ל-<code>beq</code> ו-<code>j</code>.</li>
+                        <li><strong>רמז 3:</strong> השווה מחדש בין \(t_{ALU} + t_{mux}\) לבין \(t_{mem}\) החדש.</li>
+                    </ul>
+                </div>
+                <div id="sol11" class="panel panel-solution">
+                    <p><strong>פתרון תרגיל 1:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 12px;">
+                        <li><code>S4 (lw)</code>: <code>RegDst = 0</code> (אוגר <code>rt</code>), <code>MemtoReg = 1</code> (נתון מ-<code>Data</code>/<code>MDR</code>), <code>RegWrite = 1</code>.</li>
+                        <li><code>S7 (R-Type)</code>: <code>RegDst = 1</code> (אוגר <code>rd</code>), <code>MemtoReg = 0</code> (נתון מ-<code>ALUOut</code>), <code>RegWrite = 1</code>.</li>
+                        <li><code>S10 (addi)</code>: <code>RegDst = 0</code> (אוגר <code>rt</code> כמו ב-<code>lw</code>), <code>MemtoReg = 0</code> (נתון מ-<code>ALUOut</code> כמו ב-<code>R-Type</code>), <code>RegWrite = 1</code>.</li>
+                    </ul>
+
+                    <p><strong>פתרון תרגיל 2:</strong></p>
+                    <div class="math-block">
+                        $$\text{CPI} = 0.30 \cdot 5 + (0.10 + 0.40) \cdot 4 + (0.15 + 0.05) \cdot 3 = 1.50 + 2.00 + 0.60 = 4.10$$
+                    </div>
+                    <div class="math-block">
+                        $$\text{Execution Time} = (20 \times 10^9) \times 4.10 \times (325 \times 10^{-12}) = 26.65\text{ seconds}$$
+                    </div>
+
+                    <p><strong>פתרון תרגיל 3:</strong></p>
+                    <p>נשווה בין \(t_{ALU} + t_{mux} = 200 + 25 = 225\text{ ps}\) לבין \(t_{mem} = 210\text{ ps}\). המקסימום עובר ל-<code>ALU + MUX</code> (\(225\text{ ps}\)), ולכן:</p>
+                    <div class="math-block">
+                        $$T_c = 30 + 25 + 225 + 20 = 300\text{ ps}$$
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= חלק ה' ================= -->
+
+            <!-- נושא 12 -->
+            <section id="topic-12" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">12. הגדרת צינור חישוב ואנלוגיית המפעל</h2>
+                    <span class="objective-tag">שקופיות 1–4</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>צינור חישוב (Pipeline)</strong> הוא אוסף של תהליכי עיבוד נתונים המקושרים זה לזה בסדרה, כך שהפלט של תהליך אחד הוא הקלט של התהליך העוקב בסדרה. השלבים מופעלים לעיתים קרובות במקביל ומאפשרים להגדיל את <strong>ההספק (Throughput)</strong> של המערכת.</p>
+                    <ul>
+                        <li><strong>שתי המטרות המרכזיות:</strong> הגברת ההספק של תהליכים (בחומרה ובתוכנה), ושמירת כל התהליכים בפעולה כל הזמן.</li>
+                        <li><strong>שלב בצינור (<code>pipe stage</code> / <code>pipe segment</code>):</strong> כל תחנה בקו הייצור שבה מתבצע עיבוד מסוים של המוצר, כך שניתן לעבוד על מספר מוצרים במקביל ובמדורג.</li>
+                        <li><strong>תפוקה (<code>throughput</code>):</strong> קצב הייצור — מספר המכוניות (או ההוראות) היוצאות מוכנות מקו הייצור ביחידת זמן.</li>
+                    </ul>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('p2-ex1')">הצג דוגמא: פס הרכבה במפעל מכוניות</button>
+                </div>
+                <div id="p2-ex1" class="panel panel-example">
+                    <p>בפס הרכבה יש 3 תחנות עבודה בסדר מחייב (כל תחנה מטפלת ברכב אחד בכל רגע נתון):</p>
+                    <ol style="padding-right: 20px; margin-top: 6px;">
+                        <li>התקנת מנוע: <strong>20 דקות</strong></li>
+                        <li>הרכבת מכסה מנוע: <strong>5 דקות</strong></li>
+                        <li>התקנת גלגלים: <strong>10 דקות</strong></li>
+                    </ol>
+                    <p style="margin-top: 8px;"><strong>השוואת זמנים עבור 3 רכבים:</strong></p>
+                    <ul style="padding-right: 20px;">
+                        <li><strong>ללא צינור (רכב-רכב בנפרד):</strong> כל רכב לוקח \(20 + 5 + 10 = 35\) דקות, ולכן 3 רכבים ייקחו \(3 \times 35 = 105\) דקות.</li>
+                        <li><strong>עם צינור (עבודה במקביל):</strong> הרכב הראשון יוצא אחרי <strong>35 דקות</strong>, והרכב השני והשלישי מסיימים כל אחד <strong>20 דקות</strong> נוספות אחרי הקודם (לפי השלב האיטי ביותר — צוואר הבקבוק). סה"כ: \(35 + 20 + 20 = \mathbf{75}\) דקות.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 13 -->
+            <section id="topic-13" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">13. צינור חישוב במעבד והאצת הצינור</h2>
+                    <span class="objective-tag">שקופיות 5–6</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד המרכזי (<code>CPU</code>) מחלקים את ביצוע ההוראה לשלבים כדי לבצע הוראות במקביל ובמדורג ולהחיש את קצב ביצוען:</p>
+                    <ul>
+                        <li><strong>סנכרון:</strong> כל השלבים בצינור חייבים להעביר בו-זמנית את תוכנם לשלב הבא.</li>
+                        <li><strong>מחזור מעבד (<code>processor cycle</code>):</strong> הזמן שהוראה שוהה בשלב מסוים; זהו <strong>הזמן הארוך ביותר</strong> מבין הזמנים הנחוצים לשלבים השונים (בדרך כלל מחזור שעון אחד או שניים).</li>
+                        <li><strong>מטרת המתכנן:</strong> לחלק את העומס בין השלבים השונים באופן מאוזן כדי שלא ייווצר צוואר בקבוק שיאט את הצינור כולו.</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>נוסחאות ביצועים בתנאים אידיאליים (בהזנחת הקצוות — מילוי וריקון הצינור):</strong></p>
+                    <div class="math-block">
+                        $$T_{\text{pipeline}} = \frac{T_{\text{sequential}}}{N_{\text{stages}}}$$
+                    </div>
+                    <div class="math-block">
+                        $$\text{Speedup} = \frac{T_{\text{sequential}}}{T_{\text{pipeline}}} = N_{\text{stages}}$$
+                    </div>
+                    <p>בפועל לא תמיד השלבים מאוזנים לגמרי וקיימת <strong>תקורה (<code>overhead</code>)</strong> בשל השימוש בצינור, ולכן ניתן רק להתקרב להאצה התיאורטית ולא להגיע אליה ממש.</p>
+                </div>
+            </section>
+
+            <!-- נושא 14 -->
+            <section id="topic-14" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">14. זוויות הסתכלות על האצה ומחשבי RISC</h2>
+                    <span class="objective-tag">שקופיות 7–8</span>
+                </div>
+                <div class="theory-section">
+                    <p>קיימות שתי זוויות להסתכלות על האצת הצינור:</p>
+                    <ul>
+                        <li><strong>הקטנת <code>CPI</code> (הגישה המרכזית בקורס):</strong> אם במחשב ללא צינור הוראה צורכת מספר מחזורי שעון, במחשב הצינור היא תצרוך פחות מחזורים בממוצע &larr; הקטנת <code>CPI</code> (המספר הממוצע של מחזורי שעון לפקודה).</li>
+                        <li><strong>הקטנת <code>clock cycle</code>:</strong> אם במחשב ללא צינור הוראה צורכת מחזור שעון יחיד וארוך, בצינור מחזור השעון מכוון להיות מחזור המעבד (שלב בודד קצר) &larr; הקטנת אורך מחזור השעון.</li>
+                        <li>במקרה הכללי ניתן לקבל הקטנה גם של <code>CPI</code> וגם של <code>clock cycle</code>.</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>מתי מתאים מימוש צינור? (מאפייני מחשבי <code>RISC</code>):</strong></p>
+                    <ul>
+                        <li>הוראות החישוב נעשות בין אוגרים בלבד ובאורך מלא של האוגר.</li>
+                        <li>גישות לזיכרון נעשות על ידי הוראות טעינה (<code>load</code>) ואחסון (<code>store</code>) בלבד.</li>
+                        <li>הוראה עשויה לכלול לכל היותר גישה בודדת לזיכרון.</li>
+                        <li>כל ההוראות באותו אורך, יש מספר מצומצם של מבני הוראה ומבנה ההוראות פשוט לפענוח.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ו' ================= -->
+
+            <!-- נושא 15 -->
+            <section id="topic-15" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">15. סוגי ההוראות במחשב RISC (MIPS)</h2>
+                    <span class="objective-tag">שקופיות 9–11</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד <code>RISC</code> בן 32 סיביות (<code>MIPS</code>) אנו בוחנים תת-קבוצה של הוראות: חישוב בשלמים, טעינה ואחסון, וסיעוף מותנה:</p>
+                    <ul>
+                        <li><strong>הוראות חישוב בין אוגרים (<code>R-type</code>):</strong> שני אוגרי מקור ואוגר מטרה. חלוקת השדות: <code>opcode</code> (6 סיביות: <code>[31:26]</code>), <code>rs</code> (5 סיביות: <code>[25:21]</code>), <code>rt</code> (5 סיביות: <code>[20:16]</code>), <code>rd</code> (5 סיביות: <code>[15:11]</code>), <code>shamt</code> (5 סיביות: <code>[10:6]</code>), <code>function</code> (6 סיביות: <code>[5:0]</code>).</li>
+                        <li><strong>הוראות חישוב עם נתון מיידי (<code>I-type</code>):</strong> <code>opcode</code> (6 סיביות: <code>[31:26]</code>), <code>rs</code> (5 סיביות: <code>[25:21]</code>), <code>rt</code> (5 סיביות: <code>[20:16]</code>), ו-<code>immediate value</code> (16 סיביות המורחבות ל-32: <code>[15:0]</code>).</li>
+                        <li><strong>הוראות טעינה ואחסון (<code>lw</code> / <code>sw</code>):</strong> אוגר בסיס + העתק בן 16 סיביות (מורחב ל-32), אשר סכומם מהווה את <strong>הכתובת האפקטיבית (<code>EA</code>)</strong> לגישה לזיכרון, בתוספת אוגר מטרה (ב-<code>load</code>) או אוגר מקור (ב-<code>store</code>).</li>
+                        <li><strong>הוראות סיעוף וקפיצה (<code>beq</code> / <code>j</code>):</strong> הוראות סיעוף כוללות השוואה בין שני אוגרים (או אוגר ל-<code>0</code>); ההיסט בן 16 סיביות מוכפל ב-4, מורחב בסימן ומתווסף ל-<code>PC</code>. לצורך הדיון נניח סיעוף המותנה בבדיקת שוויון בין שני אוגרים (<code>beq</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 16 -->
+            <section id="topic-16" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">16. חמשת שלבי הביצוע הסדרתי וזמניהם</h2>
+                    <span class="objective-tag">שקופיות 12–23</span>
+                </div>
+                <div class="theory-section">
+                    <p>הביצוע מחולק לחמישה שלבים קלאסיים, כאשר אורך כל שלב בנתיב הנתונים נקבע לפי השלב האיטי ביותר: \(\max(2, 1, 2, 2, 1) = 2\text{ ns}\).</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>שלב</th>
+                                <th>שם מלא</th>
+                                <th>זמן ביצוע</th>
+                                <th>רכיבים פעילים ופעולה מרכזית</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1. <code>IF</code></strong></td>
+                                <td>Instruction Fetch cycle</td>
+                                <td><strong>2 ns</strong></td>
+                                <td>שליפת ההוראה מ-<code>Instruction memory</code> לפי <code>PC</code> וקידום <code>PC</code> ב-4</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. <code>ID</code></strong></td>
+                                <td>Instruction Decode / register fetch</td>
+                                <td><strong>1 ns</strong></td>
+                                <td>פענוח ההוראה, קריאת אוגרי מקור מ-<code>Register file</code>, <code>Sign extend</code>, והשוואה/חישוב יעד לסיעוף</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. <code>EX</code></strong></td>
+                                <td>Execution / effective address</td>
+                                <td><strong>2 ns</strong></td>
+                                <td>פעולת <code>ALU</code> בין אוגרים, עם ערך מיידי, או חיבור אוגר בסיס להעתק לחישוב <code>EA</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. <code>MEM</code></strong></td>
+                                <td>Memory access cycle</td>
+                                <td><strong>2 ns</strong></td>
+                                <td>גישה ל-<code>Data memory</code>: קריאה ב-<code>load</code> או כתיבה ב-<code>store</code> לפי <code>EA</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>5. <code>WB</code></strong></td>
+                                <td>Write Back cycle</td>
+                                <td><strong>1 ns</strong></td>
+                                <td>כתיבת תוצאת ה-<code>ALU</code> או הנתון מהזיכרון אל אוגר המטרה (<code>load</code> וחישוב בלבד)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>המימוש כולל אוגרים פנימיים (שאינם נראים בארכיטקטורת אוסף ההוראות) לשמירת ערכי הביניים בין שלב לשלב.</p>
+                </div>
+            </section>
+
+            <!-- נושא 17 -->
+            <section id="topic-17" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">17. חישוב CPI במימוש הסדרתי</h2>
+                    <span class="objective-tag">שקופית 24</span>
+                </div>
+                <div class="theory-section">
+                    <p>מספר השלבים הנחוצים לביצוע ההוראות השונות במימוש הסדרתי (בהנחת שכיחות הנתונה במצגת):</p>
+                    <ul>
+                        <li><strong>סיעוף (<code>beq</code>):</strong> 2 שלבים (<code>IF, ID</code>) — שכיחות \(12\%\)</li>
+                        <li><strong>אחסון (<code>sw</code>):</strong> 4 שלבים (<code>IF, ID, EX, MEM</code>) — שכיחות \(10\%\)</li>
+                        <li><strong>כל השאר (<code>load</code>, חישוב):</strong> 5 שלבים (<code>IF, ID, EX, MEM, WB</code>) — שכיחות \(78\%\)</li>
+                    </ul>
+                    <div class="math-block">
+                        $$\text{CPI} = 0.12 \times 2 + 0.10 \times 4 + 0.78 \times 5 = 0.24 + 0.40 + 3.90 = 4.54$$
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= חלק ז' ================= -->
+
+            <!-- נושא 18 -->
+            <section id="topic-18" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">18. דיאגרמת צינור ורצף ביצועים (מחזורים 1–9)</h2>
+                    <span class="objective-tag">שקופיות 25–36</span>
+                </div>
+                <div class="theory-section">
+                    <p>במעבד עם <code>pipeline</code>, כל אחד מחמשת השלבים הופך לשלב עצמאי בצינור. בכל מחזור שעון נכנסת הוראה חדשה כך שלאחר מילוי הצינור מסתיימת הוראה אחת בכל מחזור שעון:</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>הוראה</th>
+                                <th>CC1</th>
+                                <th>CC2</th>
+                                <th>CC3</th>
+                                <th>CC4</th>
+                                <th>CC5 (full)</th>
+                                <th>CC6</th>
+                                <th>CC7</th>
+                                <th>CC8</th>
+                                <th>CC9</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>lw $8, 4($29)</code></td>
+                                <td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td><strong>WB</strong></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td><code>sub $2, $4, $5</code></td>
+                                <td></td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td><strong>WB</strong></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td><code>and $9, $10, $11</code></td>
+                                <td></td><td></td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td><strong>WB</strong></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td><code>or $16, $17, $18</code></td>
+                                <td></td><td></td><td></td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td><strong>WB</strong></td><td></td>
+                            </tr>
+                            <tr>
+                                <td><code>add $13, $14, $0</code></td>
+                                <td></td><td></td><td></td><td></td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td><strong>WB</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-example" onclick="togglePanel('p2-ex7')">הצג דוגמא: מעקב ערכי הנתונים ברצף (מחזורים 1–9)</button>
+                </div>
+                <div id="p2-ex7" class="panel panel-example">
+                    <p><strong>הנחות הדוגמה מהמצגת:</strong> כתובות עשרוניות <code>1000, 1004, 1008, 1012, 1016</code>; כל אוגר מכיל את מספרו ועוד <code>100</code> (למשל <code>$29 = 129</code>, <code>$4 = 104</code>, <code>$0 = 0</code>); כל תא בזיכרון מכיל <code>99</code>. (<code>X</code> = לא חשוב, <code>???</code> = לא ידוע).</p>
+                    <ul style="padding-right: 20px; margin-top: 6px;">
+                        <li><strong>מחזור 1 (<code>filling</code>):</strong> <code>IF</code> של <code>lw</code> (<code>PC = 1000</code>, מקודם ל-<code>1004</code>).</li>
+                        <li><strong>מחזור 2:</strong> <code>ID</code> של <code>lw</code> (קריאת <code>$29 = 129</code> והרחבת <code>4</code>); <code>IF</code> של <code>sub</code>.</li>
+                        <li><strong>מחזור 3:</strong> <code>EX</code> של <code>lw</code> (חישוב <code>EA = 129 + 4 = 133</code>); <code>ID</code> של <code>sub</code> (<code>104, 105</code>).</li>
+                        <li><strong>מחזור 4:</strong> <code>MEM</code> של <code>lw</code> (קריאת <code>99</code> מכתובת <code>133</code>); <code>EX</code> של <code>sub</code> (<code>104 - 105 = -1</code>).</li>
+                        <li><strong>מחזור 5 (<code>full</code>):</strong> <code>WB</code> של <code>lw</code> (כתיבת <code>99</code> ל-<code>$8</code>); <code>MEM</code> של <code>sub</code>; <code>EX</code> של <code>and</code> (<code>110 &amp; 111 = 110</code>).</li>
+                        <li><strong>מחזור 6 (<code>emptying</code>):</strong> <code>WB</code> של <code>sub</code> (כתיבת <code>-1</code> ל-<code>$2</code>); <code>EX</code> של <code>or</code> (<code>117 | 118 = 119</code>).</li>
+                        <li><strong>מחזור 7:</strong> <code>WB</code> של <code>and</code> (כתיבת <code>110</code> ל-<code>$9</code>); <code>EX</code> של <code>add</code> (<code>114 + 0 = 114</code>).</li>
+                        <li><strong>מחזור 8:</strong> <code>WB</code> של <code>or</code> (כתיבת <code>119</code> ל-<code>$16</code>); <code>MEM</code> של <code>add</code>.</li>
+                        <li><strong>מחזור 9:</strong> <code>WB</code> של <code>add</code> (כתיבת <code>114</code> ל-<code>$13</code>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 19 -->
+            <section id="topic-19" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">19. מסלול הנתונים (Data Path) וקונפליקטים</h2>
+                    <span class="objective-tag">שקופיות 37–38</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>מסלול הנתונים (<code>data path</code>)</strong> הוא אוסף המשאבים (יחידות אחסון, יחידות חישוב ותילי חיבורים) המשמשים לביצוע ההוראה ולהעברת הנתונים דרך השלבים השונים. מחזור 5 הוא <strong>המצב היציב (<code>steady state</code>)</strong> שחוזר על עצמו פעמים רבות.</p>
+                    <p style="margin-top: 8px;"><strong>מניעת קונפליקטים על משאבים משותפים:</strong></p>
+                    <ul>
+                        <li><strong>הפרדת זיכרון ההוראות (<code>IM</code>) מזיכרון הנתונים (<code>DM</code>):</strong> שימוש בשני זיכרונות מטמון (<code>cache</code>) נפרדים מונע קונפליקט בין שלב ההבאה (<code>IF</code>) לבין שלב הגישה לזיכרון (<code>MEM</code>).</li>
+                        <li><strong>קובץ האוגרים (<code>Register File</code>):</strong> משמש לקריאה ב-<code>ID</code> ולכתיבה ב-<code>WB</code>. הפתרון: בכל מחזור שעון מבצעים <strong>כתיבה לאוגר אחד בחציו הראשון</strong>, ו<strong>קריאת שני אוגרים בחציו השני</strong>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 20 -->
+            <section id="topic-20" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">20. אוגרי צינור והגבול התחתון (Overhead)</h2>
+                    <span class="objective-tag">שקופיות 40–42</span>
+                </div>
+                <div class="theory-section">
+                    <p>כדי שמידע משלבים שונים לא יתערבב, מוסיפים <strong>אוגרי צינור (<code>Pipeline Registers</code>)</strong> בין כל שני שלבים עוקבים: <code>IF/ID</code>, <code>ID/EX</code>, <code>EX/MEM</code>, <code>MEM/WB</code>.</p>
+                    <ul>
+                        <li><strong>אופן פעולה:</strong> בסוף כל מחזור שעון נכתב ערכם ע"פ תוצאת השלב, ובתחילת כל מחזור הם משמשים לביצוע השלב הבא.</li>
+                        <li><strong>העברת מידע לשלבים מאוחרים:</strong> למשל, בהוראת <code>store</code> ערך האוגר נקרא ב-<code>ID</code> ומשמש לכתיבה רק ב-<code>MEM</code>; בהוראת חישוב תוצאת ה-<code>ALU</code> מתקבלת ב-<code>EX</code> ונכתבת חזרה רק ב-<code>WB</code>.</li>
+                        <li><strong>היכן הגבול?</strong> אי אפשר לחלק את הצינור ליותר ויותר שלבים ללא סוף בגלל שני גורמי <strong>תקורה (<code>overhead</code>)</strong>:
+                            <ol>
+                                <li>זמן השהייה בכתיבה לאוגרי הצינור וקריאה מהם.</li>
+                                <li>זמן נטיית שעון (<code>clock skew</code>) — ההפרש בין רגע הגעת אות השעון לרכיב הראשון לבין הגעתו לאחרון.</li>
+                            </ol>
+                            כאשר זמן המחזור שווה לסכום השהיית האוגרים וזמן נטיית השעון, לא נותר זמן לרכיבים לבצע את הפעולה הנדרשת באותו מחזור.
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ח' ================= -->
+
+            <!-- נושא 21 -->
+            <section id="topic-21" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">21. סיכוני צינור, עיכובים ובועות (Stalls)</h2>
+                    <span class="objective-tag">שקופיות 43–44, 46</span>
+                </div>
+                <div class="theory-section">
+                    <p>קיימות שלוש משפחות של <strong>סיכוני צינור (<code>Pipeline Hazards</code>)</strong>:</p>
+                    <ul>
+                        <li><strong>סיכון מבני (<code>structural hazard</code>):</strong> קונפליקט הנוצר כשהחומרה אינה יכולה להיענות לבקשות סותרות משלבים שונים בצינור.</li>
+                        <li><strong>סיכון נתונים (<code>data hazard</code>):</strong> הוראה מאוחרת תלויה בתוצאות הוראה מוקדמת שעדיין אינן מוכנות.</li>
+                        <li><strong>סיכון בקרה (<code>control hazard</code>):</strong> כתוצאה מהוראות סיעוף או הוראות אחרות המשנות את ערכו של <code>PC</code>.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>עיכוב הצינור (<code>Pipeline Stall</code>) ובועה (<code>bubble</code>):</strong> כאשר יש אפשרות לסיכון עוצרים את ביצוע ההוראה המהווה סיכון. ההוראות הקודמות ממשיכות והבאות מתעכבות (אין הבאת הוראות חדשות ולכן התפוקה יורדת). השלב חסר התועלת שצף בצינור נקרא <strong>בועה</strong>.</p>
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>הוראה</th>
+                                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>i</code></td>
+                                <td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td><td></td><td></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td><code>i+3</code></td>
+                                <td></td><td></td><td></td><td class="stall-cell">stall</td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td><code>i+5</code></td>
+                                <td></td><td></td><td></td><td></td><td></td><td>IF</td><td>ID</td><td></td><td class="stall-cell">stall</td><td>EX</td><td>MEM</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 22 -->
+            <section id="topic-22" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">22. סיכון מבני (Structural Hazard)</h2>
+                    <span class="objective-tag">שקופית 45</span>
+                </div>
+                <div class="theory-section">
+                    <p>נוצר כאשר החומרה אינה מסוגלת לתמוך בדרישות סותרות של שלבים שונים בצינור בו-זמנית. דוגמאות נפוצות:</p>
+                    <ul>
+                        <li>רכיב בצינור שאינו מחולק לשלבים כראוי, ונחוץ בשלבים שונים.</li>
+                        <li>קיימת רק כניסת כתיבה אחת לקובץ האוגרים, אך הוראה רוצה לשנות ערכם של שני אוגרים.</li>
+                        <li>אי-הפרדה בין זיכרון ההוראות לזיכרון הנתונים — מצב של כתיבה וקריאה בו-זמנית לאותה כתובת בזיכרון.</li>
+                        <li>ניסיון כתיבה לאוגר וקריאה ממנו בו-זמנית (ללא הפרדת חצאי מחזור).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 23 -->
+            <section id="topic-23" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">23. סיכון נתונים (Data Hazard) ועקיפה</h2>
+                    <span class="objective-tag">שקופיות 47–49</span>
+                </div>
+                <div class="theory-section">
+                    <p>נוצר כאשר הוראה מאוחרת אמורה להשתמש בתוצאת הוראה מוקדמת יותר לפני שהיא נכתבת לרגיסטר (בשלב <code>WB</code>). הפתרון המרכזי הוא מנגנון <strong>עקיפה (<code>Forwarding</code> / <code>bypass</code>)</strong> — תופסים את התוצאה בדרכה בצינור ומעבירים אותה ישירות לשלב שצריך אותה.</p>
+                    <div class="code-block">
+ADDD R1,  R2, R3   // writes R1 in WB (Cycle 5)
+SUBD R4,  R1, R5   // Data Hazard!
+AND  R6,  R1, R7   // Data Hazard!
+OR   R8,  R1, R9   // No hazard (write 1st half CC5, read 2nd half CC5)
+XOR  R10, R1, R11  // No hazard (read in CC6)
+                    </div>
+                    <ul>
+                        <li><strong><code>SUBD</code> ו-<code>AND</code>:</strong> נמצאות בסיכון נתונים מול <code>ADDD</code> (ללא פתרון, התנהגות המחשב עלולה להיות לא-דטרמיניסטית).</li>
+                        <li><strong><code>OR</code>:</strong> אינה בסיכון — ערך <code>R1</code> נכתב בחציו הראשון של מחזור 5 ונקרא בחציו השני של אותו מחזור.</li>
+                        <li><strong><code>XOR</code>:</strong> אינה בסיכון — נכתב במחזור 5 ונקרא רק במחזור 6.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= חלק ט' ================= -->
+
+            <!-- נושא 24 -->
+            <section id="topic-24" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">24. תרגילים ופתרונות מלאים לסיכום</h2>
+                    <span class="objective-tag">תרגול מסכם</span>
+                </div>
+                <div class="theory-section">
+                    <ol>
+                        <li><strong>תרגיל 1 (זמני ביצוע בצינור):</strong> נתונה מערכת בעלת 4 שלבים בזמנים \(10\text{ ns}, 15\text{ ns}, 20\text{ ns}, 5\text{ ns}\).
+                            <ul>
+                                <li>א. מהו זמן המחזור של הצינור (בהזנחת תקורה)?</li>
+                                <li>ב. כמה זמן ייקח לבצע 5 משימות ברצף ללא צינור לעומת עם צינור?</li>
+                            </ul>
+                        </li>
+                        <li><strong>תרגיל 2 (האצה אידיאלית ותקורה):</strong> מעבד סדרתי מבצע הוראה ב-\(10\text{ ns}\). מחלקים אותו ל-5 שלבים מאוזנים לחלוטין, אך כל אוגר צינור מוסיף תקורה של \(0.5\text{ ns}\). מהו זמן המחזור החדש ומהי ההאצה (Speedup) בפועל לעומת האידיאלית?</li>
+                        <li><strong>תרגיל 3 (זיהוי סיכוני נתונים):</strong> ברצף ההוראות הבא, אילו הוראות נמצאות בסיכון נתונים מול ההוראה הראשונה (בהנחת חצי מחזור כתיבה וחצי קריאה, וללא Forwarding)?
+                            <div class="code-block">
+ADD R3, R1, R2
+SUB R4, R3, R5
+AND R6, R7, R3
+OR  R8, R3, R9
+XOR R10, R11, R3
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+                <div class="interactive-buttons">
+                    <button class="btn btn-solution" onclick="togglePanel('p2-sol13')">הצג פתרונות מלאים לכל התרגילים</button>
+                </div>
+                <div id="p2-sol13" class="panel panel-solution">
+                    <p><strong>פתרון תרגיל 1:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 12px;">
+                        <li><strong>סעיף א':</strong> זמן מחזור הצינור נקבע לפי השלב האיטי ביותר:
+                            <div class="math-block">
+                                $$T_{\text{cycle}} = \max(10, 15, 20, 5) = 20\text{ ns}$$
+                            </div>
+                        </li>
+                        <li><strong>סעיף ב':</strong> ללא צינור, כל משימה אורכת \(10 + 15 + 20 + 5 = 50\text{ ns}\), ולכן 5 משימות: \(5 \times 50 = 250\text{ ns}\). עם צינור (4 שלבים, 5 משימות):
+                            <div class="math-block">
+                                $$T_{\text{total}} = (4 + 5 - 1) \times 20\text{ ns} = 8 \times 20 = 160\text{ ns}$$
+                            </div>
+                        </li>
+                    </ul>
+
+                    <p><strong>פתרון תרגיל 2:</strong></p>
+                    <ul style="padding-right: 20px; margin-bottom: 12px;">
+                        <li>אורך כל שלב ללא תקורה: \(\frac{10}{5} = 2\text{ ns}\). עם תקורת האוגר: \(2 + 0.5 = 2.5\text{ ns}\).</li>
+                        <li>האצה אידיאלית: \(5\). האצה בפועל:
+                            <div class="math-block">
+                                $$\text{Speedup} = \frac{10}{2.5} = 4$$
+                            </div>
+                        </li>
+                    </ul>
+
+                    <p><strong>פתרון תרגיל 3:</strong></p>
+                    <ul style="padding-right: 20px;">
+                        <li><strong><code>SUB</code> ו-<code>AND</code>:</strong> נמצאות בסיכון נתונים מול <code>ADD</code> (מנסות לקרוא את <code>R3</code> לפני מחזור 5).</li>
+                        <li><strong><code>OR</code>:</strong> אינה בסיכון (כתיבה בחצי הראשון של מחזור 5, קריאה בחצי השני של מחזור 5).</li>
+                        <li><strong><code>XOR</code>:</strong> אינה בסיכון (קוראת את <code>R3</code> במחזור 6).</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (panel) {
+                panel.classList.toggle('open');
+            }
+        }
+    </script>
+</body>
+</html>

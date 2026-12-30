@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שיטות נומריות - שיעור: המשך שיטות איטרטיביות ופולינום האינטרפולציה</title>
+    
+    <!-- MathJax support -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --panel-ex-bg: #f0f8ff;
+            --panel-q-bg: #fff8f0;
+            --sol-bg: #eef9f2;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #2c3e50;
+            --accent-color: #00adb5;
+            --success-color: #27ae60;
+            --warning-color: #d35400;
+            --danger-color: #c0392b;
+            --text-color: #e0e0e0;
+            --border-color: #333333;
+            --panel-ex-bg: #1a2634;
+            --panel-q-bg: #2d241e;
+            --sol-bg: #1b2e23;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 10px 0 40px 0;
+        }
+
+        header.lesson-header {
+            text-align: center;
+            padding: 1rem 1rem 1.5rem 1rem;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 0.3rem;
+        }
+
+        header h2 {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .page-layout {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .subtopics-nav {
+            width: 280px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            position: sticky;
+            top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .subtopics-nav h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+            color: var(--accent-color);
+        }
+
+        .subtopics-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subtopics-nav li a {
+            display: block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            line-height: 1.3;
+        }
+
+        .subtopics-nav li a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .content-container {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topic-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .topic-title {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--accent-color);
+        }
+
+        .objective-tag {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .theory-section {
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .theory-section ul, .theory-section ol {
+            padding-right: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-section li {
+            margin-bottom: 6px;
+        }
+
+        .interactive-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-example {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-exercise {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: var(--success-color);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .panel {
+            display: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            border-right: 4px solid;
+            line-height: 1.6;
+        }
+
+        .panel-example {
+            background-color: var(--panel-ex-bg);
+            border-color: var(--accent-color);
+        }
+
+        .panel-exercise {
+            background-color: var(--panel-q-bg);
+            border-color: var(--warning-color);
+        }
+
+        .panel-solution {
+            background-color: var(--sol-bg);
+            border-color: var(--success-color);
+        }
+
+        .panel.open {
+            display: block;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .num-table th, .num-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px 8px;
+        }
+
+        .num-table th {
+            background-color: rgba(52, 152, 219, 0.15);
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        .highlight-box {
+            background-color: rgba(230, 126, 34, 0.1);
+            border-right: 3px solid var(--warning-color);
+            padding: 10px 15px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+
+        .formula-box {
+            background-color: rgba(52, 152, 219, 0.08);
+            border: 1px dashed var(--accent-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .step-block {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .step-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .converge-cell {
+            color: #d35400;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="lesson-header">
+        <h1>שיטות נומריות - סיכום שיעור</h1>
+        <h2>המשך שיטות איטרטיביות, פולינום האינטרפולציה (דרך ישירה ולגרנז') ושגיאת האינטרפולציה</h2>
+    </header>
+
+    <div class="page-layout">
+
+        <!-- סרגל ניווט ימני (תוכן עניינים) -->
+        <nav class="subtopics-nav">
+            <h3>תוכן עניינים</h3>
+            <ul>
+                <li><a href="#subtopic-1">1. חזרה ותרגול: שיטה איטרטיבית $g(x) = \cos x$</a></li>
+                <li><a href="#subtopic-2">2. פולינום האינטרפולציה: הגדרה, קיום ויחידות</a></li>
+                <li><a href="#subtopic-3">3. מציאת פולינום האינטרפולציה: דרך ישירה</a></li>
+                <li><a href="#subtopic-4">4. שיטת לגרנז' והשוואת יעילות</a></li>
+                <li><a href="#subtopic-5">5. דיוק פולינום האינטרפולציה וסדר קירוב</a></li>
+                <li><a href="#subtopic-6">6. תרגיל מסכם: לגרנז' והערכת שגיאה עבור $f(x) = 2^x$</a></li>
+            </ul>
+        </nav>
+
+        <div class="content-container">
+
+            <!-- נושא 1 -->
+            <section id="subtopic-1" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">1. דוגמה בשיטה איטרטיבית: התכנסות $g(x) = \cos x$</h2>
+                    <span class="objective-tag">יעד: בחירת קטע להתכווצות, סדר התכנסות ואיטרציות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הבעיה:</strong> נתונה המשוואה $x = \cos x$. נגדיר $f(x) = x - \cos x$ ופונקציית איטרציה $g(x) = \cos x$. מתקיים:</p>
+                    <div class="formula-box">
+                        $$f(\alpha) = 0 \iff g(\alpha) = \alpha \quad (\text{כלומר } \alpha \text{ נקודת שבת של } g)$$
+                    </div>
+                    <ul>
+                        <li><strong>בדיקה ראשונית בקטע $\left[0, \frac{\pi}{2}\right]$:</strong> הפונקציה $g(x) = \cos x$ מונוטונית יורדת בקטע ($g'(x) = -\sin x \le 0$), ובקצוות $g(0) = 1 \in \left[0, \frac{\pi}{2}\right]$ ו-$g\left(\frac{\pi}{2}\right) = 0 \in \left[0, \frac{\pi}{2}\right]$.</li>
+                        <li><strong>הבעיה בקצה הימני:</strong> בקטע $\left[0, \frac{\pi}{2}\right]$ מתקיים $|g'(x)| = \sin x$, אך בנקודה $x = \frac{\pi}{2}$ מתקיים $\sin\left(\frac{\pi}{2}\right) = 1$, ולכן לא קיים קבוע $k < 1$ כך ש-$|g'(x)| \le k < 1$ על כל הקטע הסגור $\left[0, \frac{\pi}{2}\right]$.</li>
+                        <li><strong>צמצום לקטע $\left[0, \frac{\pi}{3}\right]$:</strong> בקטע זה פתרון המשוואה עדיין בפנים ($\alpha \approx 0.739 \in \left(0, \frac{\pi}{3}\right)$), וכעת מתקיים תנאי הכיווץ באופן אחיד:
+                            $$|g'(x)| = \sin x \le \sin\left(\frac{\pi}{3}\right) = \frac{\sqrt{3}}{2} < 1 \quad \forall x \in \left[0, \frac{\pi}{3}\right]$$
+                        </li>
+                        <li><strong>קריטריון עצירה (דיוק):</strong> מחושב על פי הפרש שתי איטרציות עוקבות: $|x_n - x_{n-1}| < \varepsilon$.</li>
+                    </ul>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex1_cos')">הצג תרגיל ואיטרציות מהשיעור עבור $g(x) = \cos x$</button>
+                </div>
+
+                <div id="ex1_cos" class="panel panel-exercise">
+                    <p><strong>שאלות מהשיעור:</strong></p>
+                    <ol>
+                        <li>מהו סדר ההתכנסות של השיטה $x_{n+1} = \cos(x_n)$ בקטע $\left[0, \frac{\pi}{3}\right]$?</li>
+                        <li>חשב את שלוש האיטרציות הראשונות החל מהניחוש ההתחלתי $x_0 = \frac{\pi}{4}$.</li>
+                    </ol>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol1_cos')">הצג פתרון מלא</button>
+                    <div id="sol1_cos" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4>1. קביעת סדר ההתכנסות:</h4>
+                            <p>היות ש-$\alpha \in \left(0, \frac{\pi}{3}\right)$ ולכל $x \in \left(0, \frac{\pi}{3}\right)$ מתקיים $g'(x) = -\sin x \neq 0$, בפרט מתקיים $g'(\alpha) \neq 0$.</p>
+                            <p><strong>מסקנה:</strong> סדר ההתכנסות של השיטה הוא <strong>ליניארי ($p = 1$)</strong>.</p>
+                        </div>
+                        <div class="step-block">
+                            <h4>2. חישוב האיטרציות החל מ-$x_0 = \frac{\pi}{4}$:</h4>
+                            <ul>
+                                <li>$x_0 = \frac{\pi}{4} \approx 0.7854$</li>
+                                <li>$x_1 = \cos\left(\frac{\pi}{4}\right) = \frac{\sqrt{2}}{2} \approx 0.707$</li>
+                                <li>$x_2 = \cos(0.707) \approx 0.7602$</li>
+                                <li>$x_3 = \cos(0.7602) \approx 0.725$</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 2 -->
+            <section id="subtopic-2" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">2. פולינום האינטרפולציה: הגדרה, קיום ויחידות</h2>
+                    <span class="objective-tag">יעד: הבנת בעיית האינטרפולציה והשוואה לטיילור</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>רקע ומוטיבציה:</strong> נתונה פונקציה $f(x)$ שאינה ידועה באופן מפורש, אך ידועים ערכי הפונקציה ב-$n + 1$ נקודות שונות: $\{(x_i, f(x_i))\}_{i=0}^{n}$, כלומר ידועים $f(x_0), f(x_1), \dots, f(x_n)$.</p>
+                    <ul>
+                        <li><strong>השוואה לשיטת טיילור:</strong> טור טיילור $f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(x_0)}{n!}(x - x_0)^n$ מקרב פונקציה בעזרת ידע של הפונקציה ונגזרותיה <strong>בנקודה אחת בלבד</strong> ($x_0$). לעומת זאת, באינטרפולציה משתמשים בערכי הפונקציה <strong>במספר נקודות שונות</strong>.</li>
+                        <li><strong>טרמינולוגיה:</strong> הנקודות $x_0, x_1, \dots, x_n$ נקראות <strong>נקודות הדגימה</strong> או <strong>נקודות האינטרפולציה</strong>.</li>
+                        <li><strong>מטרה:</strong> למצוא פולינום $p_n(x)$ בדרגה הנמוכה ביותר שעובר בדיוק דרך כל הנקודות הנתונות ($p_n(x_i) = f(x_i)$ לכל $0 \le i \le n$) ומהווה קירוב ל-$f(x)$.</li>
+                    </ul>
+
+                    <div class="formula-box">
+                        <strong>משפט (קיום ויחידות):</strong><br>
+                        בהינתן $n + 1$ נקודות דגימה בעלות ערכי $x_i$ שונים זה מזה, <strong>פולינום האינטרפולציה קיים והוא יחיד, ודרגתו היא לכל היותר $n$</strong>.
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 3 -->
+            <section id="subtopic-3" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">3. מציאת פולינום האינטרפולציה: דרך ישירה</h2>
+                    <span class="objective-tag">יעד: בניית מערכת משוואות ליניאריות למקדמי הפולינום</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>השיטה:</strong> מניחים פולינום כללי מדרגה לכל היותר $n$:</p>
+                    <div class="formula-box">
+                        $$p_n(x) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n$$
+                    </div>
+                    <p>מציבים את תנאי המעבר בנקודות $p_n(x_i) = f(x_i)$ לכל $0 \le i \le n$, ומקבלים מערכת של <strong>$n + 1$ משוואות ליניאריות ב-$n + 1$ נעלמים</strong> ($a_0, a_1, \dots, a_n$).</p>
+                </div>
+
+                <div class="interactive-buttons">
+                    <button class="btn btn-exercise" onclick="togglePanel('ex3_direct')">הצג תרגיל מהשיעור: מציאת פולינום אינטרפולציה בדרך ישירה</button>
+                </div>
+
+                <div id="ex3_direct" class="panel panel-exercise">
+                    <p><strong>תרגיל:</strong> נתונה פונקציה $f(x)$ העוברת בנקודות $\left(\frac{1}{2}, 2\right)$, $(1, 1)$ ו-$\left(2, \frac{1}{2}\right)$. מצא את פולינום האינטרפולציה בדרך הישירה.</p>
+
+                    <button class="btn btn-solution" onclick="togglePanel('sol3_direct')">הצג פתרון מלא</button>
+                    <div id="sol3_direct" class="panel panel-solution">
+                        <div class="step-block">
+                            <h4>שלב 1 – קביעת צורת הפולינום והצבת הנקודות:</h4>
+                            <p>נתונות $3$ נקודות ($n + 1 = 3 \implies n = 2$), ולכן דרגת הפולינום היא לכל היותר $2$: $P_2(x) = Ax^2 + Bx + C$.</p>
+                            <ul>
+                                <li>$P_2\left(\frac{1}{2}\right) = A\left(\frac{1}{2}\right)^2 + B \cdot \frac{1}{2} + C = 2 \implies \frac{1}{4}A + \frac{1}{2}B + C = 2$</li>
+                                <li>$P_2(1) = A \cdot 1^2 + B \cdot 1 + C = 1 \implies A + B + C = 1$</li>
+                                <li>$P_2(2) = A \cdot 2^2 + B \cdot 2 + C = \frac{1}{2} \implies 4A + 2B + C = \frac{1}{2}$</li>
+                            </ul>
+                        </div>
+                        <div class="step-block">
+                            <h4>שלב 2 – פתרון מערכת המשוואות (מטריצה מורחבת):</h4>
+                            $$\left(\begin{array}{ccc|c} 1 & 1 & 1 & 1 \\ \frac{1}{4} & \frac{1}{2} & 1 & 2 \\ 4 & 2 & 1 & \frac{1}{2} \end{array}\right) \implies A = 1, \quad B = -\frac{7}{2}, \quad C = \frac{7}{2}$$
+                            <div class="highlight-box">
+                                <strong>הפולינום המתקבל:</strong> $P_2(x) = x^2 - \frac{7}{2}x + \frac{7}{2}$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- נושא 4 -->
+            <section id="subtopic-4" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">4. שיטת לגרנז' והשוואת יעילות החישוב</h2>
+                    <span class="objective-tag">יעד: בניית פולינומי בסיס וניתוח סיבוכיות</span>
+                </div>
+                <div class="theory-section">
+                    <p><strong>הגדרה (פולינומי הבסיס של לגרנז'):</strong> בהינתן $n + 1$ נקודות אינטרפולציה $\{x_0, x_1, \dots, x_n\}$, נגדיר לכל $0 \le i \le n$ את הפולינום ממעלה $n$ (תוך "קפיצה על $x_i$" במכפלה):</p>
+                    <div class="formula-box">
+                        $$l_i(x) = \frac{(x - x_0)\cdots(x - x_{i-1})(x - x_{i+1})\cdots(x - x_n)}{(x_i - x_0)\cdots(x_i - x_{i-1})(x_i - x_{i+1})\cdots(x_i - x_n)} = \frac{\prod_{j=0,\, j \neq i}^{n}(x - x_j)}{\prod_{j=0,\, j \neq i}^{n}(x_i - x_j)}$$
+                    </div>
+                    <ul>
+                        <li><strong>תכונת הזהות / האיפוס:</strong> לכל $0 \le i, j \le n$ מתקיים $l_i(x_i) = 1$, ואילו לכל $j \neq i$ מתקיים $l_i(x_j) = 0$ (כי הגורם $(x_j - x_j) = 0$ מופיע במונה).</li>
+                        <li><strong>טענה מרכזית (פולינום האינטרפולציה של לגרנז'):</strong>
+                            $$p_n(x) = \sum_{i=0}^{n} f(x_i) l_i(x)$$
+                        </li>
+                    </ul>
+
+                    <table class="num-table">
+                        <thead>
+                            <tr>
+                                <th>קריטריון השוואה</th>
+                                <th>דרך ישירה (מערכת משוואות)</th>
+                                <th>שיטת לגרנז'</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>סיבוכיות חישוב</strong></td>
+                                <td>תהליך ארוך: $O(n^3)$ פעולות</td>
+                                <td>שיפור יעילות: $O(n^2)$ פעולות</td>
+                            </tr>
+                            <tr>
+                                <td><strong>צורת ההצגה</strong></td>
+                                <td>מציאת מקדמים דרך מטריצה</td>
+                                <td>הצגה מפורשת ופשוטה יחסית</td>
+                            </tr>
+                            <tr>
+                                <td><strong>יציבות ודיוק נומרי</strong></td>
+                                <td>רגישות גבוהה במערכות גדולות</td>
+                                <td>כאשר הנקודות קרובות מאוד זו לזו, המכנה קרוב ל-$0$ ועלול להיגרם אובדן דיוק</td>
+                            </tr>
+                            <tr>
+                                <td><strong>הוספת נקודת דגימה חדשה</strong></td>
+                                <td>דורשת פתרון המערכת מחדש</td>
+                                <td>דורשת ביצוע כל החישוב מחדש (כל $l_i(x)$ משתנים)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- נושא 5 -->
+            <section id="subtopic-5" class="topic-card">
+                <div class="topic-header">
+                    <h2 class="topic-title">5. דיוק פולינום האינטרפולציה וסדר קירוב</h2>
+                    <span class="objective-tag">יעד: נוסחת השגיאה, חסמים וסדר השגיאה</span>
+                </div>
+                <div class="theory-section">
+                    <div class="formula-box">
+                        <strong>משפט (שגיאת האינטרפולציה):</strong><br>
+                        תהי $f(x)$ פונקציה רציפה בקטע $[a, b]$ ובעלת $n + 1$ נגזרות רציפות בקטע $(a, b)$, ויהיו $\{x_0, x_1, \dots, x_n\}$ נקודות בקטע $[a, b]$. אז לכל $x \in [a, b]$ קיימת נקודה $c \in (a, b)$ כך שמתקיים:
+                        $$e(x) = f(x) - p_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!} \underbrace{(x - x_0)\cdots(x - x_n)}_{\psi(x)}$$
+                    </div>
+                    <ul>
+                        <li><strong>הערה 1:</strong> בנקודות האינטרפולציה עצמן מתקיים $e(x_i) = 0$.</li>
+                        <li><strong>הערה 2:</strong> גודל השגיאה $|e(x)|$ גדל ככל שמרחק $x$ מנקודות האינטרפולציה גדל.</li>
+                        <li><strong>הערה 3:</strong> ככל שנקודות האינטרפולציה קרובות יותר זו לזו בקטע קטן, הדיוק טוב יותר.</li>
+                        <li><strong>סדר קירוב (סדר השגיאה):</strong> נסמן $h = \max_{0 \le i \le n} |x_{i+1} - x_i|$ (המרחק המקסימלי בין נקודות דגימה סמוכות). אם ניתן לחסום את השגיאה בצורה $|e(x)| \le C h^k = O(h^k)$ כאשר $h \to 0$, אזי $k$ מוגדר להיות <strong>סדר השגיאה / סדר הקירוב</strong>.</li>
+                        <li><strong>שיטות לחסימת השגיאה בפועל:</strong>
+                            <ol>
+                                <li>המכנה $(n+1)!$ גדל מהר מאוד; את הנגזרת $|f^{(n+1)}(c)|$ חוסמים על ידי המקסימום שלה בקטע.</li>
+                                <li><strong>חסם גס על $\psi(x)$:</strong> $\left|(x - x_0)\cdots(x - x_n)\right| \le (b - a)^{n+1}$.</li>
+                                <li><strong>חסם הדוק על $\psi(x)$:</strong> חקירה וגזירה למציאת נקודות הקיצון של $\psi(x)$ בקטע.</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- נושא 6 -->
+<section id="subtopic-6" class="topic-card">
+    <div class="topic-header">
+        <h2 class="topic-title">6. תרגיל מסכם: לגרנז' והערכת שגיאה עבור $f(x) = 2^x$</h2>
+        <span class="objective-tag">יעד: יישום מלא של שיטת לגרנז' ונוסחת השגיאה</span>
+    </div>
+    <div class="theory-section">
+        <p>תרגיל זה מרכז את בניית פולינום לגרנז', שימוש בו להערכת ערך הפונקציה בנקודת ביניים, וחישוב חסם עליון לשגיאת הקירוב.</p>
+    </div>
+
+    <div class="interactive-buttons">
+        <button class="btn btn-exercise" onclick="togglePanel('ex6_lagrange')">הצג תרגיל מסכם מהשיעור</button>
+    </div>
+
+    <div id="ex6_lagrange" class="panel panel-exercise">
+        <p><strong>תרגיל:</strong> יהי $f(x) = 2^x$ ויהיו נקודות האינטרפולציה $(0, 1)$, $(1, 2)$ ו-$(2, 4)$.</p>
+        <ol>
+            <li><strong>סעיף א':</strong> מצא את פולינום האינטרפולציה בשיטת לגרנז'.</li>
+            <li><strong>סעיף ב':</strong> קרב את הערך $2^{3/4}$ (בנקודה $x = \frac{3}{4}$) ומצא הערכה (חסם) לשגיאה בנקודה זו.</li>
+        </ol>
+
+        <button class="btn btn-solution" onclick="togglePanel('sol6_lagrange')">הצג פתרון מלא (סעיף אחרי סעיף)</button>
+        <div id="sol6_lagrange" class="panel panel-solution">
+            <div class="step-block">
+                <h4>פתרון סעיף א' – מציאת פולינום האינטרפולציה בשיטת לגרנז':</h4>
+                <p>נתונות $3$ נקודות ($n = 2$), לכן נבנה שלושה פולינומי בסיס ממעלה $2$:</p>
+                <ul>
+                    <li>$l_0(x) = \frac{(x - 1)(x - 2)}{(0 - 1)(0 - 2)} = \frac{(x - 1)(x - 2)}{2}$</li>
+                    <li>$l_1(x) = \frac{(x - 0)(x - 2)}{(1 - 0)(1 - 2)} = -x(x - 2)$</li>
+                    <li>$l_2(x) = \frac{(x - 0)(x - 1)}{(2 - 0)(2 - 1)} = \frac{x(x - 1)}{2}$</li>
+                </ul>
+                <p>נציב בנוסחה $P_2(x) = \sum_{i=0}^{2} f(x_i) l_i(x)$:</p>
+                $$P_2(x) = 1 \cdot \frac{(x - 1)(x - 2)}{2} + 2 \cdot \big(-x(x - 2)\big) + 4 \cdot \frac{x(x - 1)}{2}$$
+                $$P_2(x) = \frac{1}{2}(x^2 - 3x + 2) - 2x^2 + 4x + 2x^2 - 2x = \frac{1}{2}x^2 + \frac{1}{2}x + 1$$
+            </div>
+
+            <div class="step-block">
+                <h4>פתרון סעיף ב' – קירוב ב-$x = \frac{3}{4}$ והערכת השגיאה:</h4>
+                <p><strong>1. קירוב הערך $2^{3/4}$:</strong></p>
+                $$P_2\left(\frac{3}{4}\right) = \frac{1}{2}\left(\frac{3}{4}\right)^2 + \frac{1}{2}\cdot\frac{3}{4} + 1 = \frac{9}{32} + \frac{12}{32} + \frac{32}{32} = \frac{53}{32} \approx 1.65$$
+                <p><strong>2. חישוב הנגזרת השלישית ($n + 1 = 3$):</strong></p>
+                <ul>
+                    <li>$f(x) = 2^x \implies f'(x) = 2^x \ln 2 \implies f''(x) = 2^x (\ln 2)^2 \implies f^{(3)}(x) = 2^x (\ln 2)^3$</li>
+                </ul>
+                <p><strong>3. הצבה בנוסחת השגיאה וחסימתה עבור $c \in [0, 2]$:</strong></p>
+                $$e(x) = f(x) - p_n(x) = \frac{f^{(n+1)}(c)}{(n+1)!}\prod_{i=0}^{n}(x - x_i)$$
+                $$e\left(\frac{3}{4}\right) = \frac{2^c}{3!} (\ln 2)^3 \left(\frac{3}{4} - 0\right)\left(\frac{3}{4} - 1\right)\left(\frac{3}{4} - 2\right)$$
+                <p>כאשר מכפלת הסוגריים היא $\frac{3}{4} \cdot \left(-\frac{1}{4}\right) \cdot \left(-\frac{5}{4}\right) = \frac{15}{64}$, וכן $2^c \le 2^2 = 4$ עבור $c \in [0, 2]$ ו-$3! = 6$. לכן:</p>
+                <div class="highlight-box">
+                    $$e\left(\frac{3}{4}\right) \le \frac{4(\ln 2)^3}{6} \cdot \frac{15}{64} \approx 0.052$$
+                </div>
+                <p><strong>4. השוואה לשגיאה הממשית בפועל:</strong></p>
+                $$f\left(\frac{3}{4}\right) - P_2\left(\frac{3}{4}\right) = 2^{3/4} - 1.65 \approx 0.03$$
+                <p>השגיאה הממשית ($\approx 0.03$) קטנה מהחסם העליון שחושב ($\approx 0.052$), כפי שצפוי.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+    <script>
+        let currentIsDark = false;
+
+        if (window.parent) {
+            window.parent.postMessage({ type: 'REQUEST_THEME' }, '*');
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SET_THEME') {
+                currentIsDark = event.data.isDark;
+                document.body.classList.toggle('dark-mode', currentIsDark);
+            }
+        });
+
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
